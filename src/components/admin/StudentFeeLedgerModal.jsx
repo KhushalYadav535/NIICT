@@ -138,7 +138,7 @@ const StudentFeeLedgerModal = ({
         }}
       >
         <Box>
-          <Typography variant="h6" fontWeight={800}>
+          <Typography variant="h6" fontWeight={800} sx={{ color: '#FFFFFF' }}>
             {studentFee ? `${studentFee.studentName} — Fee History` : 'Student Fee History'}
           </Typography>
           {studentFee && (

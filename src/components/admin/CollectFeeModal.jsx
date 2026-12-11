@@ -346,7 +346,7 @@ const CollectFeeModal = ({
         <Box display="flex" alignItems="center" gap={1.5}>
           <PaymentsIcon sx={{ fontSize: 28 }} />
           <Box>
-            <Typography variant="h6" fontWeight={800}>
+            <Typography variant="h6" fontWeight={800} sx={{ color: '#FFFFFF' }}>
               Collect Fee &amp; Generate Receipt
             </Typography>
             <Typography variant="caption" sx={{ color: '#D1FAE5' }}>

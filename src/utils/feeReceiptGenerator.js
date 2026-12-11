@@ -90,10 +90,14 @@ const formatShortDate = (d) => {
 };
 
 const getItemPeriodLabel = (it) => {
-  if (it.category === 'monthly') return it.monthLabel || 'Monthly';
+  if (it.monthLabel) return it.monthLabel;
   if (it.category === 'admission') return 'Admission';
   if (it.category === 'book') return 'Book / Study Kit';
-  return 'Other / Exam';
+  if (it.category === 'monthly') return 'Monthly';
+  if (it.category === 'exam') return 'Exam Fee';
+  if (it.category === 'lab') return 'Lab / Practical';
+  if (it.category === 'certificate') return 'Certificate';
+  return 'Custom / Other';
 };
 
 const buildReceiptCardHtml = (receipt = {}, studentFee = null) => {

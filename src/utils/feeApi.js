@@ -62,5 +62,26 @@ export const feeApi = {
     request(`/api/fees/receipts/${id}/cancel`, {
       method: 'POST',
       body: JSON.stringify({ reason })
-    })
+    }),
+
+  getInvoices: (params = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '' && v !== 'All') {
+        qs.set(k, v);
+      }
+    });
+    const query = qs.toString();
+    return request(`/api/fees/invoices${query ? `?${query}` : ''}`);
+  },
+  createInvoice: (body) => request('/api/fees/invoices', { method: 'POST', body: JSON.stringify(body) }),
+  updateInvoice: (id, body) => request(`/api/fees/invoices/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  payInvoice: (id, body) => request(`/api/fees/invoices/${id}/pay`, { method: 'POST', body: JSON.stringify(body) }),
+  cancelInvoice: (id, reason) =>
+    request(`/api/fees/invoices/${id}/cancel`, {
+      method: 'POST',
+      body: JSON.stringify({ reason })
+    }),
+  batchGenerateInvoices: (body) =>
+    request('/api/fees/invoices/batch-generate', { method: 'POST', body: JSON.stringify(body) })
 };

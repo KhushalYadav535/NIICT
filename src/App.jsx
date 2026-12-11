@@ -37,7 +37,7 @@ import AdminLogin from './pages/AdminLogin';
 import ProtectedRoute from './components/ProtectedRoute';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsAndConditions from './pages/TermsAndConditions';
-import AdminNavbar from './components/admin/AdminNavbar';
+import AdminShell from './components/admin/AdminShell';
 
 function AppContent() {
   const location = useLocation();
@@ -53,46 +53,49 @@ function AppContent() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const routesBlock = (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/courses" element={<Courses />} />
+      <Route path="/contact" element={<Contact />} />
+      <Route path="/franchise" element={<Franchise />} />
+      <Route path="/franchise-login" element={<FranchiseLogin />} />
+          <Route path="/franchise-dashboard/*" element={<FranchiseDashboard />} />
+      <Route path="/admission" element={<Admission />} />
+      <Route path="/competition" element={<CompetitionForm />} />
+      <Route path="/results" element={<Results />} />
+      <Route path="/admit-card" element={<AdmitCardLookup />} />
+      <Route path="/testimonial" element={<Testimonial />} />
+      <Route path="/student-portal" element={<StudentPortal />} />
+      <Route path="/student-portal/:section" element={<StudentPortal />} />
+      <Route path="/admin-login" element={<AdminLogin />} />
+      <Route path="/privacy" element={<PrivacyPolicy />} />
+      <Route path="/terms" element={<TermsAndConditions />} />
+      <Route path="/admin/dashboard" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+      <Route path="/admin/print/:id" element={<ProtectedRoute><PrintAdmission /></ProtectedRoute>} />
+      <Route path="/admin/competition" element={<ProtectedRoute><CompetitionManagement /></ProtectedRoute>} />
+      <Route path="/admin/results" element={<ProtectedRoute><ResultManagement /></ProtectedRoute>} />
+      <Route path="/admin/courses" element={<ProtectedRoute><CourseManagement /></ProtectedRoute>} />
+      <Route path="/admin/jobs" element={<ProtectedRoute><JobManagement /></ProtectedRoute>} />
+      <Route path="/admin/news" element={<ProtectedRoute><NewsManagement /></ProtectedRoute>} />
+      <Route path="/admin/mentors" element={<ProtectedRoute><MentorManagement /></ProtectedRoute>} />
+      <Route path="/admin/flashcards" element={<ProtectedRoute><FlashcardManagement /></ProtectedRoute>} />
+      <Route path="/admin/papers" element={<ProtectedRoute><PaperManagement /></ProtectedRoute>} />
+      <Route path="/admin/interview" element={<ProtectedRoute><InterviewManagement /></ProtectedRoute>} />
+      <Route path="/admin/franchise" element={<ProtectedRoute><FranchiseManagement /></ProtectedRoute>} />
+      <Route path="/admin/tests" element={<ProtectedRoute><TestManagement /></ProtectedRoute>} />
+      <Route path="/admin/schedules" element={<ProtectedRoute><ScheduleManagement /></ProtectedRoute>} />
+      <Route path="/admin/doubts" element={<ProtectedRoute><DoubtManagement /></ProtectedRoute>} />
+      <Route path="/admin/fees" element={<ProtectedRoute><FeeManagement /></ProtectedRoute>} />
+    </Routes>
+  );
+
   return (
     <div className="app">
       {!isDashboardRoute && <TopBar />}
       {!isDashboardRoute && <Navbar />}
-      {isAdminRoute && <AdminNavbar />}
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/courses" element={<Courses />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/franchise" element={<Franchise />} />
-        <Route path="/franchise-login" element={<FranchiseLogin />} />
-            <Route path="/franchise-dashboard/*" element={<FranchiseDashboard />} />
-        <Route path="/admission" element={<Admission />} />
-        <Route path="/competition" element={<CompetitionForm />} />
-        <Route path="/results" element={<Results />} />
-        <Route path="/admit-card" element={<AdmitCardLookup />} />
-        <Route path="/testimonial" element={<Testimonial />} />
-        <Route path="/student-portal" element={<StudentPortal />} />
-        <Route path="/student-portal/:section" element={<StudentPortal />} />
-        <Route path="/admin-login" element={<AdminLogin />} />
-        <Route path="/privacy" element={<PrivacyPolicy />} />
-        <Route path="/terms" element={<TermsAndConditions />} />
-        <Route path="/admin/dashboard" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
-        <Route path="/admin/print/:id" element={<ProtectedRoute><PrintAdmission /></ProtectedRoute>} />
-        <Route path="/admin/competition" element={<ProtectedRoute><CompetitionManagement /></ProtectedRoute>} />
-        <Route path="/admin/results" element={<ProtectedRoute><ResultManagement /></ProtectedRoute>} />
-        <Route path="/admin/courses" element={<ProtectedRoute><CourseManagement /></ProtectedRoute>} />
-        <Route path="/admin/jobs" element={<ProtectedRoute><JobManagement /></ProtectedRoute>} />
-        <Route path="/admin/news" element={<ProtectedRoute><NewsManagement /></ProtectedRoute>} />
-        <Route path="/admin/mentors" element={<ProtectedRoute><MentorManagement /></ProtectedRoute>} />
-        <Route path="/admin/flashcards" element={<ProtectedRoute><FlashcardManagement /></ProtectedRoute>} />
-        <Route path="/admin/papers" element={<ProtectedRoute><PaperManagement /></ProtectedRoute>} />
-        <Route path="/admin/interview" element={<ProtectedRoute><InterviewManagement /></ProtectedRoute>} />
-        <Route path="/admin/franchise" element={<ProtectedRoute><FranchiseManagement /></ProtectedRoute>} />
-        <Route path="/admin/tests" element={<ProtectedRoute><TestManagement /></ProtectedRoute>} />
-        <Route path="/admin/schedules" element={<ProtectedRoute><ScheduleManagement /></ProtectedRoute>} />
-        <Route path="/admin/doubts" element={<ProtectedRoute><DoubtManagement /></ProtectedRoute>} />
-        <Route path="/admin/fees" element={<ProtectedRoute><FeeManagement /></ProtectedRoute>} />
-      </Routes>
+      {isAdminRoute ? <AdminShell>{routesBlock}</AdminShell> : routesBlock}
       <ScrollToTop />
       {!isDashboardRoute && <Footer />}
     </div>

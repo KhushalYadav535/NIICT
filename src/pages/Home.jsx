@@ -1,8 +1,7 @@
-import React, { Suspense, lazy } from 'react';
+import { Suspense, lazy } from 'react';
 import Hero from '../components/Hero';
 import AboutSection from '../components/AboutSection';
 import StatsSection from '../components/StatsSection';
-import ResultPopup from '../components/ResultPopup';
 
 const Courses = lazy(() => import('../components/Courses'));
 const Team = lazy(() => import('../components/Team'));
@@ -18,7 +17,6 @@ const LoadingFallback = () => (
 function Home() {
   return (
     <div>
-      <ResultPopup />
       <Hero />
       <AboutSection />
       <StatsSection />

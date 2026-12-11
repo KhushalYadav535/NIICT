@@ -400,7 +400,7 @@ const FeeStudentEnrollModal = ({
         <Box display="flex" alignItems="center" gap={1.5}>
           {isEdit ? <EditIcon /> : <PersonAddIcon />}
           <Box>
-            <Typography variant="h6" fontWeight={800}>
+            <Typography variant="h6" fontWeight={800} sx={{ color: '#FFFFFF' }}>
               {isEdit ? 'Edit Student Details & Course Plan' : 'Add Student & Collect Fee'}
             </Typography>
             <Typography variant="caption" sx={{ color: '#DBEAFE' }}>
