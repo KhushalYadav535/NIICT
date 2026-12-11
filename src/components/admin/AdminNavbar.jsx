@@ -22,9 +22,11 @@ import PeopleIcon from '@mui/icons-material/People';
 import ViewCarouselIcon from '@mui/icons-material/ViewCarousel';
 import DescriptionIcon from '@mui/icons-material/Description';
 import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer';
+import PaymentsIcon from '@mui/icons-material/Payments';
 
 const NAV_ITEMS = [
   { label: 'Dashboard', path: '/admin/dashboard', icon: <DashboardIcon sx={{ fontSize: 18 }} /> },
+  { label: 'Fee Management', path: '/admin/fees', icon: <PaymentsIcon sx={{ fontSize: 18 }} /> },
   { label: 'Admissions', path: '/admin/dashboard', icon: <DashboardIcon sx={{ fontSize: 18 }} /> },
   { label: 'GK Competition', path: '/admin/competition', icon: <EmojiEventsIcon sx={{ fontSize: 18 }} /> },
   { label: 'Courses', path: '/admin/courses', icon: <SchoolIcon sx={{ fontSize: 18 }} /> },

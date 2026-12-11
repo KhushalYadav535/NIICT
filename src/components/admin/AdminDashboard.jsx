@@ -35,6 +35,7 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import ReplayIcon from '@mui/icons-material/Replay';
 import HowToRegIcon from '@mui/icons-material/HowToReg';
 import DnsIcon from '@mui/icons-material/Dns';
+import PaymentsIcon from '@mui/icons-material/Payments';
 
 // Recharts
 import { 
@@ -186,6 +187,7 @@ const AdminDashboard = () => {
 
   // Quick Action Modules Catalog
   const allModules = [
+    { title: 'Fee Management', category: 'Administration', icon: <PaymentsIcon />, path: '/admin/fees', color: '#059669', desc: 'Admission, book, monthly fees & receipts' },
     { title: 'Admissions & Students', category: 'Administration', icon: <HowToRegIcon />, path: '/admin', color: '#2563EB', desc: 'Manage new student enrolments & certificates' },
     { title: 'Course Catalog', category: 'Academics', icon: <SchoolIcon />, path: '/admin/courses', color: '#0284C7', desc: 'Programs, durations, syllabus & fees' },
     { title: 'GK & Talent Search', category: 'Exams', icon: <EmojiEventsIcon />, path: '/admin/competition', color: '#D97706', desc: 'Roll numbers, sessions & admit cards' },
@@ -479,7 +481,7 @@ const AdminDashboard = () => {
                 Operations Launchpad
               </Typography>
               <Typography variant="body2" color="#64748B">
-                Quick access to all 14 institute administrative modules and portals.
+                Quick access to all 15 institute administrative modules and portals.
               </Typography>
             </Box>
 
@@ -792,6 +794,26 @@ const AdminDashboard = () => {
                     {/* Actions */}
                     <TableCell align="right" sx={{ borderBottom: '1px solid #F1F5F9' }}>
                       <Box display="flex" gap={1} justifyContent="flex-end">
+                        <MuiTooltip title="Manage Admission, Book & Monthly Fees">
+                          <Button
+                            variant="outlined"
+                            size="small"
+                            onClick={() => navigate(`/admin/fees?admissionId=${admission._id}`)}
+                            startIcon={<PaymentsIcon sx={{ fontSize: 15 }} />}
+                            sx={{
+                              color: '#059669',
+                              borderColor: '#A7F3D0',
+                              backgroundColor: '#ECFDF5',
+                              textTransform: 'none',
+                              fontWeight: 600,
+                              borderRadius: '10px',
+                              px: 1.5,
+                              '&:hover': { borderColor: '#059669', background: '#D1FAE5' }
+                            }}
+                          >
+                            Fees
+                          </Button>
+                        </MuiTooltip>
                         <MuiTooltip title="Print Official Admission Certificate">
                           <Button 
                             variant="outlined" 

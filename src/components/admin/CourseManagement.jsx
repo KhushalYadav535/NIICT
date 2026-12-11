@@ -13,8 +13,12 @@ const CourseManagement = () => {
     title: '',
     description: '',
     duration: '',
+    durationMonths: '',
     level: 'Beginner',
     price: '',
+    admissionFee: '',
+    bookFee: '',
+    monthlyFee: '',
     originalPrice: '',
     discount: '',
     features: '',
@@ -78,8 +82,12 @@ const CourseManagement = () => {
       title: course.title || '',
       description: course.description || '',
       duration: course.duration || '',
+      durationMonths: course.durationMonths || '',
       level: course.level || 'Beginner',
       price: course.price || '',
+      admissionFee: course.admissionFee || '',
+      bookFee: course.bookFee || '',
+      monthlyFee: course.monthlyFee || '',
       originalPrice: course.originalPrice || '',
       discount: course.discount || '',
       features: course.features ? course.features.join(', ') : '',
@@ -95,7 +103,8 @@ const CourseManagement = () => {
     setEditId(null);
     setExistingImage('');
     setFormData({
-      title: '', description: '', duration: '', level: 'Beginner', price: '',
+      title: '', description: '', duration: '', durationMonths: '', level: 'Beginner', price: '',
+      admissionFee: '', bookFee: '', monthlyFee: '',
       originalPrice: '', discount: '', features: '', syllabusTitle: '', syllabusDesc: ''
     });
     setSyllabus([]);
@@ -125,8 +134,12 @@ const CourseManagement = () => {
         title: formData.title,
         description: formData.description,
         duration: formData.duration,
+        durationMonths: Number(formData.durationMonths) || 0,
         level: formData.level,
         price: formData.price,
+        admissionFee: Number(formData.admissionFee) || 0,
+        bookFee: Number(formData.bookFee) || 0,
+        monthlyFee: Number(formData.monthlyFee) || 0,
         originalPrice: formData.originalPrice,
         discount: formData.discount,
         features: formData.features.split(',').map(f => f.trim()).filter(f => f),
@@ -232,6 +245,18 @@ const CourseManagement = () => {
               <Grid item xs={12} md={4}>
                 <TextField sx={inputSx} fullWidth label="Original Price (e.g., ₹7,000)" name="originalPrice" value={formData.originalPrice} onChange={handleInputChange} />
               </Grid>
+              <Grid item xs={12} md={3}>
+                <TextField sx={inputSx} fullWidth type="number" label="Duration (Months)" name="durationMonths" value={formData.durationMonths} onChange={handleInputChange} inputProps={{ min: 0 }} placeholder="e.g., 12" />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <TextField sx={inputSx} fullWidth type="number" label="Admission Fee (₹)" name="admissionFee" value={formData.admissionFee} onChange={handleInputChange} inputProps={{ min: 0 }} placeholder="e.g., 500" />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <TextField sx={inputSx} fullWidth type="number" label="Book Fee (₹)" name="bookFee" value={formData.bookFee} onChange={handleInputChange} inputProps={{ min: 0 }} placeholder="e.g., 600" />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <TextField sx={inputSx} fullWidth type="number" label="Monthly Fee (₹)" name="monthlyFee" value={formData.monthlyFee} onChange={handleInputChange} inputProps={{ min: 0 }} placeholder="e.g., 450" />
+              </Grid>
               <Grid item xs={12} md={6}>
                 <TextField sx={inputSx} fullWidth label="Discount (e.g., 28% OFF)" name="discount" value={formData.discount} onChange={handleInputChange} />
               </Grid>
@@ -295,6 +320,7 @@ const CourseManagement = () => {
                   <TableCell sx={{ color: '#475569', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', fontSize: '0.75rem', py: 2 }}>Title</TableCell>
                   <TableCell sx={{ color: '#475569', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', fontSize: '0.75rem', py: 2 }}>Level</TableCell>
                   <TableCell sx={{ color: '#475569', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', fontSize: '0.75rem', py: 2 }}>Price</TableCell>
+                  <TableCell sx={{ color: '#475569', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', fontSize: '0.75rem', py: 2 }}>Fee Split (Adm/Book/Mo)</TableCell>
                   <TableCell sx={{ color: '#475569', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', fontSize: '0.75rem', py: 2 }}>Actions</TableCell>
                 </TableRow>
               </TableHead>
@@ -306,6 +332,11 @@ const CourseManagement = () => {
                       <Chip label={course.level} size="small" sx={{ background: '#EFF6FF', color: '#2563EB', border: '1px solid #BFDBFE', fontWeight: 600 }} />
                     </TableCell>
                     <TableCell sx={{ color: '#059669', fontWeight: 700, borderBottom: '1px solid #F1F5F9' }}>{course.price}</TableCell>
+                    <TableCell sx={{ color: '#475569', fontSize: '0.8rem', borderBottom: '1px solid #F1F5F9' }}>
+                      {(course.admissionFee || course.bookFee || course.monthlyFee)
+                        ? `₹${course.admissionFee || 0} / ₹${course.bookFee || 0} / ₹${course.monthlyFee || 0}`
+                        : 'Manage in Fee Panel'}
+                    </TableCell>
                     <TableCell sx={{ borderBottom: '1px solid #F1F5F9', whiteSpace: 'nowrap' }}>
                       <IconButton onClick={() => handleEdit(course)} sx={{ color: '#2563EB', background: '#EFF6FF', mr: 1, '&:hover': { background: '#DBEAFE' } }} title="Edit Course">
                         <EditIcon fontSize="small" />

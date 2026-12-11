@@ -31,6 +31,7 @@ import FranchiseManagement from './components/admin/FranchiseManagement';
 import TestManagement from './components/admin/TestManagement';
 import ScheduleManagement from './components/admin/ScheduleManagement';
 import DoubtManagement from './components/admin/DoubtManagement';
+import FeeManagement from './components/admin/FeeManagement';
 import PrintAdmission from './components/admin/PrintAdmission';
 import AdminLogin from './pages/AdminLogin';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -90,6 +91,7 @@ function AppContent() {
         <Route path="/admin/tests" element={<ProtectedRoute><TestManagement /></ProtectedRoute>} />
         <Route path="/admin/schedules" element={<ProtectedRoute><ScheduleManagement /></ProtectedRoute>} />
         <Route path="/admin/doubts" element={<ProtectedRoute><DoubtManagement /></ProtectedRoute>} />
+        <Route path="/admin/fees" element={<ProtectedRoute><FeeManagement /></ProtectedRoute>} />
       </Routes>
       <ScrollToTop />
       {!isDashboardRoute && <Footer />}
