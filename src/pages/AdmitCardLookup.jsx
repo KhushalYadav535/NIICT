@@ -1,9 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Container, Paper, TextField, Button, Box, Typography, Alert, FormControl, InputLabel, Select, MenuItem, Chip, InputAdornment, Grid, Divider } from '@mui/material';
 import PrintIcon from '@mui/icons-material/Print';
 import DownloadIcon from '@mui/icons-material/Download';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import BadgeIcon from '@mui/icons-material/Badge';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
@@ -55,6 +53,7 @@ const AdmitCardLookup = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [app, setApp] = useState(null);
+  const [courseStudent, setCourseStudent] = useState(null);
   const [activeDoc, setActiveDoc] = useState('admit_card'); // 'admit_card' | 'application_form'
 
   const handleSearch = async (e) => {
@@ -62,11 +61,31 @@ const AdmitCardLookup = () => {
     setError('');
     setLoading(true);
     setApp(null);
+    setCourseStudent(null);
     
     try {
       // Get backend URL
       const defaultBackend = import.meta.env.MODE === 'production' ? 'https://niictbackend.onrender.com' : 'http://localhost:5000';
-      const backendUrl = import.meta.env.VITE_BACKEND_URL || defaultBackend;
+      const backendUrl = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || defaultBackend;
+
+      if (searchMethod === 'course') {
+        const cleanId = rollNumber.trim();
+        if (!cleanId) {
+          setError('Please enter your Course Student / Enrollment ID');
+          setLoading(false);
+          return;
+        }
+        const qs = new URLSearchParams({ query: cleanId });
+        if (dob) qs.set('dob', dob);
+        const res = await fetch(`${backendUrl}/api/students/verify-marksheet?${qs.toString()}`);
+        const data = await res.json();
+        if (!res.ok || !data.verified) {
+          throw new Error(data.message || 'No course student record found for this Enrollment ID');
+        }
+        setCourseStudent(data);
+        setLoading(false);
+        return;
+      }
       
       let url = '';
       
@@ -181,9 +200,11 @@ const AdmitCardLookup = () => {
                 setSearchMethod(e.target.value);
                 setError('');
                 setApp(null);
+                setCourseStudent(null);
               }}
             >
-              <MenuItem value="roll">Roll Number (e.g. NIICT1234)</MenuItem>
+              <MenuItem value="roll">Competition Roll Number (e.g. NIICT1234)</MenuItem>
+              <MenuItem value="course">Course / Center Student ID (e.g. 000001)</MenuItem>
               <MenuItem value="aadhaar">Aadhaar Number</MenuItem>
               <MenuItem value="mobile">Mobile Number + DOB</MenuItem>
               <MenuItem value="name">Name + DOB</MenuItem>
@@ -191,8 +212,18 @@ const AdmitCardLookup = () => {
             </Select>
           </FormControl>
 
-          <Box component="form" onSubmit={handleSearch} className="search-form" sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 2, mb: 3 }}>
+          <Box component="form" onSubmit={handleSearch} className="search-form" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr auto' }, gap: 2, mb: 3 }}>
             {/* Dynamic input field based on search method */}
+            {searchMethod === 'course' && (
+              <TextField
+                label="Enrollment / Student ID"
+                required
+                value={rollNumber}
+                onChange={(e) => setRollNumber(e.target.value)}
+                placeholder="e.g. 000001"
+                helperText="अपने सेंटर से मिला Student ID दर्ज करें"
+              />
+            )}
             {searchMethod === 'roll' && (
               <TextField 
                 label="Roll Number" 
@@ -278,6 +309,48 @@ const AdmitCardLookup = () => {
             <Button type="submit" variant="contained" disabled={loading}>Search</Button>
           </Box>
           {error && <Alert severity="error" sx={{ mt: 2 }} className="no-print">{error}</Alert>}
+
+          {courseStudent && (
+            <Paper variant="outlined" sx={{ mt: 4, p: 3, borderRadius: 3, borderColor: '#2563EB', backgroundColor: '#F8FAFC' }} className="admit-card-print">
+              <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2} mb={2}>
+                <Box>
+                  <Chip label="NIICT COURSE ADMIT CARD" size="small" color="primary" sx={{ fontWeight: 800, mb: 1 }} />
+                  <Typography variant="h6" fontWeight={800}>{courseStudent.student?.studentName}</Typography>
+                  <Typography variant="body2" color="#475569">
+                    Enrollment ID: <strong>{courseStudent.student?.studentId}</strong> &bull; Course: <strong>{courseStudent.student?.course}</strong>
+                  </Typography>
+                </Box>
+                <Button variant="contained" startIcon={<PrintIcon />} onClick={() => window.print()} className="no-print" sx={{ textTransform: 'none', fontWeight: 700 }}>
+                  Print Admit Card
+                </Button>
+              </Box>
+              <Divider sx={{ my: 2 }} />
+              <Grid container spacing={2}>
+                <Grid item xs={12} sm={6}>
+                  <Typography variant="caption" color="#64748B" fontWeight={700}>STUDY CENTER</Typography>
+                  <Typography variant="body2" fontWeight={700}>{courseStudent.allottedCenter?.centerName} ({courseStudent.allottedCenter?.centerCode})</Typography>
+                  <Typography variant="caption" color="#475569">{courseStudent.allottedCenter?.address || courseStudent.allottedCenter?.location}</Typography>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <Typography variant="caption" color="#64748B" fontWeight={700}>EXAM SCHEDULE</Typography>
+                  {courseStudent.student?.examDetails?.examDate ? (
+                    <>
+                      <Typography variant="body2" fontWeight={700}>
+                        Date: {courseStudent.student.examDetails.examDate} ({courseStudent.student.examDetails.startTime || '—'} - {courseStudent.student.examDetails.endTime || '—'})
+                      </Typography>
+                      <Typography variant="caption" color="#475569">
+                        Reporting: {courseStudent.student.examDetails.reportingTime || '—'} &bull; Gate Close: {courseStudent.student.examDetails.gateCloseTime || '—'}
+                      </Typography>
+                    </>
+                  ) : (
+                    <Typography variant="body2" color="#D97706" fontWeight={600}>
+                      Exam schedule not yet assigned by your center.
+                    </Typography>
+                  )}
+                </Grid>
+              </Grid>
+            </Paper>
+          )}
 
           {app && (() => {
             const isOverAge = app.isOverAge ?? isCandidateOverAge(app.dateOfBirth, app.createdAt);

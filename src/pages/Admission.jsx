@@ -17,8 +17,11 @@ import {
   Star,
   Award,
   Users,
-  Clock
+  Clock,
+  Printer,
+  ShieldCheck
 } from 'lucide-react';
+import { openAdmissionFormPrintWindow } from '../utils/admissionFormGenerator';
 
 function Admission() {
   const [formData, setFormData] = useState({
@@ -28,9 +31,14 @@ function Admission() {
     dateOfBirth: '',
     dateOfAdmission: new Date().toISOString().split('T')[0],
     course: '',
+    religion: '',
+    sex: 'Male',
     educationalQualification: '',
     contactNo: '',
+    aadhaarNumber: '',
+    centerName: 'NIICT Janghai',
     permanentAddress: '',
+    declarationAccepted: true,
     image: null
   });
 
@@ -38,6 +46,7 @@ function Admission() {
   const [previewImage, setPreviewImage] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submittedRecord, setSubmittedRecord] = useState(null);
 
   const courses = [
     'CCC',
@@ -181,6 +190,14 @@ function Admission() {
       newErrors.permanentAddress = 'Permanent address is required';
     }
 
+    if (formData.aadhaarNumber && formData.aadhaarNumber.replace(/\D/g, '').length !== 12) {
+      newErrors.aadhaarNumber = 'Aadhaar number must be 12 digits';
+    }
+
+    if (!formData.declarationAccepted) {
+      newErrors.declarationAccepted = 'Please accept the declaration';
+    }
+
     if (!formData.image) {
       newErrors.image = 'Please upload your photo';
     }
@@ -206,12 +223,16 @@ function Admission() {
         reader.readAsDataURL(formData.image);
       });
 
-      // Create FormData object to send to backend
+      // Create payload to send to backend
       const admissionData = {
         name: formData.candidateName,
-        email: formData.contactNo, // Using contact as email for now
+        email: '',
         phone: formData.contactNo,
         course: formData.course,
+        religion: formData.religion,
+        sex: formData.sex,
+        aadhaarNumber: formData.aadhaarNumber.replace(/\D/g, ''),
+        centerName: formData.centerName || 'NIICT Janghai',
         dateOfBirth: formData.dateOfBirth,
         dateOfAdmission: formData.dateOfAdmission,
         address: formData.permanentAddress,
@@ -221,9 +242,9 @@ function Admission() {
         image: imageBase64
       };
 
-      console.log('Submitting admission data:', { ...admissionData, image: 'base64 string...' });
-
-      const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+      const API_BASE_URL =
+        import.meta.env.VITE_API_BASE_URL ||
+        (import.meta.env.MODE === 'production' ? 'https://niictbackend.onrender.com' : 'http://localhost:5000');
       const response = await fetch(`${API_BASE_URL}/api/admissions`, {
         method: 'POST',
         headers: {
@@ -238,25 +259,8 @@ function Admission() {
       }
 
       const result = await response.json();
+      setSubmittedRecord(result);
       setIsSubmitted(true);
-
-      // Reset form after 3 seconds
-      setTimeout(() => {
-        setFormData({
-          candidateName: '',
-          fathersName: '',
-          mothersName: '',
-          dateOfBirth: '',
-          dateOfAdmission: new Date().toISOString().split('T')[0],
-          course: '',
-          educationalQualification: '',
-          contactNo: '',
-          permanentAddress: '',
-          image: null
-        });
-        setPreviewImage(null);
-        setIsSubmitted(false);
-      }, 3000);
     } catch (error) {
       console.error('Error submitting form:', error);
       setErrors({ submit: error.message || 'Failed to submit form. Please try again.' });
@@ -299,8 +303,48 @@ function Admission() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6 }}
           >
-            Thank you for choosing NIICT. We'll review your application and get back to you soon.
+            Thank you for choosing NIICT. Roll No: <strong>{submittedRecord?.rollNumber || 'Generated'}</strong>. Print your official NIICT Admission Form below.
           </motion.p>
+
+          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 20 }}>
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => openAdmissionFormPrintWindow(submittedRecord || {})}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 20px', fontWeight: 700 }}
+            >
+              <Printer size={18} />
+              Print Official Admission Form (A4)
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setFormData({
+                  candidateName: '',
+                  fathersName: '',
+                  mothersName: '',
+                  dateOfBirth: '',
+                  dateOfAdmission: new Date().toISOString().split('T')[0],
+                  course: '',
+                  religion: '',
+                  sex: 'Male',
+                  educationalQualification: '',
+                  contactNo: '',
+                  aadhaarNumber: '',
+                  centerName: 'NIICT Janghai',
+                  permanentAddress: '',
+                  declarationAccepted: true,
+                  image: null
+                });
+                setPreviewImage(null);
+                setSubmittedRecord(null);
+                setIsSubmitted(false);
+              }}
+            >
+              Submit Another Application
+            </button>
+          </div>
 
           <motion.div
             className="payment-box"
@@ -416,8 +460,14 @@ function Admission() {
             className="form-header"
             variants={itemVariants}
           >
-            <h2 className="form-title">Admission Application</h2>
-            <p className="form-subtitle">Complete the form below to begin your learning journey</p>
+            <p style={{ fontWeight: 800, color: '#1f3d6e', letterSpacing: '0.5px', marginBottom: 4 }}>
+              NIICT &bull; COMPUTER INSTITUTE OF IT MANAGEMENT
+            </p>
+            <p style={{ fontSize: '0.82rem', color: '#475569', marginBottom: 8 }}>
+              Udyam Registration No.: UP-03-0008358 &nbsp;|&nbsp; ISO 9001:2015 Certified Institute
+            </p>
+            <h2 className="form-title">ADMISSION FORM</h2>
+            <p className="form-subtitle">Complete the official admission details below</p>
           </motion.div>
 
           <motion.form
@@ -618,6 +668,47 @@ function Admission() {
                   </div>
                 </div>
 
+                <div className="form-row">
+                  <div className="form-group">
+                    <label htmlFor="religion">
+                      <User size={16} />
+                      Religion
+                    </label>
+                    <input
+                      type="text"
+                      id="religion"
+                      name="religion"
+                      value={formData.religion}
+                      onChange={handleChange}
+                      placeholder="e.g., Hindu, Muslim, etc."
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="sex">
+                      <User size={16} />
+                      Sex
+                    </label>
+                    <div className="select-wrapper">
+                      <select
+                        id="sex"
+                        name="sex"
+                        value={formData.sex}
+                        onChange={handleChange}
+                      >
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                      </select>
+                      <div className="select-arrow">
+                        <svg width="12" height="8" viewBox="0 0 12 8" fill="none">
+                          <path d="M1 1L6 6L11 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
                 <div className="form-group">
                   <label htmlFor="educationalQualification">
                     <GraduationCap size={16} />
@@ -682,6 +773,59 @@ function Admission() {
                       </motion.span>
                     )}
                   </AnimatePresence>
+                </div>
+
+                <div className="form-row">
+                  <div className="form-group">
+                    <label htmlFor="aadhaarNumber">
+                      <ShieldCheck size={16} />
+                      Aadhaar No. (12 Digits)
+                    </label>
+                    <input
+                      type="text"
+                      id="aadhaarNumber"
+                      name="aadhaarNumber"
+                      value={formData.aadhaarNumber}
+                      onChange={(e) =>
+                        handleChange({
+                          target: {
+                            name: 'aadhaarNumber',
+                            value: e.target.value.replace(/\D/g, '').slice(0, 12)
+                          }
+                        })
+                      }
+                      className={errors.aadhaarNumber ? 'error' : ''}
+                      placeholder="Enter 12-digit Aadhaar number"
+                    />
+                    <AnimatePresence>
+                      {errors.aadhaarNumber && (
+                        <motion.span
+                          className="error-message"
+                          initial={{ opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -10 }}
+                        >
+                          <AlertCircle size={14} />
+                          {errors.aadhaarNumber}
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="centerName">
+                      <MapPin size={16} />
+                      Center Name
+                    </label>
+                    <input
+                      type="text"
+                      id="centerName"
+                      name="centerName"
+                      value={formData.centerName}
+                      onChange={handleChange}
+                      placeholder="NIICT Janghai"
+                    />
+                  </div>
                 </div>
 
                 <div className="form-group">
@@ -768,6 +912,33 @@ function Admission() {
                   </AnimatePresence>
                 </div>
               </motion.div>
+            </div>
+
+            {/* Official Declaration from NIICT Admission Form */}
+            <div style={{ marginTop: 18, padding: '14px 16px', borderRadius: 12, background: '#fefce8', border: '1px solid #fde68a' }}>
+              <div style={{ fontWeight: 800, color: '#1f3d6e', fontSize: '0.85rem', marginBottom: 6 }}>
+                DECLARATION
+              </div>
+              <p style={{ fontSize: '0.82rem', color: '#334155', lineHeight: 1.5, marginBottom: 8 }}>
+                I hereby declare that the details furnished above are true and correct to the best of my knowledge and belief and undertake to inform you of any changes therein, immediately. In case any of the above information is found to be false or misleading or misrepresenting, I am aware that I may be held liable for it. I hereby authorize sharing of the information furnished on this form with the NIICT Computer Institute, Janghai.
+              </p>
+              <p style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1e3a8a', marginBottom: 10 }}>
+                नोट: एडमिशन लेने के बाद किसी भी प्रकार का शुल्क वापस नहीं किया जायेगा। &bull; हर महीने की फीस १० तारीख को जमा करें और पेनल्टी से बचें।
+              </p>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '0.85rem', fontWeight: 700, color: '#0f172a' }}>
+                <input
+                  type="checkbox"
+                  checked={Boolean(formData.declarationAccepted)}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, declarationAccepted: e.target.checked }))}
+                />
+                I accept the above declaration and institute fee rules *
+              </label>
+              {errors.declarationAccepted && (
+                <span className="error-message" style={{ marginTop: 6, display: 'inline-flex' }}>
+                  <AlertCircle size={14} />
+                  {errors.declarationAccepted}
+                </span>
+              )}
             </div>
 
             <motion.div

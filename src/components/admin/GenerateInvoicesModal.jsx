@@ -9,7 +9,6 @@ import {
   Box,
   Typography,
   TextField,
-  Grid,
   FormControl,
   InputLabel,
   Select,
@@ -193,7 +192,8 @@ const GenerateInvoicesModal = ({ open, onClose, students = [], coursePlans = [],
         sx={{
           m: 0,
           p: 2.3,
-          background: 'linear-gradient(135deg, #0F2B6B 0%, #2563EB 100%)',
+          background: 'linear-gradient(135deg, #081A36 0%, #0F2B6B 100%)',
+          borderBottom: '3.5px solid #D97706',
           color: '#FFFFFF',
           display: 'flex',
           alignItems: 'center',
@@ -202,12 +202,12 @@ const GenerateInvoicesModal = ({ open, onClose, students = [], coursePlans = [],
         }}
       >
         <Box display="flex" alignItems="center" gap={1.5}>
-          <AutoAwesomeMotionIcon sx={{ fontSize: 28 }} />
+          <AutoAwesomeMotionIcon sx={{ fontSize: 28, color: '#FCD34D' }} />
           <Box>
-            <Typography variant="h6" fontWeight={800} sx={{ color: '#FFFFFF' }}>
+            <Typography component="div" variant="h6" fontWeight={800} sx={{ color: '#FFFFFF' }}>
               Generate Invoices (एक साथ कई छात्रों का बिल बनाएं)
             </Typography>
-            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.85)' }}>
+            <Typography component="div" variant="caption" sx={{ color: 'rgba(255,255,255,0.88)' }}>
               महीने, एग्जाम या किसी भी कस्टम फीस के लिए चुने हुए छात्रों के Pending Invoice जनरेट करें
             </Typography>
           </Box>
@@ -238,55 +238,57 @@ const GenerateInvoicesModal = ({ open, onClose, students = [], coursePlans = [],
           </Alert>
         ) : (
           <>
-            <Paper elevation={0} sx={{ p: 2.2, mb: 2.5, borderRadius: '14px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF' }}>
-              <Typography variant="subtitle2" fontWeight={800} color="#0F172A" mb={1.5}>
+            <Paper elevation={0} sx={{ p: 2.2, mb: 2.5, borderRadius: '8px', border: '1.5px solid #CBD5E1', backgroundColor: '#FFFFFF' }}>
+              <Typography component="div" variant="subtitle2" fontWeight={800} sx={{ color: '#0B2447' }} mb={1.5}>
                 1. Period, Due Date &amp; Fee Structure (कब की और कौन सी फीस)
               </Typography>
 
-              <Grid container spacing={1.8} mb={2}>
-                <Grid item xs={6} sm={3}>
-                  <FormControl fullWidth size="small" sx={adminTheme.inputSx}>
-                    <InputLabel>Billing Month</InputLabel>
-                    <Select value={selectedMonth} label="Billing Month" onChange={(e) => setSelectedMonth(e.target.value)}>
-                      {MONTHS.map((m) => (
-                        <MenuItem key={m} value={m}>{m}</MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Grid>
-                <Grid item xs={6} sm={3}>
-                  <FormControl fullWidth size="small" sx={adminTheme.inputSx}>
-                    <InputLabel>Year</InputLabel>
-                    <Select value={selectedYear} label="Year" onChange={(e) => setSelectedYear(Number(e.target.value))}>
-                      {YEARS.map((y) => (
-                        <MenuItem key={y} value={y}>{y}</MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Grid>
-                <Grid item xs={12} sm={3}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    type="date"
-                    label="Due Date"
-                    InputLabelProps={{ shrink: true }}
-                    value={dueDate}
-                    onChange={(e) => setDueDate(e.target.value)}
-                    sx={adminTheme.inputSx}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={3}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    label="Notes (Optional)"
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    sx={adminTheme.inputSx}
-                  />
-                </Grid>
-              </Grid>
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' },
+                  gap: 1.8,
+                  mb: 2
+                }}
+              >
+                <FormControl fullWidth size="small" sx={adminTheme.inputSx}>
+                  <InputLabel>Billing Month</InputLabel>
+                  <Select value={selectedMonth} label="Billing Month" onChange={(e) => setSelectedMonth(e.target.value)}>
+                    {MONTHS.map((m) => (
+                      <MenuItem key={m} value={m}>{m}</MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+
+                <FormControl fullWidth size="small" sx={adminTheme.inputSx}>
+                  <InputLabel>Year</InputLabel>
+                  <Select value={selectedYear} label="Year" onChange={(e) => setSelectedYear(Number(e.target.value))}>
+                    {YEARS.map((y) => (
+                      <MenuItem key={y} value={y}>{y}</MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+
+                <TextField
+                  fullWidth
+                  size="small"
+                  type="date"
+                  label="Due Date"
+                  InputLabelProps={{ shrink: true }}
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                  sx={adminTheme.inputSx}
+                />
+
+                <TextField
+                  fullWidth
+                  size="small"
+                  label="Notes (Optional)"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  sx={adminTheme.inputSx}
+                />
+              </Box>
 
               <Box display="flex" flexWrap="wrap" alignItems="center" gap={2} mb={1.5}>
                 <FormControlLabel
@@ -313,55 +315,60 @@ const GenerateInvoicesModal = ({ open, onClose, students = [], coursePlans = [],
 
               <Box display="flex" flexDirection="column" gap={1.2} mb={1.5}>
                 {extraItems.map((it) => (
-                  <Grid container spacing={1.2} alignItems="center" key={it.id}>
-                    <Grid item xs={12} sm={3}>
-                      <FormControl fullWidth size="small" sx={adminTheme.inputSx}>
-                        <InputLabel>Type</InputLabel>
-                        <Select
-                          value={it.category}
-                          label="Type"
-                          onChange={(e) =>
-                            setExtraItems((prev) =>
-                              prev.map((x) => (x.id === it.id ? { ...x, category: e.target.value } : x))
-                            )
-                          }
-                        >
-                          {CATEGORIES.map((c) => (
-                            <MenuItem key={c.value} value={c.value}>{c.label}</MenuItem>
-                          ))}
-                        </Select>
-                      </FormControl>
-                    </Grid>
-                    <Grid item xs={12} sm={5}>
-                      <TextField
-                        fullWidth
-                        size="small"
-                        label="Fee Particular"
-                        value={it.label}
+                  <Box
+                    key={it.id}
+                    sx={{
+                      display: 'grid',
+                      gridTemplateColumns: { xs: '1fr', sm: '3fr 5fr 3fr 40px' },
+                      gap: 1.2,
+                      alignItems: 'center'
+                    }}
+                  >
+                    <FormControl fullWidth size="small" sx={adminTheme.inputSx}>
+                      <InputLabel>Type</InputLabel>
+                      <Select
+                        value={it.category}
+                        label="Type"
                         onChange={(e) =>
                           setExtraItems((prev) =>
-                            prev.map((x) => (x.id === it.id ? { ...x, label: e.target.value } : x))
+                            prev.map((x) => (x.id === it.id ? { ...x, category: e.target.value } : x))
                           )
                         }
-                        sx={adminTheme.inputSx}
-                      />
-                    </Grid>
-                    <Grid item xs={9} sm={3}>
-                      <TextField
-                        fullWidth
-                        size="small"
-                        type="number"
-                        label="Amount (₹)"
-                        value={it.amount}
-                        onChange={(e) =>
-                          setExtraItems((prev) =>
-                            prev.map((x) => (x.id === it.id ? { ...x, amount: e.target.value } : x))
-                          )
-                        }
-                        sx={adminTheme.inputSx}
-                      />
-                    </Grid>
-                    <Grid item xs={3} sm={1}>
+                      >
+                        {CATEGORIES.map((c) => (
+                          <MenuItem key={c.value} value={c.value}>{c.label}</MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+
+                    <TextField
+                      fullWidth
+                      size="small"
+                      label="Fee Particular"
+                      value={it.label}
+                      onChange={(e) =>
+                        setExtraItems((prev) =>
+                          prev.map((x) => (x.id === it.id ? { ...x, label: e.target.value } : x))
+                        )
+                      }
+                      sx={adminTheme.inputSx}
+                    />
+
+                    <TextField
+                      fullWidth
+                      size="small"
+                      type="number"
+                      label="Amount (₹)"
+                      value={it.amount}
+                      onChange={(e) =>
+                        setExtraItems((prev) =>
+                          prev.map((x) => (x.id === it.id ? { ...x, amount: e.target.value } : x))
+                        )
+                      }
+                      sx={adminTheme.inputSx}
+                    />
+
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                       <IconButton
                         size="small"
                         color="error"
@@ -369,8 +376,8 @@ const GenerateInvoicesModal = ({ open, onClose, students = [], coursePlans = [],
                       >
                         <DeleteOutlineIcon fontSize="small" />
                       </IconButton>
-                    </Grid>
-                  </Grid>
+                    </Box>
+                  </Box>
                 ))}
               </Box>
 
@@ -385,7 +392,7 @@ const GenerateInvoicesModal = ({ open, onClose, students = [], coursePlans = [],
               </Box>
             </Paper>
 
-            <Paper elevation={0} sx={{ p: 2.2, borderRadius: '14px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF' }}>
+            <Paper elevation={0} sx={{ p: 2.2, borderRadius: '8px', border: '1.5px solid #CBD5E1', backgroundColor: '#FFFFFF' }}>
               <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1.5} mb={1.5}>
                 <Typography variant="subtitle2" fontWeight={800} color="#0F172A">
                   2. Target Students ({selectedIds.length} selected)

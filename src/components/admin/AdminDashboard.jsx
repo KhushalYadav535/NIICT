@@ -58,6 +58,9 @@ const AdminDashboard = () => {
   const [extraStats, setExtraStats] = useState({
     competitions: 0,
     franchises: 0,
+    pendingFranchises: 0,
+    approvedFranchises: 0,
+    franchiseLoginsToday: 0,
     courses: 0,
     tests: 0
   });
@@ -98,7 +101,13 @@ const AdminDashboard = () => {
       }
       if (franRes.status === 'fulfilled' && franRes.value.ok) {
         const d = await franRes.value.json();
-        counts.franchises = Array.isArray(d) ? d.length : 0;
+        const list = Array.isArray(d) ? d : [];
+        counts.franchises = list.length;
+        counts.pendingFranchises = list.filter(f => f.status === 'pending').length;
+        counts.approvedFranchises = list.filter(f => f.status === 'approved').length;
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+        counts.franchiseLoginsToday = list.filter(f => f.lastLoginAt && new Date(f.lastLoginAt) >= todayStart).length;
       }
       if (testsRes.status === 'fulfilled' && testsRes.value.ok) {
         const d = await testsRes.value.json();
@@ -239,6 +248,39 @@ const AdminDashboard = () => {
       <Container maxWidth="xl" sx={{ position: 'relative', zIndex: 1 }}>
 
         {/* 1. HERO EXECUTIVE WELCOME BANNER */}
+        {extraStats.pendingFranchises > 0 && (
+          <Paper
+            elevation={0}
+            sx={{
+              mb: 3,
+              px: 3,
+              py: 1.8,
+              borderRadius: '14px',
+              backgroundColor: '#FFFBEB',
+              border: '1px solid #FDE68A',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 2
+            }}
+          >
+            <Box display="flex" alignItems="center" gap={1.5}>
+              <StoreIcon sx={{ color: '#D97706' }} />
+              <Typography variant="body2" color="#92400E" fontWeight={600}>
+                <strong>{extraStats.pendingFranchises}</strong> new Franchise registration{extraStats.pendingFranchises > 1 ? 's are' : ' is'} waiting for your approval ({extraStats.franchiseLoginsToday} center login{extraStats.franchiseLoginsToday === 1 ? '' : 's'} today).
+              </Typography>
+            </Box>
+            <Button
+              size="small"
+              variant="contained"
+              onClick={() => navigate('/admin/franchise')}
+              sx={{ backgroundColor: '#D97706', textTransform: 'none', fontWeight: 700, borderRadius: '10px', '&:hover': { backgroundColor: '#B45309' } }}
+            >
+              Manage Franchises
+            </Button>
+          </Paper>
+        )}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
           <Paper 
             elevation={0}
@@ -457,7 +499,7 @@ const AdminDashboard = () => {
                 </Box>
                 <Box mt={2.5} display="flex" alignItems="center" justifyContent="space-between">
                   <Typography variant="caption" color="#64748B">
-                    {extraStats.franchises} Centers &bull; {extraStats.courses} Courses
+                    {extraStats.approvedFranchises} Active ({extraStats.pendingFranchises} Pending) &bull; {extraStats.courses} Courses
                   </Typography>
                   <Button 
                     size="small" 

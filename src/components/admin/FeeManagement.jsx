@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Container,
   Typography,
@@ -13,7 +13,6 @@ import {
   Button,
   Box,
   Chip,
-  Grid,
   Card,
   CardContent,
   TextField,
@@ -32,7 +31,6 @@ import {
   Alert,
   Switch,
   FormControlLabel,
-  Autocomplete,
   Checkbox,
   Menu,
   ListItemIcon,
@@ -50,11 +48,8 @@ import {
   Legend
 } from 'recharts';
 
-import HomeIcon from '@mui/icons-material/Home';
-import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import AddIcon from '@mui/icons-material/Add';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
-import AutoAwesomeMotionIcon from '@mui/icons-material/AutoAwesomeMotion';
 import SearchIcon from '@mui/icons-material/Search';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PaymentsIcon from '@mui/icons-material/Payments';
@@ -63,17 +58,11 @@ import EditIcon from '@mui/icons-material/Edit';
 import CancelIcon from '@mui/icons-material/Cancel';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
-import RefreshIcon from '@mui/icons-material/Refresh';
-import CloudDownloadIcon from '@mui/icons-material/CloudDownload';
 import ViewAgendaIcon from '@mui/icons-material/ViewAgenda';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
-import CloseIcon from '@mui/icons-material/Close';
-import AssessmentIcon from '@mui/icons-material/Assessment';
-import SchoolIcon from '@mui/icons-material/School';
-import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
-import BadgeIcon from '@mui/icons-material/Badge';
-import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import AutoAwesomeMotionIcon from '@mui/icons-material/AutoAwesomeMotion';
 
 import adminTheme from './adminTheme';
 import { feeApi } from '../../utils/feeApi';
@@ -83,6 +72,7 @@ import {
   downloadMultiFeeReceiptsPdf,
   buildWhatsAppSummaryText
 } from '../../utils/feeReceiptGenerator';
+import { openAdmissionFormPrintWindow } from '../../utils/admissionFormGenerator';
 import NewInvoiceModal from './NewInvoiceModal';
 import GenerateInvoicesModal from './GenerateInvoicesModal';
 import CollectInvoicePaymentModal from './CollectInvoicePaymentModal';
@@ -90,6 +80,8 @@ import FeeStudentEnrollModal from './FeeStudentEnrollModal';
 import CollectFeeModal from './CollectFeeModal';
 import StudentFeeLedgerModal from './StudentFeeLedgerModal';
 import FeeReceiptModal from './FeeReceiptModal';
+import MonthlyDueList from './MonthlyDueList';
+import CollectCombinedDueModal from './CollectCombinedDueModal';
 
 const formatDueShort = (dtVal) => {
   if (!dtVal) return '—';
@@ -116,7 +108,6 @@ const getStatusPillStyle = (effectiveStatus) => {
 };
 
 const FeeManagement = () => {
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Top sub-section switcher: 'invoices' (exact screenshot landing) | 'students' | 'receipts' | 'courses' | 'reports'
@@ -146,8 +137,6 @@ const FeeManagement = () => {
   const [menuInvoice, setMenuInvoice] = useState(null);
 
   // Secondary view states (Students, Receipts, Courses)
-  const [quickSelectedStudent, setQuickSelectedStudent] = useState(null);
-  const [quickLookupText, setQuickLookupText] = useState('');
   const [studentSearch, setStudentSearch] = useState('');
   const [studentPage, setStudentPage] = useState(1);
 
@@ -180,12 +169,15 @@ const FeeManagement = () => {
   const [ledgerModalOpen, setLedgerModalOpen] = useState(false);
   const [ledgerStudentId, setLedgerStudentId] = useState(null);
 
+  const [combinedModalOpen, setCombinedModalOpen] = useState(false);
+  const [combinedTargetRow, setCombinedTargetRow] = useState(null);
+  const [combinedTargetMonth, setCombinedTargetMonth] = useState('');
+  const [dueListRefreshKey, setDueListRefreshKey] = useState(0);
+
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
   const [activeReceipt, setActiveReceipt] = useState(null);
   const [activeReceiptStudent, setActiveReceiptStudent] = useState(null);
   const [initialPairedReceipt, setInitialPairedReceipt] = useState(null);
-
-  const [importModalOpen, setImportModalOpen] = useState(false);
 
   const [coursePlanModalOpen, setCoursePlanModalOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState(null);
@@ -201,7 +193,7 @@ const FeeManagement = () => {
   });
   const [savingPlan, setSavingPlan] = useState(false);
 
-  const loadAllData = async () => {
+  const loadAllData = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -231,26 +223,45 @@ const FeeManagement = () => {
       setReceipts(rList);
       setSelectedReceiptIds((prev) => prev.filter((id) => rList.some((r) => r._id === id)));
       setUnlinkedAdmissions(Array.isArray(unlinkedData) ? unlinkedData : []);
-
-      setQuickSelectedStudent((prev) =>
-        prev ? sList.find((x) => x._id === prev._id) || null : null
-      );
     } catch (err) {
       console.error('Error loading fee data:', err);
       setError(err.message || 'Failed to load Fee Management data.');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  const runFeeAction = useCallback((actionName) => {
+    if (actionName === 'new-student') {
+      setPreselectInvoiceStudent(null);
+      setEditInvoiceTarget(null);
+      setPrefillInvoiceRoll('');
+      setInvoiceInitialStudentMode('new');
+      setNewInvoiceModalOpen(true);
+    } else if (actionName === 'new-invoice') {
+      setPreselectInvoiceStudent(null);
+      setEditInvoiceTarget(null);
+      setPrefillInvoiceRoll('');
+      setInvoiceInitialStudentMode('auto');
+      setNewInvoiceModalOpen(true);
+    } else if (actionName === 'generate-invoices') {
+      setGenerateModalOpen(true);
+    } else if (actionName === 'refresh-fees' || actionName === 'refresh') {
+      loadAllData();
+    }
+  }, [loadAllData]);
 
   useEffect(() => {
     loadAllData();
-  }, []);
+    const onFeeAction = (e) => runFeeAction(e?.detail);
+    window.addEventListener('niict-fees-action', onFeeAction);
+    return () => window.removeEventListener('niict-fees-action', onFeeAction);
+  }, [loadAllData, runFeeAction]);
 
   // Sync sidebar & global search URL parameters (?view=, ?status=, ?search=, ?roll=)
   useEffect(() => {
     const viewParam = searchParams.get('view');
-    if (viewParam && ['invoices', 'students', 'receipts', 'courses', 'reports'].includes(viewParam)) {
+    if (viewParam && ['dues', 'invoices', 'students', 'receipts', 'courses', 'reports'].includes(viewParam)) {
       setActiveSection(viewParam);
     } else if (!viewParam) {
       setActiveSection('invoices');
@@ -271,33 +282,18 @@ const FeeManagement = () => {
     }
 
     const rollParam = searchParams.get('roll');
-    if (rollParam && students.length > 0) {
-      setQuickLookupText(rollParam);
-      const found = students.find((s) => (s.rollNumber || '').toLowerCase() === rollParam.toLowerCase());
-      if (found) setQuickSelectedStudent(found);
+    if (rollParam) {
+      setStudentSearch(rollParam);
     }
 
     const actionParam = searchParams.get('action');
-    if (actionParam === 'new-student') {
-      setPreselectInvoiceStudent(null);
-      setEditInvoiceTarget(null);
-      setPrefillInvoiceRoll('');
-      setInvoiceInitialStudentMode('new');
-      setNewInvoiceModalOpen(true);
+    if (['new-student', 'new-invoice', 'generate-invoices', 'refresh'].includes(actionParam)) {
+      runFeeAction(actionParam);
       const nextParams = new URLSearchParams(searchParams);
       nextParams.delete('action');
       setSearchParams(nextParams, { replace: true });
     }
-  }, [searchParams, students, setSearchParams]);
-
-  const handleSwitchSection = (tabId) => {
-    setActiveSection(tabId);
-    if (tabId === 'invoices') {
-      setSearchParams({}, { replace: true });
-    } else {
-      setSearchParams({ view: tabId }, { replace: true });
-    }
-  };
+  }, [searchParams, students, setSearchParams, runFeeAction]);
 
   // Handle ?admissionId= from AdminDashboard
   useEffect(() => {
@@ -429,6 +425,44 @@ const FeeManagement = () => {
     }
     setInitialPairedReceipt(paired);
     setReceiptModalOpen(true);
+  };
+
+  const handleOpenCombinedCollect = async (rowOrStudent, explicitMonth = '') => {
+    try {
+      if (rowOrStudent && rowOrStudent.studentFeeId && rowOrStudent.totalDue !== undefined) {
+        setCombinedTargetRow(rowOrStudent);
+        setCombinedTargetMonth(explicitMonth || '');
+        setCombinedModalOpen(true);
+        return;
+      }
+      if (!rowOrStudent?._id) return;
+      const res = await feeApi.getMonthlyDues({
+        autoCheck: 'false',
+        month: explicitMonth || '',
+        search: rowOrStudent.rollNumber || ''
+      });
+      const matched = (res?.students || []).find(
+        (r) => String(r.studentFeeId) === String(rowOrStudent._id)
+      );
+      if (!matched || matched.totalDue <= 0) {
+        alert('No pending invoices or dues found for this student up to the current month.');
+        return;
+      }
+      setCombinedTargetRow(matched);
+      setCombinedTargetMonth(res.targetMonth || explicitMonth || '');
+      setCombinedModalOpen(true);
+    } catch (err) {
+      alert(err.message || 'Could not load pending dues for this student');
+    }
+  };
+
+  const switchFeeSection = (sec) => {
+    setActiveSection(sec);
+    const next = new URLSearchParams(searchParams);
+    if (sec === 'invoices') next.delete('view');
+    else next.set('view', sec);
+    next.delete('status');
+    setSearchParams(next, { replace: true });
   };
 
   const handlePrintInvoiceReceipt = async (inv) => {
@@ -619,359 +653,315 @@ const FeeManagement = () => {
 
   return (
     <Box sx={{ minHeight: '100vh', backgroundColor: '#F8FAFC', pb: 8 }}>
-      <Container maxWidth="xl" sx={{ pt: 3 }}>
-        {/* 1. BREADCRUMB + SECTION SWITCHER */}
-        <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1.5} mb={1.5}>
-          <Box display="flex" alignItems="center" gap={0.6} sx={{ color: '#64748B', fontSize: '0.84rem' }}>
-            <Box
-              onClick={() => navigate('/admin/dashboard')}
-              sx={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 0.5,
-                cursor: 'pointer',
-                fontWeight: 600,
-                '&:hover': { color: '#1D4ED8' }
-              }}
-            >
-              <HomeIcon sx={{ fontSize: 16 }} />
-              <span>Dashboard</span>
-            </Box>
-            <NavigateNextIcon sx={{ fontSize: 16 }} />
-            <Typography component="span" fontSize="0.84rem" fontWeight={700} color="#0F172A">
-              Fees
-            </Typography>
-          </Box>
-
-          {/* Compact Sub-View Switcher */}
-          <Box
-            sx={{
-              display: 'inline-flex',
-              gap: 0.5,
-              p: 0.5,
-              borderRadius: '10px',
-              backgroundColor: '#E2E8F0'
-            }}
-          >
-            {[
-              { id: 'invoices', label: 'Invoices', icon: <ReceiptLongIcon sx={{ fontSize: 15 }} /> },
-              { id: 'students', label: `Students (${students.length})`, icon: <PeopleAltIcon sx={{ fontSize: 15 }} /> },
-              { id: 'receipts', label: `Receipts (${receipts.length})`, icon: <PrintIcon sx={{ fontSize: 15 }} /> },
-              { id: 'courses', label: `Courses (${coursePlans.length})`, icon: <SchoolIcon sx={{ fontSize: 15 }} /> },
-              { id: 'reports', label: 'Reports', icon: <AssessmentIcon sx={{ fontSize: 15 }} /> }
-            ].map((tab) => (
-              <Button
-                key={tab.id}
-                size="small"
-                startIcon={tab.icon}
-                onClick={() => handleSwitchSection(tab.id)}
-                sx={{
-                  textTransform: 'none',
-                  fontWeight: 700,
-                  fontSize: '0.78rem',
-                  borderRadius: '8px',
-                  px: 1.4,
-                  py: 0.45,
-                  backgroundColor: activeSection === tab.id ? '#FFFFFF' : 'transparent',
-                  color: activeSection === tab.id ? '#0F2B6B' : '#475569',
-                  boxShadow: activeSection === tab.id ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-                  '&:hover': {
-                    backgroundColor: activeSection === tab.id ? '#FFFFFF' : 'rgba(255,255,255,0.5)'
-                  }
-                }}
-              >
-                {tab.label}
-              </Button>
-            ))}
-          </Box>
-        </Box>
-
-        {/* 2. HEADER: FEES + SUBTITLE + GENERATE INVOICES / + NEW INVOICE */}
-        <Box
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: { xs: 'flex-start', sm: 'center' },
-            gap: 2,
-            mb: 3
-          }}
-        >
-          <Box>
-            <Typography variant="h4" fontWeight={800} color="#0F172A" sx={{ letterSpacing: '-0.02em', lineHeight: 1.15 }}>
-              Fees
-            </Typography>
-            <Typography variant="body2" color="#64748B" fontWeight={500} mt={0.3}>
-              {filteredInvoices.length} invoice{filteredInvoices.length === 1 ? '' : 's'} matching
-              {unlinkedAdmissions.length > 0 && (
-                <Typography
-                  component="span"
-                  variant="body2"
-                  sx={{ ml: 1.5, color: '#2563EB', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}
-                  onClick={() => setImportModalOpen(true)}
-                >
-                  &bull; {unlinkedAdmissions.length} online admission{unlinkedAdmissions.length > 1 ? 's' : ''} ready to import
-                </Typography>
-              )}
-            </Typography>
-          </Box>
-
-          <Box display="flex" alignItems="center" gap={1.5} flexWrap="wrap">
-            <Tooltip title="Refresh Data">
-              <IconButton
-                size="small"
-                onClick={loadAllData}
-                sx={{ border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', borderRadius: '10px', p: 1 }}
-              >
-                <RefreshIcon sx={{ fontSize: 19, color: '#475569' }} />
-              </IconButton>
-            </Tooltip>
-
-            <Button
-              variant="contained"
-              startIcon={<PersonAddIcon />}
-              onClick={() => openNewInvoiceModal(null, '', 'new')}
-              sx={{
-                backgroundColor: '#059669',
-                color: '#FFFFFF',
-                textTransform: 'none',
-                fontWeight: 700,
-                borderRadius: '10px',
-                px: 2.1,
-                py: 0.9,
-                boxShadow: '0 4px 12px rgba(5, 150, 105, 0.25)',
-                '&:hover': { backgroundColor: '#047857' }
-              }}
-            >
-              Add Student &amp; Invoice
-            </Button>
-
-            <Button
-              variant="outlined"
-              startIcon={<AutoAwesomeMotionIcon />}
-              onClick={() => setGenerateModalOpen(true)}
-              sx={{
-                backgroundColor: '#FFFFFF',
-                borderColor: '#CBD5E1',
-                color: '#0F172A',
-                textTransform: 'none',
-                fontWeight: 700,
-                borderRadius: '10px',
-                px: 2,
-                py: 0.9,
-                '&:hover': { borderColor: '#94A3B8', backgroundColor: '#F8FAFC' }
-              }}
-            >
-              Generate invoices
-            </Button>
-
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={() => openNewInvoiceModal(null, '')}
-              sx={{
-                backgroundColor: '#2563EB',
-                color: '#FFFFFF',
-                textTransform: 'none',
-                fontWeight: 700,
-                borderRadius: '10px',
-                px: 2.3,
-                py: 0.9,
-                boxShadow: '0 4px 12px rgba(37, 99, 235, 0.25)',
-                '&:hover': { backgroundColor: '#1D4ED8' }
-              }}
-            >
-              New invoice
-            </Button>
-          </Box>
-        </Box>
-
+      <Container maxWidth="xl" sx={{ pt: 2.2 }}>
         {error && (
-          <Alert severity="error" sx={{ mb: 3, borderRadius: '12px' }}>
+          <Alert severity="error" sx={{ mb: 2, borderRadius: '12px' }}>
             {error}
           </Alert>
         )}
 
-        {/* 3. FOUR SCREENSHOT KPI CARDS (BILLED / COLLECTED / OUTSTANDING / OVERDUE) */}
-        <Grid container spacing={2} mb={3}>
-          {/* Billed */}
-          <Grid item xs={12} sm={6} lg={3}>
-            <Card
-              elevation={0}
-              sx={{
-                height: '100%',
-                borderRadius: '14px',
-                border: '1px solid #A7F3D0',
-                background: 'linear-gradient(155deg, #ECFDF5 0%, #F0FDF4 60%, #DCFCE7 100%)'
-              }}
+        {/* Slim Navigation Switcher + Quick Actions */}
+        <Box
+          sx={{
+            mb: 2,
+            p: 1,
+            borderRadius: '12px',
+            border: '1px solid #E2E8F0',
+            backgroundColor: '#FFFFFF',
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 1.2
+          }}
+        >
+          <Box display="flex" gap={0.8} flexWrap="wrap" alignItems="center">
+            {[
+              { id: 'invoices', label: 'Invoices' },
+              { id: 'dues', label: 'Monthly Due List (Prev + Curr)', icon: <CalendarMonthIcon sx={{ fontSize: 15 }} /> },
+              { id: 'students', label: 'Students' },
+              { id: 'receipts', label: 'Receipts (2/A4)' },
+              { id: 'courses', label: 'Course Plans' },
+              { id: 'reports', label: 'Reports' }
+            ].map((tab) => {
+              const active = activeSection === tab.id;
+              return (
+                <Button
+                  key={tab.id}
+                  size="small"
+                  startIcon={tab.icon || null}
+                  variant={active ? 'contained' : 'text'}
+                  onClick={() => switchFeeSection(tab.id)}
+                  sx={{
+                    textTransform: 'none',
+                    fontWeight: 700,
+                    borderRadius: '8px',
+                    fontSize: '0.8rem',
+                    px: 1.4,
+                    backgroundColor: active ? '#0F2B6B' : 'transparent',
+                    color: active ? '#FFFFFF' : '#334155',
+                    '&:hover': { backgroundColor: active ? '#1E3A8A' : '#F1F5F9' }
+                  }}
+                >
+                  {tab.label}
+                </Button>
+              );
+            })}
+          </Box>
+
+          <Box display="flex" gap={1} flexWrap="wrap">
+            <Button
+              size="small"
+              variant="outlined"
+              startIcon={<AutoAwesomeMotionIcon />}
+              onClick={() => setGenerateModalOpen(true)}
+              sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px' }}
             >
-              <CardContent sx={{ p: 2.3, '&:last-child': { pb: 2.3 } }}>
-                <Box display="flex" justifyContent="space-between" alignItems="flex-start" gap={1}>
-                  <Typography variant="h4" fontWeight={800} color="#0F172A" sx={{ fontSize: '1.75rem' }}>
-                    {formatINR(kpis.billedTotal)}
-                  </Typography>
-                  <Chip
-                    size="small"
-                    label={`${kpis.liveCount} live`}
-                    sx={{
-                      height: 24,
-                      fontWeight: 700,
-                      fontSize: '0.72rem',
-                      backgroundColor: '#FFFFFF',
-                      color: '#065F46',
-                      border: '1px solid #A7F3D0'
-                    }}
-                  />
-                </Box>
-                <Typography variant="subtitle2" fontWeight={700} color="#0F172A" mt={1}>
-                  Billed
+              Generate Month
+            </Button>
+            <Button
+              size="small"
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={() => openNewInvoiceModal(null, '')}
+              sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px', backgroundColor: '#2563EB' }}
+            >
+              + New Invoice
+            </Button>
+          </Box>
+        </Box>
+
+        {/* FOUR SCREENSHOT KPI CARDS IN ONE ROW (BILLED / COLLECTED / OUTSTANDING / OVERDUE) */}
+        {activeSection !== 'dues' && (
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: '1fr',
+              sm: 'repeat(2, minmax(0, 1fr))',
+              md: 'repeat(4, minmax(185px, 230px))'
+            },
+            justifyContent: { xs: 'stretch', md: 'space-between' },
+            gap: { xs: 1.5, md: 2.5 },
+            mb: 2
+          }}
+        >
+          {/* Billed */}
+          <Card
+            elevation={0}
+            sx={{
+              height: '100%',
+              borderRadius: '12px',
+              border: '2px solid #064E3B',
+              outline: '1.5px solid rgba(255,255,255,0.38)',
+              outlineOffset: '-5px',
+              background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+              boxShadow: '0 6px 14px -4px rgba(5, 150, 105, 0.35)'
+            }}
+          >
+            <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+              <Box display="flex" justifyContent="space-between" alignItems="center" gap={1}>
+                <Typography
+                  variant="h5"
+                  component="div"
+                  sx={{ fontSize: { xs: '1.22rem', lg: '1.42rem' }, fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 }}
+                >
+                  {formatINR(kpis.billedTotal)}
                 </Typography>
-                <Typography variant="caption" color="#475569" display="block" mt={0.5}>
-                  Every live invoice, whatever its state.
-                </Typography>
-              </CardContent>
-            </Card>
-          </Grid>
+                <Chip
+                  size="small"
+                  label={`${kpis.liveCount} live`}
+                  sx={{
+                    height: 21,
+                    fontWeight: 700,
+                    fontSize: '0.68rem',
+                    backgroundColor: 'rgba(255,255,255,0.22)',
+                    color: '#FFFFFF',
+                    border: '1px solid rgba(255,255,255,0.45)',
+                    flexShrink: 0
+                  }}
+                />
+              </Box>
+              <Typography variant="subtitle2" component="div" sx={{ fontWeight: 700, fontSize: '0.84rem', color: '#FFFFFF', mt: 0.6 }}>
+                Billed
+              </Typography>
+              <Typography variant="caption" component="div" sx={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.71rem', lineHeight: 1.3, mt: 0.25 }}>
+                Every live invoice, whatever its state.
+              </Typography>
+            </CardContent>
+          </Card>
 
           {/* Collected */}
-          <Grid item xs={12} sm={6} lg={3}>
-            <Card
-              elevation={0}
-              sx={{
-                height: '100%',
-                borderRadius: '14px',
-                border: '1px solid #BFDBFE',
-                background: 'linear-gradient(155deg, #EFF6FF 0%, #F8FAFC 55%, #DBEAFE 100%)'
-              }}
-            >
-              <CardContent sx={{ p: 2.3, '&:last-child': { pb: 2.3 } }}>
-                <Box display="flex" justifyContent="space-between" alignItems="flex-start" gap={1}>
-                  <Typography variant="h4" fontWeight={800} color="#0F172A" sx={{ fontSize: '1.75rem' }}>
-                    {formatINR(kpis.collectedTotal)}
-                  </Typography>
-                  <Chip
-                    size="small"
-                    label={`${kpis.collectedPercent}% of billed`}
+          <Card
+            elevation={0}
+            sx={{
+              height: '100%',
+              borderRadius: '12px',
+              border: '2px solid #1E3A8A',
+              outline: '1.5px solid rgba(255,255,255,0.38)',
+              outlineOffset: '-5px',
+              background: 'linear-gradient(135deg, #2563EB 0%, #1E40AF 100%)',
+              boxShadow: '0 6px 14px -4px rgba(37, 99, 235, 0.35)'
+            }}
+          >
+            <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+              <Box display="flex" justifyContent="space-between" alignItems="center" gap={1}>
+                <Typography
+                  variant="h5"
+                  component="div"
+                  sx={{ fontSize: { xs: '1.22rem', lg: '1.42rem' }, fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 }}
+                >
+                  {formatINR(kpis.collectedTotal)}
+                </Typography>
+                <Chip
+                  size="small"
+                  label={`${kpis.collectedPercent}% of billed`}
+                  sx={{
+                    height: 21,
+                    fontWeight: 700,
+                    fontSize: '0.68rem',
+                    backgroundColor: 'rgba(255,255,255,0.22)',
+                    color: '#FFFFFF',
+                    border: '1px solid rgba(255,255,255,0.45)',
+                    flexShrink: 0
+                  }}
+                />
+              </Box>
+              <Typography variant="subtitle2" component="div" sx={{ fontWeight: 700, fontSize: '0.84rem', color: '#FFFFFF', mt: 0.6 }}>
+                Collected
+              </Typography>
+              <Box display="flex" alignItems="center" gap={1} mt={0.4}>
+                <Box sx={{ width: 46, flexShrink: 0 }}>
+                  <LinearProgress
+                    variant="determinate"
+                    value={Math.min(100, kpis.collectedPercent)}
                     sx={{
-                      height: 24,
-                      fontWeight: 700,
-                      fontSize: '0.72rem',
-                      backgroundColor: '#FFFFFF',
-                      color: '#1D4ED8',
-                      border: '1px solid #BFDBFE'
+                      height: 5,
+                      borderRadius: 4,
+                      backgroundColor: 'rgba(255,255,255,0.28)',
+                      '& .MuiLinearProgress-bar': { backgroundColor: '#34D399', borderRadius: 4 }
                     }}
                   />
                 </Box>
-                <Typography variant="subtitle2" fontWeight={700} color="#0F172A" mt={1}>
-                  Collected
+                <Typography variant="caption" component="span" sx={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.71rem', lineHeight: 1.3 }}>
+                  Received against invoices.
                 </Typography>
-                <Box display="flex" alignItems="center" gap={1.2} mt={0.7}>
-                  <Box sx={{ width: 64, flexShrink: 0 }}>
-                    <LinearProgress
-                      variant="determinate"
-                      value={Math.min(100, kpis.collectedPercent)}
-                      sx={{
-                        height: 5,
-                        borderRadius: 4,
-                        backgroundColor: '#E2E8F0',
-                        '& .MuiLinearProgress-bar': { backgroundColor: '#10B981', borderRadius: 4 }
-                      }}
-                    />
-                  </Box>
-                  <Typography variant="caption" color="#475569">
-                    Received against those invoices.
-                  </Typography>
-                </Box>
-              </CardContent>
-            </Card>
-          </Grid>
+              </Box>
+            </CardContent>
+          </Card>
 
           {/* Outstanding */}
-          <Grid item xs={12} sm={6} lg={3}>
-            <Card
-              elevation={0}
-              sx={{
-                height: '100%',
-                borderRadius: '14px',
-                border: '1px solid #FDE68A',
-                background: 'linear-gradient(155deg, #FFFBEB 0%, #FEFCE8 55%, #FEF3C7 100%)'
-              }}
-            >
-              <CardContent sx={{ p: 2.3, '&:last-child': { pb: 2.3 } }}>
-                <Box display="flex" justifyContent="space-between" alignItems="flex-start" gap={1}>
-                  <Typography variant="h4" fontWeight={800} color="#0F172A" sx={{ fontSize: '1.75rem' }}>
-                    {formatINR(kpis.outstandingTotal)}
-                  </Typography>
-                  <Chip
-                    size="small"
-                    label={`${kpis.outstandingPercent}% of billed`}
-                    sx={{
-                      height: 24,
-                      fontWeight: 700,
-                      fontSize: '0.72rem',
-                      backgroundColor: '#FFFFFF',
-                      color: '#B45309',
-                      border: '1px solid #FDE68A'
-                    }}
-                  />
-                </Box>
-                <Typography variant="subtitle2" fontWeight={700} color="#0F172A" mt={1}>
-                  Outstanding
+          <Card
+            elevation={0}
+            sx={{
+              height: '100%',
+              borderRadius: '12px',
+              border: '2px solid #78350F',
+              outline: '1.5px solid rgba(255,255,255,0.38)',
+              outlineOffset: '-5px',
+              background: 'linear-gradient(135deg, #D97706 0%, #B45309 100%)',
+              boxShadow: '0 6px 14px -4px rgba(217, 119, 6, 0.35)'
+            }}
+          >
+            <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+              <Box display="flex" justifyContent="space-between" alignItems="center" gap={1}>
+                <Typography
+                  variant="h5"
+                  component="div"
+                  sx={{ fontSize: { xs: '1.22rem', lg: '1.42rem' }, fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 }}
+                >
+                  {formatINR(kpis.outstandingTotal)}
                 </Typography>
-                <Typography variant="caption" color="#475569" display="block" mt={0.5}>
-                  Still to come in, due or not yet due.
-                </Typography>
-              </CardContent>
-            </Card>
-          </Grid>
+                <Chip
+                  size="small"
+                  label={`${kpis.outstandingPercent}% of billed`}
+                  sx={{
+                    height: 21,
+                    fontWeight: 700,
+                    fontSize: '0.68rem',
+                    backgroundColor: 'rgba(255,255,255,0.22)',
+                    color: '#FFFFFF',
+                    border: '1px solid rgba(255,255,255,0.45)',
+                    flexShrink: 0
+                  }}
+                />
+              </Box>
+              <Typography variant="subtitle2" component="div" sx={{ fontWeight: 700, fontSize: '0.84rem', color: '#FFFFFF', mt: 0.6 }}>
+                Outstanding
+              </Typography>
+              <Typography variant="caption" component="div" sx={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.71rem', lineHeight: 1.3, mt: 0.25 }}>
+                Still to come in, due or not due.
+              </Typography>
+            </CardContent>
+          </Card>
 
           {/* Overdue (Clickable filter) */}
-          <Grid item xs={12} sm={6} lg={3}>
-            <Card
-              elevation={0}
-              onClick={() => {
-                setActiveSection('invoices');
-                setInvStatusFilter((prev) => (prev === 'overdue' ? 'All' : 'overdue'));
-                setInvPage(1);
-              }}
-              sx={{
-                height: '100%',
-                borderRadius: '14px',
-                border: invStatusFilter === 'overdue' ? '2px solid #DC2626' : '1px solid #FECACA',
-                background: 'linear-gradient(155deg, #FEF2F2 0%, #FFF1F2 55%, #FFE4E6 100%)',
-                cursor: 'pointer',
-                transition: 'transform 0.15s ease',
-                '&:hover': { transform: 'translateY(-2px)' }
-              }}
-            >
-              <CardContent sx={{ p: 2.3, '&:last-child': { pb: 2.3 } }}>
-                <Box display="flex" justifyContent="space-between" alignItems="flex-start" gap={1}>
-                  <Typography variant="h4" fontWeight={800} color="#0F172A" sx={{ fontSize: '1.75rem' }}>
-                    {formatINR(kpis.overdueTotal)}
-                  </Typography>
-                  <Chip
-                    size="small"
-                    label={`${kpis.overdueCount} invoice${kpis.overdueCount === 1 ? '' : 's'}`}
-                    sx={{
-                      height: 24,
-                      fontWeight: 700,
-                      fontSize: '0.72rem',
-                      backgroundColor: '#FFFFFF',
-                      color: '#DC2626',
-                      border: '1px solid #FECACA'
-                    }}
-                  />
-                </Box>
-                <Typography variant="subtitle2" fontWeight={700} color="#0F172A" mt={1}>
-                  Overdue
+          <Card
+            elevation={0}
+            onClick={() => {
+              setActiveSection('invoices');
+              setInvStatusFilter((prev) => (prev === 'overdue' ? 'All' : 'overdue'));
+              setInvPage(1);
+            }}
+            sx={{
+              height: '100%',
+              borderRadius: '12px',
+              border: invStatusFilter === 'overdue' ? '2.5px solid #0F172A' : '2px solid #7F1D1D',
+              outline: '1.5px solid rgba(255,255,255,0.38)',
+              outlineOffset: '-5px',
+              background: 'linear-gradient(135deg, #DC2626 0%, #991B1B 100%)',
+              boxShadow: '0 6px 14px -4px rgba(220, 38, 38, 0.35)',
+              cursor: 'pointer',
+              transition: 'transform 0.15s ease',
+              '&:hover': { transform: 'translateY(-2px)' }
+            }}
+          >
+            <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+              <Box display="flex" justifyContent="space-between" alignItems="center" gap={1}>
+                <Typography
+                  variant="h5"
+                  component="div"
+                  sx={{ fontSize: { xs: '1.22rem', lg: '1.42rem' }, fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 }}
+                >
+                  {formatINR(kpis.overdueTotal)}
                 </Typography>
-                <Typography variant="caption" color="#64748B" display="block" mt={0.5}>
-                  Past their due date. Click to see who to call.
-                </Typography>
-              </CardContent>
-            </Card>
-          </Grid>
-        </Grid>
+                <Chip
+                  size="small"
+                  label={`${kpis.overdueCount} invoice${kpis.overdueCount === 1 ? '' : 's'}`}
+                  sx={{
+                    height: 21,
+                    fontWeight: 700,
+                    fontSize: '0.68rem',
+                    backgroundColor: 'rgba(255,255,255,0.22)',
+                    color: '#FFFFFF',
+                    border: '1px solid rgba(255,255,255,0.45)',
+                    flexShrink: 0
+                  }}
+                />
+              </Box>
+              <Typography variant="subtitle2" component="div" sx={{ fontWeight: 700, fontSize: '0.84rem', color: '#FFFFFF', mt: 0.6 }}>
+                Overdue
+              </Typography>
+              <Typography variant="caption" component="div" sx={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.71rem', lineHeight: 1.3, mt: 0.25 }}>
+                Past due date. Click to see list.
+              </Typography>
+            </CardContent>
+          </Card>
+        </Box>
+        )}
+
+        {/* PRIMARY NEW VIEW: STUDENT-WISE MONTHLY DUE LIST (PREVIOUS + CURRENT) */}
+        {activeSection === 'dues' && (
+          <MonthlyDueList
+            refreshSignal={dueListRefreshKey}
+            onCollectCombined={(row, mLabel) => handleOpenCombinedCollect(row, mLabel)}
+            onOpenLedger={(stuId) => {
+              setLedgerStudentId(stuId);
+              setLedgerModalOpen(true);
+            }}
+            onDataChanged={() => loadAllData()}
+          />
+        )}
 
         {/* MAIN VIEW 1: INVOICES (EXACT SCREENSHOT TABLE & FILTER BAR) */}
         {activeSection === 'invoices' && (
@@ -1355,87 +1345,9 @@ const FeeManagement = () => {
           </Box>
         )}
 
-        {/* SECONDARY VIEW 2: STUDENTS DIRECTORY & ROLL NUMBER SEARCH */}
+        {/* SECONDARY VIEW 2: STUDENTS DIRECTORY */}
         {activeSection === 'students' && (
           <Box display="flex" flexDirection="column" gap={2.5}>
-            <Paper elevation={0} sx={{ p: 2.3, borderRadius: '14px', border: '1px solid #BFDBFE', backgroundColor: '#FFFFFF' }}>
-              <Grid container spacing={2} alignItems="center">
-                <Grid item xs={12} md={5}>
-                  <Typography variant="subtitle2" fontWeight={800} color="#0F2B6B" display="flex" alignItems="center" gap={0.8} mb={1}>
-                    <BadgeIcon sx={{ fontSize: 18, color: '#2563EB' }} />
-                    Roll Number Quick Lookup
-                  </Typography>
-                  <Autocomplete
-                    options={students}
-                    value={quickSelectedStudent}
-                    onChange={(e, val) => setQuickSelectedStudent(val)}
-                    inputValue={quickLookupText}
-                    onInputChange={(e, val) => setQuickLookupText(val)}
-                    getOptionLabel={(opt) => (opt ? `${opt.rollNumber} — ${opt.studentName} (S/O ${opt.fatherName || 'N/A'})` : '')}
-                    isOptionEqualToValue={(opt, val) => opt?._id === val?._id}
-                    noOptionsText={
-                      <Button size="small" variant="contained" onClick={() => openNewInvoiceModal(null, quickLookupText)} sx={{ textTransform: 'none', fontWeight: 700 }}>
-                        + Add Student &amp; Invoice ({quickLookupText || 'New'})
-                      </Button>
-                    }
-                    renderInput={(params) => (
-                      <TextField {...params} size="small" placeholder="Enter Roll No, Student Name, Mobile..." sx={adminTheme.inputSx} />
-                    )}
-                  />
-                </Grid>
-                <Grid item xs={12} md={7}>
-                  {quickSelectedStudent ? (
-                    <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1.5} p={1.5} borderRadius="10px" bgcolor="#EFF6FF" border="1px solid #BFDBFE">
-                      <Box>
-                        <Typography fontWeight={800} color="#0F172A">
-                          {quickSelectedStudent.studentName} ({quickSelectedStudent.rollNumber})
-                        </Typography>
-                        <Typography variant="caption" color="#475569">
-                          S/O {quickSelectedStudent.fatherName || 'N/A'} &bull; {quickSelectedStudent.courseName} &bull; {quickSelectedStudent.phone}
-                        </Typography>
-                      </Box>
-                      <Box display="flex" gap={1}>
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          onClick={() => {
-                            setLedgerStudentId(quickSelectedStudent._id);
-                            setLedgerModalOpen(true);
-                          }}
-                          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px', backgroundColor: '#fff' }}
-                        >
-                          Ledger
-                        </Button>
-                        <Button
-                          size="small"
-                          variant="contained"
-                          startIcon={<AddIcon />}
-                          onClick={() => openNewInvoiceModal(quickSelectedStudent, '')}
-                          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px', backgroundColor: '#2563EB' }}
-                        >
-                          New Invoice
-                        </Button>
-                      </Box>
-                    </Box>
-                  ) : (
-                    <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1.5}>
-                      <Typography variant="body2" color="#475569">
-                        रोल नंबर से पुराने छात्र खोजें या सीधे नया छात्र जोड़ें।
-                      </Typography>
-                      <Box display="flex" gap={1}>
-                        <Button variant="outlined" startIcon={<CloudDownloadIcon />} onClick={() => setImportModalOpen(true)} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '10px' }}>
-                          Import Online Admissions ({unlinkedAdmissions.length})
-                        </Button>
-                        <Button variant="contained" startIcon={<PersonAddIcon />} onClick={() => openNewInvoiceModal(null, '')} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '10px', backgroundColor: '#2563EB' }}>
-                          + Add Student &amp; Invoice
-                        </Button>
-                      </Box>
-                    </Box>
-                  )}
-                </Grid>
-              </Grid>
-            </Paper>
-
             <Paper elevation={0} sx={{ borderRadius: '14px', border: '1px solid #E2E8F0', overflow: 'hidden', backgroundColor: '#FFFFFF' }}>
               <Box p={2} borderBottom="1px solid #E2E8F0" display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1.5}>
                 <Typography variant="subtitle1" fontWeight={800}>Student Directory ({filteredStudents.length})</Typography>
@@ -1455,13 +1367,28 @@ const FeeManagement = () => {
                       <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Student &amp; Father</TableCell>
                       <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Course &amp; Batch</TableCell>
                       <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Total Paid</TableCell>
+                      <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Pending Due</TableCell>
                       <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Actions</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
                     {paginatedStudents.map((s) => (
                       <TableRow key={s._id} hover>
-                        <TableCell><Chip size="small" label={s.rollNumber} sx={{ fontWeight: 800, backgroundColor: '#EFF6FF', color: '#1D4ED8' }} /></TableCell>
+                        <TableCell>
+                          <Chip size="small" label={s.rollNumber} sx={{ fontWeight: 800, backgroundColor: '#EFF6FF', color: '#1D4ED8' }} />
+                          <Chip
+                            size="small"
+                            label={(s.billingStatus || 'active').toUpperCase()}
+                            sx={{
+                              ml: 0.6,
+                              height: 19,
+                              fontSize: '0.64rem',
+                              fontWeight: 800,
+                              backgroundColor: (s.billingStatus || 'active') === 'active' ? '#DCFCE7' : '#F1F5F9',
+                              color: (s.billingStatus || 'active') === 'active' ? '#15803D' : '#475569'
+                            }}
+                          />
+                        </TableCell>
                         <TableCell>
                           <Typography variant="body2" fontWeight={700}>{s.studentName}</Typography>
                           <Typography variant="caption" color="#64748B">S/O {s.fatherName || 'N/A'} &bull; {s.phone}</Typography>
@@ -1471,11 +1398,30 @@ const FeeManagement = () => {
                           <Typography variant="caption" color="#64748B">{s.batchTiming || 'Regular'}</Typography>
                         </TableCell>
                         <TableCell align="right" sx={{ fontWeight: 800, color: '#059669' }}>{formatINR(s.totalPaid || 0)}</TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 800, color: (s.liveInvoiceDue || 0) > 0 ? '#DC2626' : '#64748B' }}>
+                          {formatINR(s.liveInvoiceDue || 0)}
+                        </TableCell>
                         <TableCell align="right">
                           <Box display="flex" gap={1} justifyContent="flex-end">
+                            {(s.liveInvoiceDue || 0) > 0 && (
+                              <Button
+                                size="small"
+                                variant="contained"
+                                startIcon={<PaymentsIcon />}
+                                onClick={() => handleOpenCombinedCollect(s)}
+                                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px', backgroundColor: '#059669', '&:hover': { backgroundColor: '#047857' } }}
+                              >
+                                Collect Due
+                              </Button>
+                            )}
                             <Button size="small" variant="contained" startIcon={<AddIcon />} onClick={() => openNewInvoiceModal(s, '')} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px', backgroundColor: '#2563EB' }}>
                               + Invoice
                             </Button>
+                            <Tooltip title="Print Official NIICT Admission Form (A4)">
+                              <Button size="small" variant="outlined" startIcon={<PrintIcon />} onClick={() => openAdmissionFormPrintWindow(s)} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px' }}>
+                                Form
+                              </Button>
+                            </Tooltip>
                             <Button size="small" variant="outlined" onClick={() => { setLedgerStudentId(s._id); setLedgerModalOpen(true); }} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px' }}>
                               Ledger
                             </Button>
@@ -1710,8 +1656,8 @@ const FeeManagement = () => {
 
         {/* SECONDARY VIEW 5: COLLECTOR & COURSE REPORTS */}
         {activeSection === 'reports' && (
-          <Grid container spacing={3}>
-            <Grid item xs={12} lg={6}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' }, gap: 3 }}>
+            <Box>
               <Paper elevation={0} sx={{ p: 2.5, borderRadius: '14px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF' }}>
                 <Typography variant="subtitle1" fontWeight={800} mb={2}>Collector-wise Cash &amp; Online Summary</Typography>
                 <TableContainer>
@@ -1743,9 +1689,9 @@ const FeeManagement = () => {
                   </Table>
                 </TableContainer>
               </Paper>
-            </Grid>
+            </Box>
 
-            <Grid item xs={12} lg={6}>
+            <Box>
               <Paper elevation={0} sx={{ p: 2.5, borderRadius: '14px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF' }}>
                 <Typography variant="subtitle1" fontWeight={800} mb={2}>Course-wise Fee Collection</Typography>
                 <Box height={290}>
@@ -1763,8 +1709,8 @@ const FeeManagement = () => {
                   </ResponsiveContainer>
                 </Box>
               </Paper>
-            </Grid>
-          </Grid>
+            </Box>
+          </Box>
         )}
       </Container>
 
@@ -1893,6 +1839,7 @@ const FeeManagement = () => {
         coursePlans={coursePlans}
         onSuccess={async () => {
           await loadAllData();
+          setDueListRefreshKey((k) => k + 1);
         }}
       />
 
@@ -1902,6 +1849,24 @@ const FeeManagement = () => {
         invoice={collectInvTarget}
         onSuccess={async ({ studentFee, receipt }) => {
           await loadAllData();
+          setDueListRefreshKey((k) => k + 1);
+          if (receipt) {
+            setActiveReceipt(receipt);
+            setActiveReceiptStudent(studentFee);
+            setInitialPairedReceipt(null);
+            setReceiptModalOpen(true);
+          }
+        }}
+      />
+
+      <CollectCombinedDueModal
+        open={combinedModalOpen}
+        onClose={() => setCombinedModalOpen(false)}
+        studentDueRow={combinedTargetRow}
+        targetMonth={combinedTargetMonth}
+        onSuccess={async ({ studentFee, receipt }) => {
+          await loadAllData();
+          setDueListRefreshKey((k) => k + 1);
           if (receipt) {
             setActiveReceipt(receipt);
             setActiveReceiptStudent(studentFee);
@@ -1957,6 +1922,10 @@ const FeeManagement = () => {
             openNewInvoiceModal(s, '');
           }
         }}
+        onCollectCombined={(s) => {
+          setLedgerModalOpen(false);
+          handleOpenCombinedCollect(s);
+        }}
         onEditStudent={(s) => {
           setLedgerModalOpen(false);
           setEditStudent(s);
@@ -1980,72 +1949,6 @@ const FeeManagement = () => {
         initialPairedReceipt={initialPairedReceipt}
       />
 
-      {/* Import from Online Admissions Dialog */}
-      <Dialog
-        open={importModalOpen}
-        onClose={() => setImportModalOpen(false)}
-        maxWidth="md"
-        fullWidth
-        scroll="paper"
-        PaperProps={{
-          sx: { borderRadius: '20px', maxHeight: '90vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }
-        }}
-      >
-        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #E2E8F0', flexShrink: 0 }}>
-          <Box>
-            <Typography variant="h6" fontWeight={800}>Import Online Admissions into Fees</Typography>
-            <Typography variant="caption" color="#64748B">{unlinkedAdmissions.length} unlinked student admissions</Typography>
-          </Box>
-          <IconButton onClick={() => setImportModalOpen(false)}><CloseIcon /></IconButton>
-        </DialogTitle>
-        <DialogContent dividers sx={{ p: 2, overflowY: 'auto', flex: '1 1 auto' }}>
-          {unlinkedAdmissions.length === 0 ? (
-            <Alert severity="success" sx={{ borderRadius: '12px' }}>All online admissions are already linked!</Alert>
-          ) : (
-            <Table size="small">
-              <TableHead sx={{ backgroundColor: '#F8FAFC' }}>
-                <TableRow>
-                  <TableCell sx={{ fontWeight: 700 }}>Roll No</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Student &amp; Phone</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Course</TableCell>
-                  <TableCell align="right" sx={{ fontWeight: 700 }}>Action</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {unlinkedAdmissions.map((adm) => (
-                  <TableRow key={adm._id} hover>
-                    <TableCell sx={{ fontWeight: 700, color: '#2563EB' }}>{adm.rollNumber || 'N/A'}</TableCell>
-                    <TableCell>
-                      <Typography variant="body2" fontWeight={700}>{adm.name}</Typography>
-                      <Typography variant="caption" color="#64748B">{adm.phone} &bull; S/O {adm.fathersName}</Typography>
-                    </TableCell>
-                    <TableCell>{adm.course}</TableCell>
-                    <TableCell align="right">
-                      <Button
-                        size="small"
-                        variant="contained"
-                        onClick={() => {
-                          setImportModalOpen(false);
-                          setEditStudent(null);
-                          setPrefillAdmission(adm);
-                          setEnrollModalOpen(true);
-                        }}
-                        sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px' }}
-                      >
-                        Add to Fees
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </DialogContent>
-        <DialogActions sx={{ p: 2, borderTop: '1px solid #E2E8F0', flexShrink: 0 }}>
-          <Button onClick={() => setImportModalOpen(false)} sx={{ textTransform: 'none', fontWeight: 600 }}>Close</Button>
-        </DialogActions>
-      </Dialog>
-
       {/* Course Fee Plan Add/Edit Modal */}
       <Dialog
         open={coursePlanModalOpen}
@@ -2063,32 +1966,32 @@ const FeeManagement = () => {
           {editingPlan ? 'Edit Course Fee Plan' : 'Add Computer Course Fee Plan'}
         </DialogTitle>
         <DialogContent dividers sx={{ pt: 2.5, overflowY: 'auto', flex: '1 1 auto' }}>
-          <Grid container spacing={2}>
-            <Grid item xs={12} sm={8}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(12, minmax(0, 1fr))' }, gap: 2 }}>
+            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 8' } }}>
               <TextField fullWidth size="small" label="Course Name *" required value={planForm.courseName} onChange={(e) => setPlanForm({ ...planForm, courseName: e.target.value })} sx={adminTheme.inputSx} />
-            </Grid>
-            <Grid item xs={12} sm={4}>
+            </Box>
+            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 4' } }}>
               <TextField fullWidth size="small" label="Short Code" value={planForm.shortCode} onChange={(e) => setPlanForm({ ...planForm, shortCode: e.target.value })} sx={adminTheme.inputSx} />
-            </Grid>
-            <Grid item xs={6} sm={3}>
+            </Box>
+            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 3' } }}>
               <TextField fullWidth size="small" type="number" label="Duration (Mo)" required inputProps={{ min: 1 }} value={planForm.durationMonths} onChange={(e) => setPlanForm({ ...planForm, durationMonths: e.target.value })} sx={adminTheme.inputSx} />
-            </Grid>
-            <Grid item xs={6} sm={3}>
+            </Box>
+            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 3' } }}>
               <TextField fullWidth size="small" type="number" label="Admission (₹)" required inputProps={{ min: 0 }} value={planForm.admissionFee} onChange={(e) => setPlanForm({ ...planForm, admissionFee: e.target.value })} sx={adminTheme.inputSx} />
-            </Grid>
-            <Grid item xs={6} sm={3}>
+            </Box>
+            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 3' } }}>
               <TextField fullWidth size="small" type="number" label="Book Fee (₹)" required inputProps={{ min: 0 }} value={planForm.bookFee} onChange={(e) => setPlanForm({ ...planForm, bookFee: e.target.value })} sx={adminTheme.inputSx} />
-            </Grid>
-            <Grid item xs={6} sm={3}>
+            </Box>
+            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 3' } }}>
               <TextField fullWidth size="small" type="number" label="Monthly (₹)" required inputProps={{ min: 0 }} value={planForm.monthlyFee} onChange={(e) => setPlanForm({ ...planForm, monthlyFee: e.target.value })} sx={adminTheme.inputSx} />
-            </Grid>
-            <Grid item xs={12}>
+            </Box>
+            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 12' } }}>
               <FormControlLabel
                 control={<Switch checked={planForm.isActive} onChange={(e) => setPlanForm({ ...planForm, isActive: e.target.checked })} />}
                 label="Course Active"
               />
-            </Grid>
-          </Grid>
+            </Box>
+          </Box>
         </DialogContent>
         <DialogActions sx={{ p: 2, borderTop: '1px solid #E2E8F0', flexShrink: 0 }}>
           <Button onClick={() => setCoursePlanModalOpen(false)} sx={{ textTransform: 'none', fontWeight: 600 }}>Cancel</Button>

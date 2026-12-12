@@ -51,6 +51,9 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
+import RefreshIcon from '@mui/icons-material/Refresh';
+import AddIcon from '@mui/icons-material/Add';
+import AutoAwesomeMotionIcon from '@mui/icons-material/AutoAwesomeMotion';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import niictLogo from '../../assets/logo.jpg';
 import { feeApi } from '../../utils/feeApi';
@@ -63,9 +66,14 @@ const SIDEBAR_GROUPS = [
       { label: 'Dashboard', path: '/admin/dashboard', matchPath: '/admin/dashboard', icon: <DashboardIcon sx={{ fontSize: 18 }} /> },
       { label: 'Students', path: '/admin/fees?view=students', matchFeeView: 'students', icon: <PeopleAltIcon sx={{ fontSize: 18 }} /> },
       { label: 'Timetable', path: '/admin/schedules', matchPath: '/admin/schedules', icon: <CalendarMonthIcon sx={{ fontSize: 18 }} /> },
-      { label: 'Fees', path: '/admin/fees', matchFeeView: 'invoices', icon: <AccountBalanceWalletIcon sx={{ fontSize: 18 }} /> },
+      { label: 'Fees (Invoices)', path: '/admin/fees', matchFeeView: 'invoices', icon: <AccountBalanceWalletIcon sx={{ fontSize: 18 }} /> },
+      { label: 'Monthly Due List', path: '/admin/fees?view=dues', matchFeeView: 'dues', icon: <CalendarMonthIcon sx={{ fontSize: 18 }} /> },
       { label: 'Receipts (2/A4)', path: '/admin/fees?view=receipts', matchFeeView: 'receipts', icon: <ReceiptLongIcon sx={{ fontSize: 18 }} /> },
-      { label: 'Admissions', path: '/admin/dashboard', matchPath: '/admin/admissions-alias', icon: <HowToRegIcon sx={{ fontSize: 18 }} /> }
+      { label: 'Admissions', path: '/admin/dashboard', matchPath: '/admin/admissions-alias', icon: <HowToRegIcon sx={{ fontSize: 18 }} /> },
+      { label: 'Add Student & Invoice', path: '/admin/fees?action=new-student', action: 'new-student', matchPath: '/admin/add-student-action', icon: <PersonAddIcon sx={{ fontSize: 18 }} /> },
+      { label: 'New Invoice', path: '/admin/fees?action=new-invoice', action: 'new-invoice', matchPath: '/admin/new-invoice-action', icon: <AddIcon sx={{ fontSize: 18 }} /> },
+      { label: 'Generate Invoices', path: '/admin/fees?action=generate-invoices', action: 'generate-invoices', matchPath: '/admin/generate-invoices-action', icon: <AutoAwesomeMotionIcon sx={{ fontSize: 18 }} /> },
+      { label: 'Refresh Fee Data', path: '/admin/fees?action=refresh', action: 'refresh-fees', matchPath: '/admin/refresh-fees-action', icon: <RefreshIcon sx={{ fontSize: 18 }} /> }
     ]
   },
   {
@@ -114,7 +122,7 @@ const AdminShell = ({ children }) => {
   // Notification Bell & Help Menus
   const [notifAnchor, setNotifAnchor] = useState(null);
   const [helpAnchor, setHelpAnchor] = useState(null);
-  const [alertsData, setAlertsData] = useState({ overdueCount: 0, overdueTotal: 0, unlinkedCount: 0 });
+  const [alertsData, setAlertsData] = useState({ overdueCount: 0, overdueTotal: 0, unlinkedCount: 0, pendingFranchises: 0 });
 
   // Ctrl + K global shortcut
   useEffect(() => {
@@ -136,15 +144,19 @@ const AdminShell = ({ children }) => {
     let active = true;
     const fetchAlerts = async () => {
       try {
-        const [invResp, unlinked] = await Promise.all([
+        const [invResp, unlinked, franResp] = await Promise.all([
           feeApi.getInvoices().catch(() => null),
-          feeApi.getUnlinkedAdmissions().catch(() => [])
+          feeApi.getUnlinkedAdmissions().catch(() => []),
+          fetch(`${import.meta.env.VITE_API_BASE_URL || (import.meta.env.MODE === 'production' ? 'https://niictbackend.onrender.com' : 'http://localhost:5000')}/api/franchise`)
+            .then((r) => (r.ok ? r.json() : []))
+            .catch(() => [])
         ]);
         if (!active) return;
         setAlertsData({
           overdueCount: invResp?.kpis?.overdueCount || 0,
           overdueTotal: invResp?.kpis?.overdueTotal || 0,
-          unlinkedCount: Array.isArray(unlinked) ? unlinked.length : 0
+          unlinkedCount: Array.isArray(unlinked) ? unlinked.length : 0,
+          pendingFranchises: Array.isArray(franResp) ? franResp.filter((f) => f.status === 'pending').length : 0
         });
       } catch {
         // ignore silent header poll failure
@@ -215,12 +227,17 @@ const AdminShell = ({ children }) => {
     }
   };
 
-  const handleNavClick = (path) => {
-    navigate(path);
+  const handleNavClick = (item) => {
+    const targetPath = typeof item === 'string' ? item : item.path;
+    if (typeof item === 'object' && item.action && location.pathname === '/admin/fees') {
+      window.dispatchEvent(new CustomEvent('niict-fees-action', { detail: item.action }));
+    } else {
+      navigate(targetPath);
+    }
     if (!isDesktop) setMobileOpen(false);
   };
 
-  const totalAlerts = alertsData.overdueCount + alertsData.unlinkedCount;
+  const totalAlerts = alertsData.overdueCount + alertsData.unlinkedCount + alertsData.pendingFranchises;
 
   const renderSidebarContent = (isMini) => (
     <Box
@@ -314,7 +331,7 @@ const AdminShell = ({ children }) => {
                 const btn = (
                   <Box
                     key={item.label}
-                    onClick={() => handleNavClick(item.path)}
+                    onClick={() => handleNavClick(item)}
                     sx={{
                       display: 'flex',
                       alignItems: 'center',
@@ -762,6 +779,20 @@ const AdminShell = ({ children }) => {
           <ListItemText
             primary={`${alertsData.unlinkedCount} Online Admission${alertsData.unlinkedCount === 1 ? '' : 's'}`}
             secondary={alertsData.unlinkedCount > 0 ? 'Ready to import into Fees' : 'All admissions linked'}
+            primaryTypographyProps={{ fontSize: '0.84rem', fontWeight: 700 }}
+            secondaryTypographyProps={{ fontSize: '0.73rem' }}
+          />
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            setNotifAnchor(null);
+            navigate('/admin/franchise');
+          }}
+        >
+          <ListItemIcon><StoreIcon fontSize="small" sx={{ color: '#EA580C' }} /></ListItemIcon>
+          <ListItemText
+            primary={`${alertsData.pendingFranchises} Pending Franchise${alertsData.pendingFranchises === 1 ? '' : 's'}`}
+            secondary={alertsData.pendingFranchises > 0 ? 'Awaiting Admin approval' : 'No pending centers'}
             primaryTypographyProps={{ fontSize: '0.84rem', fontWeight: 700 }}
             secondaryTypographyProps={{ fontSize: '0.73rem' }}
           />

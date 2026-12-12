@@ -177,7 +177,7 @@ const buildReceiptCardHtml = (receipt = {}, studentFee = null) => {
         <div class="info-bar">
           <span><strong>Paid Date:</strong> ${escapeHtml(paymentDate)}</span>
           <span><strong>Session:</strong> ${session}</span>
-          <span><strong>Roll No:</strong> <strong style="color:#1e40af;">${rollNumber}</strong></span>
+          <span><strong>Roll No:</strong> <strong>${rollNumber}</strong></span>
         </div>
 
         ${isCancelled ? `
@@ -190,7 +190,7 @@ const buildReceiptCardHtml = (receipt = {}, studentFee = null) => {
         <table class="student-table">
           <tr>
             <td class="lbl">Student Name</td>
-            <td class="val" style="font-weight:800; color:#1e3a8a;">${studentName}</td>
+            <td class="val" style="font-weight:800;">${studentName}</td>
             <td class="lbl">Father&apos;s Name</td>
             <td class="val">${fatherName}</td>
           </tr>
@@ -224,16 +224,16 @@ const buildReceiptCardHtml = (receipt = {}, studentFee = null) => {
               <tr>
                 <td>${idx + 1}</td>
                 <td style="font-weight:600;">${escapeHtml(it.label)}</td>
-                <td><strong style="color:#1e40af;">${escapeHtml(getItemPeriodLabel(it))}</strong></td>
+                <td><strong>${escapeHtml(getItemPeriodLabel(it))}</strong></td>
                 <td class="num">${(Number(it.discount) || 0) > 0 ? formatINR(it.discount) : '—'}</td>
                 <td class="num" style="font-weight:700;">${formatINR(it.amount)}</td>
               </tr>
             `).join('')}
             ${discount > 0 ? `
               <tr>
-                <td colspan="3" class="num" style="font-weight:600; color:#475569;">Gross Total (Before Discount)</td>
-                <td class="num" style="color:#b45309; font-weight:700;">-${formatINR(discount)}</td>
-                <td class="num" style="color:#475569;">${formatINR(subtotal)}</td>
+                <td colspan="3" class="num" style="font-weight:600; color:#374151;">Gross Total (Before Discount)</td>
+                <td class="num" style="color:#111827; font-weight:700;">-${formatINR(discount)}</td>
+                <td class="num" style="color:#374151;">${formatINR(subtotal)}</td>
               </tr>
             ` : ''}
             <tr class="total-row">
@@ -244,7 +244,7 @@ const buildReceiptCardHtml = (receipt = {}, studentFee = null) => {
         </table>
 
         <div class="words-bar">
-          Amount in Words: <span style="color:#1e3a8a;">${escapeHtml(amountWords)}</span>
+          Amount in Words: <strong>${escapeHtml(amountWords)}</strong>
         </div>
 
         <!-- Two Column Payment Details -->
@@ -260,7 +260,7 @@ const buildReceiptCardHtml = (receipt = {}, studentFee = null) => {
           <div class="col-box">
             <div class="col-head">Collection &amp; Remarks (कलेक्शन विवरण)</div>
             <table class="mini-table">
-              <tr><td>Collected By</td><td class="num"><strong style="color:#1e40af;">${collectedBy}</strong></td></tr>
+              <tr><td>Collected By</td><td class="num"><strong>${collectedBy}</strong></td></tr>
               ${studentFee && items.some((i) => i.category === 'book') ? `<tr><td>Study Books / Kit</td><td class="num"><strong>${studentFee.bookFee?.booksIssued ? 'Issued ✓' : 'Pending'}</strong></td></tr>` : ''}
               <tr><td>Remarks</td><td class="num">${remarks}</td></tr>
             </table>
@@ -462,12 +462,12 @@ export const generateMultiFeeReceiptsHtml = (entries = [], options = {}) => {
     .cut-label {
       font-size: 8px;
       font-weight: 700;
-      color: #64748b;
+      color: #4b5563;
       letter-spacing: 0.6px;
       text-transform: uppercase;
       white-space: nowrap;
-      background: #f8fafc;
-      border: 1px dashed #cbd5e1;
+      background: #ffffff;
+      border: 1px dashed #9ca3af;
       padding: 1.5px 8px;
       border-radius: 10px;
     }
@@ -475,12 +475,12 @@ export const generateMultiFeeReceiptsHtml = (entries = [], options = {}) => {
     .empty-slot {
       height: 137.5mm;
       width: 100%;
-      border: 1.5px dashed #cbd5e1;
+      border: 1.5px dashed #9ca3af;
       border-radius: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #f8fafc;
+      background: #ffffff;
       position: relative;
     }
     .keep-spacer {
@@ -493,7 +493,7 @@ export const generateMultiFeeReceiptsHtml = (entries = [], options = {}) => {
     }
     .empty-slot-inner {
       font-size: 11px;
-      color: #64748b;
+      color: #4b5563;
       font-weight: 700;
       text-align: center;
       padding: 16px;
@@ -502,8 +502,8 @@ export const generateMultiFeeReceiptsHtml = (entries = [], options = {}) => {
     }
 
     .border-frame {
-      border: 2.5px double #1e3a8a;
-      outline: 1px solid #2563eb;
+      border: 1.5px solid #111827;
+      outline: 1px solid #4b5563;
       outline-offset: -4px;
       padding: 6px 10px;
       height: 100%;
@@ -521,7 +521,7 @@ export const generateMultiFeeReceiptsHtml = (entries = [], options = {}) => {
       transform: translate(-50%, -50%) rotate(-24deg);
       font-size: 30px;
       font-weight: 800;
-      color: rgba(37, 99, 235, 0.045);
+      color: rgba(0, 0, 0, 0.035);
       text-transform: uppercase;
       letter-spacing: 4px;
       pointer-events: none;
@@ -532,7 +532,7 @@ export const generateMultiFeeReceiptsHtml = (entries = [], options = {}) => {
     }
     .watermark.wm-cancelled {
       font-size: 46px;
-      color: rgba(220, 38, 38, 0.14);
+      color: rgba(153, 27, 27, 0.1);
     }
 
     .content {
@@ -547,88 +547,103 @@ export const generateMultiFeeReceiptsHtml = (entries = [], options = {}) => {
     .header-table {
       width: 100%;
       border-collapse: collapse;
-      border-bottom: 1.5px solid #1e3a8a;
+      border-bottom: 1.5px solid #111827;
     }
     .logo-cell { width: 52px; text-align: center; vertical-align: middle; padding-bottom: 3px; }
     .logo-cell img {
       width: 46px; height: 46px; object-fit: contain;
-      border-radius: 6px; border: 1px solid #cbd5e1; padding: 1.5px; background: #fff;
+      border-radius: 6px; border: 1px solid #9ca3af; padding: 1.5px; background: #fff;
     }
     .title-cell { text-align: center; vertical-align: middle; padding: 0 6px 3px; }
-    .hindi-name { font-size: 10px; font-weight: 800; color: #1e40af; line-height: 1.15; }
+    .hindi-name { font-size: 10px; font-weight: 800; color: #111827; line-height: 1.15; }
     .inst-name {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 13.5px; font-weight: 800; color: #0f172a;
+      font-size: 13.5px; font-weight: 800; color: #000000;
       text-transform: uppercase; letter-spacing: 0.3px; line-height: 1.15;
     }
-    .inst-sub { font-size: 7.2px; font-weight: 600; color: #475569; margin-top: 1px; text-transform: uppercase; }
-    .inst-contact { font-size: 7.4px; font-weight: 700; color: #1e3a8a; margin-top: 1px; }
+    .inst-sub { font-size: 7.2px; font-weight: 600; color: #374151; margin-top: 1px; text-transform: uppercase; }
+    .inst-contact { font-size: 7.4px; font-weight: 700; color: #111827; margin-top: 1px; }
     .qr-cell { width: 52px; text-align: center; vertical-align: middle; padding-bottom: 3px; }
-    .qr-box { width: 46px; height: 46px; border: 1px solid #cbd5e1; padding: 1.5px; background: #fff; display: inline-block; }
+    .qr-box { width: 46px; height: 46px; border: 1px solid #9ca3af; padding: 1.5px; background: #fff; display: inline-block; }
     .qr-box img { width: 100%; height: 100%; object-fit: contain; }
 
+    /* Eco Ink-Saver Outlined Ribbon (no solid ink block) */
     .ribbon {
-      background: #1e3a8a;
-      color: #ffffff;
-      padding: 3px 10px;
+      background: #ffffff;
+      color: #111827;
+      border-top: 1.5px solid #111827;
+      border-bottom: 1.5px solid #111827;
+      padding: 2.5px 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-radius: 3px;
+      border-radius: 0;
     }
-    .ribbon.ribbon-cancelled { background: #991b1b; }
+    .ribbon.ribbon-cancelled {
+      background: #ffffff;
+      color: #991b1b;
+      border-top-color: #991b1b;
+      border-bottom-color: #991b1b;
+    }
     .ribbon-title { font-size: 10.5px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; }
     .ribbon-meta { font-size: 9px; font-weight: 700; }
     .status-badge {
-      background: #10b981;
-      color: #ffffff;
-      padding: 1.5px 6px;
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid #111827;
+      padding: 1px 6px;
       border-radius: 3px;
-      font-size: 8px;
+      font-size: 7.8px;
       font-weight: 800;
       letter-spacing: 0.4px;
     }
     .status-badge.badge-cancelled {
-      background: #fecaca;
-      color: #7f1d1d;
+      background: #ffffff;
+      color: #991b1b;
+      border-color: #991b1b;
     }
 
     .info-bar {
       display: flex;
       justify-content: space-between;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      border: 1px solid #9ca3af;
       border-radius: 3px;
       padding: 3px 8px;
       font-size: 9px;
+      color: #111827;
     }
 
     .student-table { width: 100%; border-collapse: collapse; }
     .student-table td {
-      border: 1px solid #cbd5e1;
+      border: 1px solid #9ca3af;
       padding: 2.5px 6px;
       font-size: 9px;
       line-height: 1.25;
+      background: #ffffff;
     }
-    .lbl { background: #f8fafc; font-weight: 700; color: #475569; width: 17%; text-transform: uppercase; font-size: 8px; }
-    .val { font-weight: 600; color: #0f172a; width: 33%; }
+    .lbl { background: #ffffff; font-weight: 700; color: #374151; width: 17%; text-transform: uppercase; font-size: 8px; }
+    .val { font-weight: 600; color: #000000; width: 33%; }
 
     .items-table { width: 100%; border-collapse: collapse; }
     .items-table th {
-      background: #0f172a;
-      color: #ffffff;
+      background: #ffffff;
+      color: #111827;
       font-size: 8.2px;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
       padding: 3px 6px;
       text-align: left;
-      border: 1px solid #0f172a;
+      border: 1px solid #9ca3af;
+      border-bottom: 1.5px solid #111827;
     }
     .items-table td {
-      border: 1px solid #cbd5e1;
+      border: 1px solid #9ca3af;
       padding: 2.5px 6px;
       font-size: 9px;
       line-height: 1.2;
+      background: #ffffff;
+      color: #111827;
     }
     .items-table.items-compact th,
     .items-table.items-compact td {
@@ -637,45 +652,47 @@ export const generateMultiFeeReceiptsHtml = (entries = [], options = {}) => {
     }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .total-row td {
-      background: #ecfdf5;
+      background: #ffffff;
       font-weight: 800;
       font-size: 9.8px;
-      color: #065f46;
-      border-top: 1.5px solid #059669;
+      color: #000000;
+      border-top: 1.5px solid #111827;
+      border-bottom: 1.5px solid #111827;
     }
 
     .words-bar {
-      background: #f8fafc;
-      border: 1px dashed #94a3b8;
+      background: #ffffff;
+      border: 1px dashed #6b7280;
       padding: 2.5px 8px;
       font-size: 8.6px;
       font-weight: 700;
-      color: #1e293b;
+      color: #111827;
     }
 
     .two-col { display: flex; gap: 6px; }
     .col-box {
       flex: 1;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #9ca3af;
       border-radius: 3px;
       overflow: hidden;
+      background: #ffffff;
     }
     .col-head {
-      background: #f1f5f9;
+      background: #ffffff;
       padding: 2px 6px;
       font-size: 8px;
       font-weight: 800;
-      color: #334155;
+      color: #111827;
       text-transform: uppercase;
-      border-bottom: 1px solid #cbd5e1;
+      border-bottom: 1px solid #9ca3af;
     }
     .mini-table { width: 100%; border-collapse: collapse; }
-    .mini-table td { padding: 2px 6px; font-size: 8.5px; border-bottom: 1px solid #f1f5f9; line-height: 1.2; }
+    .mini-table td { padding: 2px 6px; font-size: 8.5px; border-bottom: 1px solid #e5e7eb; line-height: 1.2; color: #111827; }
     .mini-table tr:last-child td { border-bottom: none; }
 
     .cancel-note {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
+      background: #ffffff;
+      border: 1px solid #991b1b;
       color: #991b1b;
       padding: 3px 8px;
       border-radius: 3px;
@@ -692,7 +709,7 @@ export const generateMultiFeeReceiptsHtml = (entries = [], options = {}) => {
 
     .sign-table { width: 100%; border-collapse: collapse; }
     .sign-table td {
-      border: 1px solid #cbd5e1;
+      border: 1px solid #9ca3af;
       width: 33.33%;
       text-align: center;
       vertical-align: bottom;
@@ -701,16 +718,16 @@ export const generateMultiFeeReceiptsHtml = (entries = [], options = {}) => {
       background: #fff;
     }
     .sign-area { height: 24px; display: flex; align-items: center; justify-content: center; }
-    .sign-line { border-top: 1px solid #64748b; padding-top: 1.5px; font-size: 7.5px; font-weight: 700; color: #0f172a; text-transform: uppercase; }
-    .sign-sub { font-size: 6.5px; color: #64748b; }
+    .sign-line { border-top: 1px solid #4b5563; padding-top: 1.5px; font-size: 7.5px; font-weight: 700; color: #111827; text-transform: uppercase; }
+    .sign-sub { font-size: 6.5px; color: #4b5563; }
 
     .footer-note {
       text-align: center;
       font-size: 7px;
-      color: #64748b;
+      color: #374151;
       font-weight: 600;
       padding-top: 2px;
-      border-top: 1px solid #e2e8f0;
+      border-top: 1px solid #9ca3af;
     }
 
     @media print {
@@ -794,11 +811,11 @@ const renderPdfReceiptSlot = (doc, receipt = {}, studentFee = null, topY = 6) =>
   const isCancelled = receipt.status === 'cancelled';
   const slotH = 138;
 
-  // Double outer border for Half-A4 slot
-  doc.setDrawColor(30, 58, 138);
-  doc.setLineWidth(0.6);
+  // Double outer border for Half-A4 slot (Eco Ink-Saver Charcoal)
+  doc.setDrawColor(17, 24, 39);
+  doc.setLineWidth(0.5);
   doc.rect(7, topY, pageW - 14, slotH);
-  doc.setDrawColor(37, 99, 235);
+  doc.setDrawColor(107, 114, 128);
   doc.setLineWidth(0.25);
   doc.rect(8.5, topY + 1.5, pageW - 17, slotH - 3);
 
@@ -812,19 +829,19 @@ const renderPdfReceiptSlot = (doc, receipt = {}, studentFee = null, topY = 6) =>
   // Header
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
-  doc.setTextColor(15, 23, 42);
+  doc.setTextColor(17, 24, 39);
   doc.text('NIICT INSTITUTE OF INFORMATION & COMPUTER TECHNOLOGY', pageW / 2 + 5, topY + 7, { align: 'center' });
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(6.8);
-  doc.setTextColor(71, 85, 105);
+  doc.setTextColor(55, 65, 81);
   doc.text(
     'Regd. Ministry of Corporate Affairs Govt. of India  |  An ISO 9001:2015 Certified Organization',
     pageW / 2 + 5,
     topY + 10.8,
     { align: 'center' }
   );
-  doc.setTextColor(30, 64, 175);
+  doc.setTextColor(17, 24, 39);
   doc.text(
     'Janghai Station Road, Jaunpur (U.P.) - 222201  |  Helpline: +91 81828 38680  |  www.niict.in',
     pageW / 2 + 5,
@@ -832,44 +849,45 @@ const renderPdfReceiptSlot = (doc, receipt = {}, studentFee = null, topY = 6) =>
     { align: 'center' }
   );
 
-  doc.setDrawColor(30, 58, 138);
+  doc.setDrawColor(17, 24, 39);
   doc.setLineWidth(0.45);
   doc.line(11, topY + 17.5, pageW - 11, topY + 17.5);
 
-  // Ribbon banner
-  doc.setFillColor(isCancelled ? 153 : 30, isCancelled ? 27 : 58, isCancelled ? 27 : 138);
-  doc.rect(11, topY + 19, pageW - 22, 6.2, 'F');
+  // Eco Outlined Banner (no dark solid fill to save printer ink)
+  doc.setDrawColor(isCancelled ? 153 : 17, isCancelled ? 27 : 24, isCancelled ? 27 : 39);
+  doc.setLineWidth(0.35);
+  doc.rect(11, topY + 19, pageW - 22, 6.2, 'S');
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);
-  doc.setTextColor(255, 255, 255);
+  doc.setTextColor(isCancelled ? 153 : 17, isCancelled ? 27 : 24, isCancelled ? 27 : 39);
   doc.text(`RECEIPT NO: ${receipt.receiptNumber || ''}`, 13.5, topY + 23.2);
   doc.text('OFFICIAL FEE RECEIPT', pageW / 2, topY + 23.2, { align: 'center' });
   doc.text(isCancelled ? 'CANCELLED' : 'PAID & VERIFIED', pageW - 13.5, topY + 23.2, { align: 'right' });
 
-  // Student info table
+  // Student info table (pure white background, crisp lines)
   const payDate = formatDateTime(receipt.paymentDate || receipt.createdAt);
   autoTable(doc, {
     startY: topY + 26.8,
     margin: { left: 11, right: 11 },
     theme: 'grid',
-    styles: { fontSize: 7.4, cellPadding: 1.2, textColor: [15, 23, 42] },
+    styles: { fontSize: 7.4, cellPadding: 1.2, textColor: [17, 24, 39], lineColor: [156, 163, 175], fillColor: [255, 255, 255] },
     body: [
       [
-        { content: 'Student Name', styles: { fontStyle: 'bold', fillColor: [248, 250, 252], cellWidth: 28 } },
-        { content: (receipt.studentName || '').toUpperCase(), styles: { fontStyle: 'bold', textColor: [30, 58, 138] } },
-        { content: 'Roll Number', styles: { fontStyle: 'bold', fillColor: [248, 250, 252], cellWidth: 26 } },
+        { content: 'Student Name', styles: { fontStyle: 'bold', cellWidth: 28 } },
+        { content: (receipt.studentName || '').toUpperCase(), styles: { fontStyle: 'bold' } },
+        { content: 'Roll Number', styles: { fontStyle: 'bold', cellWidth: 26 } },
         { content: receipt.rollNumber || '', styles: { fontStyle: 'bold' } }
       ],
       [
-        { content: "Father's Name", styles: { fontStyle: 'bold', fillColor: [248, 250, 252] } },
+        { content: "Father's Name", styles: { fontStyle: 'bold' } },
         (receipt.fatherName || studentFee?.fatherName || 'N/A').toUpperCase(),
-        { content: 'Payment Date', styles: { fontStyle: 'bold', fillColor: [248, 250, 252] } },
+        { content: 'Payment Date', styles: { fontStyle: 'bold' } },
         payDate
       ],
       [
-        { content: 'Course', styles: { fontStyle: 'bold', fillColor: [248, 250, 252] } },
+        { content: 'Course', styles: { fontStyle: 'bold' } },
         { content: receipt.courseName || '', styles: { fontStyle: 'bold' } },
-        { content: 'Mobile / Session', styles: { fontStyle: 'bold', fillColor: [248, 250, 252] } },
+        { content: 'Mobile / Session', styles: { fontStyle: 'bold' } },
         `${receipt.phone || 'N/A'} (${receipt.session || '2026-2027'})`
       ]
     ]
@@ -890,13 +908,13 @@ const renderPdfReceiptSlot = (doc, receipt = {}, studentFee = null, topY = 6) =>
   if (discount > 0) {
     itemRows.push([
       { content: 'Discount Applied', colSpan: 3, styles: { halign: 'right', fontStyle: 'bold' } },
-      { content: `-Rs. ${discount.toLocaleString('en-IN')}`, styles: { halign: 'right', textColor: [180, 83, 9], fontStyle: 'bold' } },
+      { content: `-Rs. ${discount.toLocaleString('en-IN')}`, styles: { halign: 'right', fontStyle: 'bold' } },
       { content: `Rs. ${(Number(receipt.subtotal) || 0).toLocaleString('en-IN')}`, styles: { halign: 'right' } }
     ]);
   }
   itemRows.push([
-    { content: 'NET AMOUNT RECEIVED', colSpan: 4, styles: { halign: 'right', fontStyle: 'bold', fillColor: [236, 253, 245], textColor: [6, 95, 70] } },
-    { content: `Rs. ${totalAmount.toLocaleString('en-IN')}`, styles: { halign: 'right', fontStyle: 'bold', fillColor: [236, 253, 245], textColor: [6, 95, 70] } }
+    { content: 'NET AMOUNT RECEIVED', colSpan: 4, styles: { halign: 'right', fontStyle: 'bold', fillColor: [255, 255, 255], textColor: [0, 0, 0] } },
+    { content: `Rs. ${totalAmount.toLocaleString('en-IN')}`, styles: { halign: 'right', fontStyle: 'bold', fillColor: [255, 255, 255], textColor: [0, 0, 0] } }
   ]);
 
   const compactPad = items.length > 3 ? 0.9 : 1.25;
@@ -905,26 +923,26 @@ const renderPdfReceiptSlot = (doc, receipt = {}, studentFee = null, topY = 6) =>
   autoTable(doc, {
     startY: doc.lastAutoTable.finalY + 2,
     margin: { left: 11, right: 11 },
+    theme: 'grid',
     head: [['S.No.', 'Fee Particular', 'Month / Fee Type', 'Discount', 'Amount Paid']],
-    headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontSize: compactFont, cellPadding: compactPad },
-    styles: { fontSize: compactFont, cellPadding: compactPad, textColor: [15, 23, 42] },
+    headStyles: { fillColor: [255, 255, 255], textColor: [17, 24, 39], fontStyle: 'bold', lineWidth: 0.3, lineColor: [17, 24, 39], fontSize: compactFont, cellPadding: compactPad },
+    styles: { fontSize: compactFont, cellPadding: compactPad, textColor: [17, 24, 39], lineColor: [156, 163, 175], fillColor: [255, 255, 255] },
     columnStyles: {
       0: { cellWidth: 11, halign: 'center' },
-      2: { cellWidth: 30, fontStyle: 'bold', textColor: [30, 64, 175] },
+      2: { cellWidth: 30, fontStyle: 'bold' },
       3: { halign: 'right', cellWidth: 20 },
       4: { halign: 'right', cellWidth: 25, fontStyle: 'bold' }
     },
     body: itemRows
   });
 
-  // Amount in words
+  // Amount in words (outline only, pure white background)
   const wordsY = doc.lastAutoTable.finalY + 2;
-  doc.setFillColor(248, 250, 252);
-  doc.setDrawColor(148, 163, 184);
-  doc.rect(11, wordsY, pageW - 22, 5.4, 'FD');
+  doc.setDrawColor(107, 114, 128);
+  doc.rect(11, wordsY, pageW - 22, 5.4, 'S');
   doc.setFontSize(7.4);
   doc.setFont('helvetica', 'bold');
-  doc.setTextColor(30, 58, 138);
+  doc.setTextColor(17, 24, 39);
   doc.text(`Amount in Words: ${numberToIndianWords(totalAmount)}`, 13.5, wordsY + 3.7);
 
   // Payment & Collection Summary Table
@@ -932,19 +950,19 @@ const renderPdfReceiptSlot = (doc, receipt = {}, studentFee = null, topY = 6) =>
     startY: wordsY + 6.8,
     margin: { left: 11, right: 11 },
     theme: 'grid',
-    styles: { fontSize: 7.2, cellPadding: 1.1 },
+    styles: { fontSize: 7.2, cellPadding: 1.1, textColor: [17, 24, 39], lineColor: [156, 163, 175], fillColor: [255, 255, 255] },
     body: [
       [
-        { content: 'Payment Mode', styles: { fontStyle: 'bold', fillColor: [241, 245, 249], cellWidth: 28 } },
+        { content: 'Payment Mode', styles: { fontStyle: 'bold', cellWidth: 28 } },
         receipt.paymentMode || 'Cash',
-        { content: 'Payment Date', styles: { fontStyle: 'bold', fillColor: [241, 245, 249], cellWidth: 26 } },
+        { content: 'Payment Date', styles: { fontStyle: 'bold', cellWidth: 26 } },
         formatShortDate(receipt.paymentDate || receipt.createdAt)
       ],
       [
-        { content: 'Ref / UTR No.', styles: { fontStyle: 'bold', fillColor: [241, 245, 249] } },
+        { content: 'Ref / UTR No.', styles: { fontStyle: 'bold' } },
         receipt.transactionRef || 'Counter Desk',
-        { content: 'Collected By', styles: { fontStyle: 'bold', fillColor: [241, 245, 249] } },
-        { content: receipt.collectedBy || 'Admin Office', styles: { textColor: [30, 64, 175], fontStyle: 'bold' } }
+        { content: 'Collected By', styles: { fontStyle: 'bold' } },
+        { content: receipt.collectedBy || 'Admin Office', styles: { fontStyle: 'bold' } }
       ]
     ]
   });
@@ -1080,8 +1098,158 @@ export const buildWhatsAppSummaryText = (receipt = {}) => {
     itemsText,
     ``,
     `Total Paid: *₹${(Number(receipt.totalAmount) || 0).toLocaleString('en-IN')}* (${receipt.paymentMode || 'Cash'})`,
+    (Number(receipt.balanceAfterPayment) || 0) > 0
+      ? `Remaining Balance: *₹${Number(receipt.balanceAfterPayment).toLocaleString('en-IN')}*`
+      : `Balance Status: *All Clear ✓*`,
     `Collected By: *${receipt.collectedBy || 'Admin Office'}*`,
     ``,
     `Thank you! - NIICT Janghai (www.niict.in)`
   ].join('\n');
+};
+
+export const buildMonthlyDueWhatsAppText = (studentRow = {}, targetMonth = '') => {
+  const prevLines = (studentRow.previousMonthsSummary || []).length > 0
+    ? studentRow.previousMonthsSummary
+        .map((m) => `  • ${m.monthLabel}: *${formatINR(m.amount)}*`)
+        .join('\n')
+    : '';
+
+  const lines = [
+    `*NIICT Computer Institute - Monthly Fee Statement*`,
+    `Month: *${targetMonth}*`,
+    `Student: *${studentRow.studentName}* (${studentRow.rollNumber})`,
+    studentRow.fatherName ? `S/O: ${studentRow.fatherName}` : null,
+    `Course: ${studentRow.courseName}`,
+    ``,
+    studentRow.previousDue > 0
+      ? `*Previous Months Due (पिछला बकाया): ${formatINR(studentRow.previousDue)}*${prevLines ? `\n${prevLines}` : ''}`
+      : `Previous Arrears: *₹0*`,
+    `Current Month (${targetMonth}): *${formatINR(studentRow.currentMonthDue || 0)}*`,
+    `--------------------------------`,
+    `*TOTAL PAYABLE DUE: ${formatINR(studentRow.totalDue || 0)}*`,
+    ``,
+    `कृपया अपनी फीस 10 तारीख तक NIICT ऑफिस में जमा करें। धन्यवाद!`
+  ].filter((x) => x !== null);
+
+  return lines.join('\n');
+};
+
+export const openMonthlyDueRegisterPrintWindow = (report = {}, filteredRows = null) => {
+  const rows = Array.isArray(filteredRows) ? filteredRows : (report.students || []);
+  const targetMonth = escapeHtml(report.targetMonth || '');
+  const summary = report.summary || {};
+
+  const totPrev = rows.reduce((s, r) => s + (Number(r.previousDue) || 0), 0);
+  const totCurr = rows.reduce((s, r) => s + (Number(r.currentMonthDue) || 0), 0);
+  const totDue = rows.reduce((s, r) => s + (Number(r.totalDue) || 0), 0);
+
+  const html = `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>NIICT Monthly Fee Due Register - ${targetMonth}</title>
+  <style>
+    @page { size: A4 landscape; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #0F172A; margin: 0; font-size: 11px; }
+    .hdr { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #0F2B6B; padding-bottom: 8px; margin-bottom: 10px; }
+    .hdr-left { display: flex; align-items: center; gap: 10px; }
+    .hdr-left img { width: 44px; height: 44px; object-fit: contain; border-radius: 6px; border: 1px solid #CBD5E1; }
+    .inst { font-size: 15px; font-weight: 800; color: #0F2B6B; }
+    .sub { font-size: 10px; color: #475569; margin-top: 2px; }
+    .hdr-right { text-align: right; }
+    .badge { display: inline-block; background: #0F2B6B; color: #fff; font-weight: 800; padding: 4px 10px; border-radius: 4px; font-size: 11px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    .kpi { border: 1px solid #CBD5E1; border-radius: 6px; padding: 7px 10px; background: #F8FAFC; }
+    .kpi .lbl { font-size: 9.5px; color: #475569; font-weight: 700; text-transform: uppercase; }
+    .kpi .val { font-size: 14px; font-weight: 800; margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #0F2B6B; color: #fff; text-align: left; padding: 6px 7px; font-size: 10px; text-transform: uppercase; border: 1px solid #0F2B6B; }
+    td { padding: 5px 7px; border: 1px solid #CBD5E1; vertical-align: top; }
+    tr:nth-child(even) td { background: #F8FAFC; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .prev-tags { font-size: 9.5px; color: #991B1B; margin-top: 2px; }
+    .tot-row td { background: #EFF6FF !important; font-weight: 800; border-top: 2px solid #0F2B6B; font-size: 11.5px; }
+    .print-note { margin-top: 8px; font-size: 9.5px; color: #64748B; display: flex; justify-content: space-between; }
+    @media print { .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <div class="hdr-left">
+      <img src="${NIICT_LOGO_DATA_URI}" alt="NIICT" />
+      <div>
+        <div class="inst">NIICT COMPUTER INSTITUTE — STUDENT-WISE MONTHLY FEE DUE REGISTER</div>
+        <div class="sub">Janghai Station Road, Jaunpur (U.P.) &bull; Official Monthly Fee &amp; Arrears Ledger</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="badge">BILLING MONTH: ${targetMonth}</div>
+      <div class="sub" style="margin-top:4px;">Generated: ${escapeHtml(formatDateTime(new Date()))} &bull; Students: ${rows.length}</div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Previous Months Arrears</div><div class="val" style="color:#DC2626;">${escapeHtml(formatINR(totPrev))}</div></div>
+    <div class="kpi"><div class="lbl">Current Month Due (${targetMonth})</div><div class="val" style="color:#D97706;">${escapeHtml(formatINR(totCurr))}</div></div>
+    <div class="kpi"><div class="lbl">Grand Total Receivable</div><div class="val" style="color:#0F2B6B;">${escapeHtml(formatINR(totDue))}</div></div>
+    <div class="kpi"><div class="lbl">${targetMonth} Collected So Far</div><div class="val" style="color:#059669;">${escapeHtml(formatINR(summary.totalCurrentMonthCollected || 0))}</div></div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:4%;">S.No</th>
+        <th style="width:11%;">Roll No</th>
+        <th style="width:20%;">Student &amp; Father Name</th>
+        <th style="width:10%;">Mobile</th>
+        <th style="width:13%;">Course / Batch</th>
+        <th style="width:20%;">Previous Months Breakup</th>
+        <th class="num" style="width:7%;">Prev Due</th>
+        <th class="num" style="width:7%;">Curr Due</th>
+        <th class="num" style="width:8%;">Total Due</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rows.map((r, idx) => {
+        const prevBreakup = (r.previousMonthsSummary || [])
+          .map((m) => `${escapeHtml(m.monthLabel)} (${escapeHtml(formatINR(m.amount))})`)
+          .join(', ');
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td><strong>${escapeHtml(r.rollNumber)}</strong></td>
+          <td><strong>${escapeHtml(r.studentName)}</strong><br/><span style="color:#475569;font-size:9.5px;">S/O ${escapeHtml(r.fatherName || 'N/A')}</span></td>
+          <td>${escapeHtml(r.phone || '')}</td>
+          <td>${escapeHtml(r.shortCode || r.courseName)}<br/><span style="color:#475569;font-size:9.5px;">${escapeHtml(r.batchTiming || '')}</span></td>
+          <td>${prevBreakup ? `<span class="prev-tags">${prevBreakup}</span>` : '<span style="color:#64748B;">—</span>'}</td>
+          <td class="num" style="color:${r.previousDue > 0 ? '#DC2626' : '#64748B'};font-weight:${r.previousDue > 0 ? '700' : '400'};">${escapeHtml(formatINR(r.previousDue || 0))}</td>
+          <td class="num" style="color:${r.currentMonthDue > 0 ? '#B45309' : '#059669'};font-weight:700;">${escapeHtml(formatINR(r.currentMonthDue || 0))}</td>
+          <td class="num" style="font-weight:800;color:${r.totalDue > 0 ? '#0F172A' : '#059669'};">${escapeHtml(formatINR(r.totalDue || 0))}</td>
+        </tr>`;
+      }).join('')}
+      <tr class="tot-row">
+        <td colspan="6" class="num">TOTAL (${rows.length} Students)</td>
+        <td class="num" style="color:#DC2626;">${escapeHtml(formatINR(totPrev))}</td>
+        <td class="num" style="color:#B45309;">${escapeHtml(formatINR(totCurr))}</td>
+        <td class="num" style="color:#0F2B6B;">${escapeHtml(formatINR(totDue))}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="print-note">
+    <span>Note: Oldest dues are settled first (FIFO) upon collection.</span>
+    <span>NIICT Fee Desk &bull; www.niict.in</span>
+  </div>
+  <script>window.onload = function () { setTimeout(function () { window.print(); }, 250); };</script>
+</body>
+</html>`;
+
+  const win = window.open('', '_blank', 'width=1050,height=740');
+  if (!win) {
+    alert('Popup blocked! Please allow popups to print the Monthly Fee Due Register.');
+    return;
+  }
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
 };

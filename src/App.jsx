@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import TopBar from './components/TopBar';
 import Navbar from './components/Navbar';
@@ -9,6 +9,8 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import Courses from './components/Courses';
 import StudentPortal from './pages/StudentPortal';
+import StudentVerification from './pages/StudentVerification';
+import StudentResults from './pages/StudentResults';
 import Testimonial from './components/Testimonial';
 import Admission from './pages/Admission';
 import AdmitCardLookup from './pages/AdmitCardLookup';
@@ -69,6 +71,9 @@ function AppContent() {
       <Route path="/testimonial" element={<Testimonial />} />
       <Route path="/student-portal" element={<StudentPortal />} />
       <Route path="/student-portal/:section" element={<StudentPortal />} />
+      <Route path="/verification" element={<StudentVerification />} />
+      <Route path="/student-verification" element={<StudentVerification />} />
+      <Route path="/student-results" element={<StudentResults />} />
       <Route path="/admin-login" element={<AdminLogin />} />
       <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route path="/terms" element={<TermsAndConditions />} />

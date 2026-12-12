@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Home, ChevronRight, Filter, Plus, Edit, Printer, XCircle, Trash2, FileText, CreditCard } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Edit, Printer, Trash2, CreditCard } from 'lucide-react';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || (import.meta.env.MODE === 'production' ? 'https://niictbackend.onrender.com' : 'http://localhost:5000');
 
@@ -8,6 +7,9 @@ const PendingStudent = () => {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedSession, setSelectedSession] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [entriesLimit, setEntriesLimit] = useState(25);
+  const [selectedIds, setSelectedIds] = useState([]);
   const [editingStudent, setEditingStudent] = useState(null);
 
   useEffect(() => {
@@ -16,20 +18,72 @@ const PendingStudent = () => {
 
   const fetchStudents = async () => {
     try {
+      const fd = JSON.parse(localStorage.getItem('franchiseData') || '{}');
+      const token = localStorage.getItem('franchiseToken') || '';
       let url = `${API_BASE_URL}/api/students?status=pending`;
+      if (fd._id) {
+        url += `&franchiseId=${encodeURIComponent(fd._id)}`;
+      }
       if (selectedSession) {
         url += `&session=${encodeURIComponent(selectedSession)}`;
       }
-      
-      const response = await fetch(url);
+
+      const response = await fetch(url, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
       if (response.ok) {
         const data = await response.json();
-        setStudents(data);
+        setStudents(Array.isArray(data) ? data : []);
       }
     } catch (err) {
       console.error('Failed to fetch students:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const filteredStudents = students.filter((s) => {
+    const q = searchTerm.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (s.studentName || '').toLowerCase().includes(q) ||
+      (s.studentId || '').toLowerCase().includes(q) ||
+      (s.mobile || '').includes(q) ||
+      (s.courseInterest || '').toLowerCase().includes(q)
+    );
+  });
+  const visibleStudents = filteredStudents.slice(0, Number(entriesLimit) || 25);
+
+  const toggleSelectAll = (checked) => {
+    setSelectedIds(checked ? visibleStudents.map((s) => s._id) : []);
+  };
+  const toggleSelectOne = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const markSelectedPaid = async () => {
+    if (selectedIds.length === 0) {
+      alert('Please select at least one student.');
+      return;
+    }
+    if (!confirm(`Mark ${selectedIds.length} selected student(s) as Paid?`)) return;
+    try {
+      await Promise.all(
+        selectedIds.map((id) =>
+          fetch(`${API_BASE_URL}/api/students/${id}/status`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'paid' })
+          })
+        )
+      );
+      setSelectedIds([]);
+      window.dispatchEvent(new Event('franchise-data-updated'));
+      fetchStudents();
+    } catch (err) {
+      console.error('Failed to bulk update status:', err);
     }
   };
 
@@ -44,6 +98,7 @@ const PendingStudent = () => {
         
         if (response.ok) {
           alert('Student marked as paid!');
+          window.dispatchEvent(new Event('franchise-data-updated'));
           fetchStudents();
         }
       } catch (err) {
@@ -61,6 +116,7 @@ const PendingStudent = () => {
         
         if (response.ok) {
           alert('Student deleted!');
+          window.dispatchEvent(new Event('franchise-data-updated'));
           fetchStudents();
         }
       } catch (err) {
@@ -91,6 +147,10 @@ const PendingStudent = () => {
   };
 
   const handlePrintIdCard = (student) => {
+    const fd = JSON.parse(localStorage.getItem('franchiseData') || '{}');
+    const centreName = fd.instituteName || 'NIICT COMPUTER CENTRE';
+    const centreSub = fd.centerCode ? `NIICT ATC • ${fd.centerCode}` : 'AUTHORISED TRAINING CENTRE';
+    const centreAddr = fd.instituteAddress || [fd.district, fd.state].filter(Boolean).join(', ') || student.address || 'NIICT Centre';
     // Extract short course name
     const courseStr = student.courseInterest || student.courseType || '';
     const match = courseStr.match(/\(([^)]+)\)/);
@@ -272,8 +332,8 @@ const PendingStudent = () => {
           </div>
           <div class="id-card">
             <div class="header">
-              <h1>NIICT COMPUTER CENTRE</h1>
-              <div class="subtitle">AUTHORISED TRAINING CENTRE</div>
+              <h1>${centreName}</h1>
+              <div class="subtitle">${centreSub}</div>
             </div>
             
             <div class="id-badge">IDENTITY CARD</div>
@@ -326,7 +386,7 @@ const PendingStudent = () => {
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                 Centre Address
               </div>
-              <div class="address-text">${student.address || 'Janghai Prayagraj, UP'}</div>
+              <div class="address-text">${centreAddr}</div>
             </div>
           </div>
           <script>
@@ -426,9 +486,21 @@ const PendingStudent = () => {
   return (
     <div className="w-full bg-white min-h-screen -m-6 p-6">
       {/* Top action row */}
-      <div className="flex justify-end mb-4">
-        <button className="bg-[#5cb85c] hover:bg-[#4cae4c] text-white px-5 py-1.5 rounded text-sm font-medium transition-colors">
-          Update
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
+        <div className="flex items-center gap-2">
+          <select
+            value={selectedSession}
+            onChange={(e) => setSelectedSession(e.target.value)}
+            className="px-3 py-1.5 border border-gray-300 rounded text-sm bg-white"
+          >
+            <option value="">All Sessions</option>
+            <option value="2024-25">2024-25</option>
+            <option value="2025-26">2025-26</option>
+            <option value="2026-27">2026-27</option>
+          </select>
+        </div>
+        <button onClick={markSelectedPaid} className="bg-[#5cb85c] hover:bg-[#4cae4c] text-white px-5 py-1.5 rounded text-sm font-medium transition-colors">
+          Mark Selected Paid
         </button>
       </div>
 
@@ -436,14 +508,14 @@ const PendingStudent = () => {
       <div className="border border-gray-200 shadow-sm bg-white">
         {/* Yellow Header */}
         <div className="bg-[#ffc107] px-4 py-2.5 border-b border-gray-200">
-          <h3 className="text-sm font-medium text-gray-800">All Pending Student</h3>
+          <h3 className="text-sm font-medium text-gray-800">All Pending Student ({filteredStudents.length})</h3>
         </div>
         
         {/* Controls */}
         <div className="p-4 flex flex-wrap justify-between items-center gap-4">
           <div className="flex items-center gap-2 text-sm text-gray-700">
             <span>Show</span>
-            <select className="px-2 py-1.5 border border-gray-300 rounded text-sm focus:outline-none">
+            <select value={entriesLimit} onChange={(e) => setEntriesLimit(Number(e.target.value))} className="px-2 py-1.5 border border-gray-300 rounded text-sm focus:outline-none">
               <option value="10">10</option>
               <option value="25">25</option>
               <option value="50">50</option>
@@ -453,7 +525,7 @@ const PendingStudent = () => {
           </div>
           <div className="flex items-center gap-2 text-sm text-gray-700">
             <span>Search:</span>
-            <input type="text" className="px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:border-blue-400" />
+            <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Name, ID, mobile..." className="px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:border-blue-400" />
           </div>
         </div>
 
@@ -491,7 +563,14 @@ const PendingStudent = () => {
                 </th>
                 <th className="p-2 text-center w-20">
                   <div className="flex flex-col items-center justify-center gap-1">
-                    <div className="flex items-center gap-1 font-normal"><input type="checkbox" className="rounded border-gray-300" /> All Select <span className="text-gray-300 text-[10px]">⇅</span></div>
+                    <div className="flex items-center gap-1 font-normal">
+                      <input
+                        type="checkbox"
+                        checked={visibleStudents.length > 0 && selectedIds.length === visibleStudents.length}
+                        onChange={(e) => toggleSelectAll(e.target.checked)}
+                        className="rounded border-gray-300"
+                      /> All Select
+                    </div>
                   </div>
                 </th>
               </tr>
@@ -504,9 +583,17 @@ const PendingStudent = () => {
                   </td>
                 </tr>
               </tbody>
+            ) : visibleStudents.length === 0 ? (
+              <tbody className="bg-white">
+                <tr>
+                  <td colSpan="10" className="p-10 text-center text-gray-500 border-b border-gray-200">
+                    No pending students found for your center.
+                  </td>
+                </tr>
+              </tbody>
             ) : (
               <tbody className="bg-white">
-                {students.map((student, index) => (
+                {visibleStudents.map((student, index) => (
                   <tr key={student._id} className="border-b border-gray-200 hover:bg-gray-50">
                     <td className="p-3 border-r border-gray-200 align-top text-gray-700">{index + 1}</td>
                     <td className="p-3 font-bold border-r border-gray-200 align-top text-gray-800">{student.studentId}</td>
@@ -539,6 +626,9 @@ const PendingStudent = () => {
                     </td>
                     <td className="p-3 border-r border-gray-200 align-top">
                       <div className="flex flex-col gap-2 text-[13px] text-[#337ab7]">
+                        <button onClick={() => markAsPaid(student._id)} className="flex items-center gap-1.5 text-emerald-700 font-semibold hover:underline text-left">
+                          Mark Paid
+                        </button>
                         <button onClick={() => handleEdit(student)} className="flex items-center gap-1.5 hover:text-[#23527c] text-left">
                           <Edit size={13} /> Edit
                         </button>
@@ -554,7 +644,12 @@ const PendingStudent = () => {
                       </div>
                     </td>
                     <td className="p-3 align-top text-center">
-                      <input type="checkbox" className="rounded border-gray-400 w-3.5 h-3.5" />
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(student._id)}
+                        onChange={() => toggleSelectOne(student._id)}
+                        className="rounded border-gray-400 w-3.5 h-3.5"
+                      />
                     </td>
                   </tr>
                 ))}
@@ -620,7 +715,7 @@ const PendingStudent = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Father's Name</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Father&rsquo;s Name</label>
                   <input 
                     type="text"
                     value={editingStudent.fatherName || ''}
@@ -629,7 +724,7 @@ const PendingStudent = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Mother's Name</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Mother&rsquo;s Name</label>
                   <input 
                     type="text"
                     value={editingStudent.motherName || ''}

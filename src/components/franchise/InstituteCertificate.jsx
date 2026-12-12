@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Award, Printer, Download } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Award, Printer } from 'lucide-react';
 
 const InstituteCertificate = () => {
   const [profile, setProfile] = useState(null);
@@ -55,7 +55,12 @@ const InstituteCertificate = () => {
             <h1 className="text-5xl font-black text-indigo-900 tracking-wider uppercase mb-2">
               Certificate of Affiliation
             </h1>
-            <p className="text-xl text-slate-600 tracking-widest uppercase mb-12">Nihanshi Institute of Information & Computer Technology</p>
+            <p className="text-xl text-slate-600 tracking-widest uppercase mb-6">Nihanshi Institute of Information &amp; Computer Technology</p>
+            {profile.centerCode && (
+              <div className="inline-block mx-auto mb-8 px-6 py-1.5 rounded-full bg-indigo-50 border-2 border-indigo-900 text-indigo-900 font-black tracking-widest text-sm">
+                CENTER CODE: {profile.centerCode}
+              </div>
+            )}
             
             <p className="text-lg text-slate-700 italic mb-6">This is to certify that</p>
             
@@ -75,7 +80,7 @@ const InstituteCertificate = () => {
               <div className="text-center">
                 <div className="w-48 border-b-2 border-slate-400 mb-2"></div>
                 <p className="font-bold text-slate-700 uppercase tracking-wider text-sm">Issue Date</p>
-                <p className="text-slate-500">{new Date(profile.applicationDate || Date.now()).toLocaleDateString()}</p>
+                <p className="text-slate-500">{new Date(profile.approvedAt || profile.applicationDate || Date.now()).toLocaleDateString('en-IN')}</p>
               </div>
               
               <div className="w-32 h-32 bg-yellow-500 rounded-full flex items-center justify-center border-4 border-indigo-900 shadow-xl relative -top-8">

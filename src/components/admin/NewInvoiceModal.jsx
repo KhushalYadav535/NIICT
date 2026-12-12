@@ -9,7 +9,6 @@ import {
   Box,
   Typography,
   TextField,
-  Grid,
   FormControl,
   InputLabel,
   Select,
@@ -37,9 +36,69 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CameraAltIcon from '@mui/icons-material/CameraAlt';
 import PrintIcon from '@mui/icons-material/Print';
 import adminTheme from './adminTheme';
+import niictLogo from '../../assets/logo.jpg';
 import { feeApi } from '../../utils/feeApi';
 import { formatINR } from '../../utils/feeReceiptGenerator';
 import { openAdmissionFormPrintWindow } from '../../utils/admissionFormGenerator';
+
+const govtFieldSx = [
+  adminTheme.inputSx,
+  {
+    '& .MuiOutlinedInput-root': {
+      borderRadius: '6px',
+      backgroundColor: '#FFFFFF'
+    }
+  }
+];
+
+const GovtSectionHeader = ({ partLabel, title, rightSlot }) => (
+  <Box
+    sx={{
+      px: 2.2,
+      py: 1.15,
+      backgroundColor: '#FFFFFF',
+      borderBottom: '1.5px solid #1E293B',
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      gap: 1.5
+    }}
+  >
+    <Box display="flex" alignItems="center" gap={1.2} flexWrap="wrap">
+      <Box
+        component="span"
+        sx={{
+          px: 1.05,
+          py: 0.25,
+          borderRadius: '4px',
+          backgroundColor: '#FFFFFF',
+          border: '1.5px solid #1E293B',
+          color: '#0F172A',
+          fontSize: '0.68rem',
+          fontWeight: 900,
+          letterSpacing: '0.07em',
+          textTransform: 'uppercase'
+        }}
+      >
+        {partLabel}
+      </Box>
+      <Typography
+        component="div"
+        variant="subtitle2"
+        sx={{
+          color: '#0F172A',
+          fontWeight: 800,
+          letterSpacing: '0.02em',
+          fontSize: '0.88rem'
+        }}
+      >
+        {title}
+      </Typography>
+    </Box>
+    {rightSlot}
+  </Box>
+);
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const YEARS = [2025, 2026, 2027, 2028];
@@ -469,234 +528,371 @@ const NewInvoiceModal = ({
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="md"
+      maxWidth={false}
       fullWidth
       scroll="paper"
       PaperProps={{
         component: 'form',
         onSubmit: handleSubmit,
         sx: {
-          borderRadius: '20px',
+          maxWidth: '980px',
+          borderRadius: '8px',
+          border: '1.5px solid #1E293B',
           maxHeight: '92vh',
           display: 'flex',
           flexDirection: 'column',
-          overflow: 'hidden'
+          overflow: 'hidden',
+          boxShadow: '0 20px 40px -12px rgba(15, 23, 42, 0.22)'
         }
       }}
     >
+      {/* Eco Ink-Saver Official Institute Letterhead */}
       <DialogTitle
         sx={{
           m: 0,
-          p: 2.3,
-          background: 'linear-gradient(135deg, #0F2B6B 0%, #1D4ED8 100%)',
-          color: '#FFFFFF',
+          px: 2.8,
+          py: 1.8,
+          backgroundColor: '#FFFFFF',
+          borderBottom: '2px solid #1E293B',
+          color: '#0F172A',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          gap: 2,
           flexShrink: 0
         }}
       >
-        <Box display="flex" alignItems="center" gap={1.5}>
-          <ReceiptLongIcon sx={{ fontSize: 28 }} />
+        <Box display="flex" alignItems="center" gap={1.8}>
+          <Box
+            component="img"
+            src={niictLogo}
+            alt="NIICT Official Crest"
+            sx={{
+              width: 50,
+              height: 50,
+              borderRadius: '6px',
+              backgroundColor: '#FFFFFF',
+              p: 0.35,
+              border: '1.5px solid #1E293B',
+              objectFit: 'contain',
+              flexShrink: 0
+            }}
+          />
           <Box>
-            <Typography variant="h6" fontWeight={800} sx={{ color: '#FFFFFF' }}>
-              {isEdit ? `Edit Invoice • ${editInvoice.invoiceNumber}` : '+ New Fee Invoice (नई फीस इनवॉइस बनाएं)'}
+            <Typography
+              component="div"
+              variant="caption"
+              sx={{
+                color: '#334155',
+                fontWeight: 800,
+                letterSpacing: '0.08em',
+                fontSize: '0.67rem',
+                textTransform: 'uppercase',
+                mb: 0.25
+              }}
+            >
+              GOVT. OF INDIA REGD. (UDYAM: UP-03-0008358) &bull; ISO 9001:2015 CERTIFIED INSTITUTE
             </Typography>
-            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.85)' }}>
-              खुद तय करें फीस कौन सी है, किस महीने/तारीख की है — Paid रसीद निकालें या Pending रखें
+            <Typography
+              component="div"
+              variant="h6"
+              sx={{
+                color: '#0F172A',
+                fontWeight: 800,
+                letterSpacing: '0.015em',
+                lineHeight: 1.2,
+                fontSize: { xs: '0.98rem', sm: '1.14rem' }
+              }}
+            >
+              {isEdit
+                ? `OFFICIAL FEE INVOICE AMENDMENT • ${editInvoice.invoiceNumber}`
+                : 'NIICT — OFFICIAL ADMISSION & FEE INVOICE FORM'}
+            </Typography>
+            <Typography
+              component="div"
+              variant="caption"
+              sx={{ color: '#475569', fontWeight: 600, fontSize: '0.76rem', mt: 0.2 }}
+            >
+              National Institute of Information &amp; Computer Technology &bull; प्रवेश पंजीकरण एवं शुल्क निर्धारण प्रपत्र
             </Typography>
           </Box>
         </Box>
-        <IconButton onClick={onClose} sx={{ color: '#FFFFFF' }}>
-          <CloseIcon />
-        </IconButton>
+
+        <Box display="flex" alignItems="center" gap={1.2}>
+          <Box
+            sx={{
+              display: { xs: 'none', sm: 'block' },
+              px: 1.2,
+              py: 0.45,
+              borderRadius: '4px',
+              border: '1px solid #475569',
+              backgroundColor: '#FFFFFF',
+              textAlign: 'right'
+            }}
+          >
+            <Typography component="div" variant="caption" sx={{ color: '#475569', fontWeight: 800, fontSize: '0.64rem', letterSpacing: '0.06em' }}>
+              FORM REF.
+            </Typography>
+            <Typography component="div" variant="caption" sx={{ color: '#0F172A', fontWeight: 800, fontSize: '0.72rem' }}>
+              NIICT / ADM-FEE
+            </Typography>
+          </Box>
+          <IconButton
+            onClick={onClose}
+            sx={{
+              color: '#0F172A',
+              border: '1px solid #CBD5E1',
+              borderRadius: '6px',
+              p: 0.7,
+              '&:hover': { backgroundColor: '#F1F5F9' }
+            }}
+          >
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        </Box>
       </DialogTitle>
 
       <DialogContent
         dividers
         sx={{
-          p: 3,
-          backgroundColor: '#F8FAFC',
+          p: { xs: 2, sm: 2.8 },
+          backgroundColor: '#FFFFFF',
           overflowY: 'auto',
           flex: '1 1 auto'
         }}
       >
         {error && (
-          <Alert severity="error" sx={{ mb: 2.5, borderRadius: '12px' }}>
+          <Alert severity="error" sx={{ mb: 2.2, borderRadius: '6px', border: '1px solid #FCA5A5' }}>
             {error}
           </Alert>
         )}
 
-        {/* STEP 1: STUDENT */}
+        {/* PART A: STUDENT ADMISSION / SELECTION */}
         {!isEdit && (
           <Paper
             elevation={0}
-            sx={{ p: 2.3, mb: 2.5, borderRadius: '14px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF' }}
+            sx={{
+              mb: 2.5,
+              borderRadius: '8px',
+              border: '1.5px solid #CBD5E1',
+              backgroundColor: '#FFFFFF',
+              overflow: 'hidden'
+            }}
           >
-            <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1.5} mb={2}>
-              <Typography variant="subtitle2" fontWeight={800} color="#0F172A">
-                1. Select Student / नया छात्र जोड़ें
-              </Typography>
-              <ToggleButtonGroup
-                size="small"
-                exclusive
-                value={studentMode}
-                onChange={(e, val) => val && setStudentMode(val)}
-                sx={{
-                  '& .MuiToggleButton-root': {
-                    textTransform: 'none',
-                    fontWeight: 700,
-                    fontSize: '0.78rem',
-                    px: 1.5
-                  }
-                }}
-              >
-                <ToggleButton value="existing" disabled={students.length === 0}>
-                  <BadgeIcon sx={{ fontSize: 16, mr: 0.6 }} />
-                  Existing Student (Roll No)
-                </ToggleButton>
-                <ToggleButton value="new">
-                  <PersonAddIcon sx={{ fontSize: 16, mr: 0.6 }} />
-                  + Add New Student
-                </ToggleButton>
-              </ToggleButtonGroup>
-            </Box>
-
-            {studentMode === 'existing' ? (
-              <Box>
-                <Autocomplete
-                  options={students}
-                  value={selectedStudent}
-                  onChange={(e, val) => handleSelectExistingStudent(val)}
-                  getOptionLabel={(opt) =>
-                    opt ? `${opt.rollNumber} — ${opt.studentName} (S/O ${opt.fatherName || 'N/A'}) • ${opt.courseName}` : ''
-                  }
-                  isOptionEqualToValue={(opt, val) => opt?._id === val?._id}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      size="small"
-                      label="Search Roll Number / Student Name / Phone"
-                      placeholder="Type Roll No, Name, or Mobile..."
-                      sx={adminTheme.inputSx}
-                    />
-                  )}
-                />
-                {selectedStudent && (
-                  <Box
-                    sx={{
-                      mt: 1.5,
-                      p: 1.5,
-                      borderRadius: '10px',
-                      backgroundColor: '#EFF6FF',
-                      border: '1px solid #BFDBFE',
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      gap: 1.5,
-                      alignItems: 'center'
-                    }}
-                  >
-                    <Chip size="small" label={selectedStudent.rollNumber} sx={{ fontWeight: 800, backgroundColor: '#1D4ED8', color: '#fff' }} />
-                    <Typography variant="body2" fontWeight={700} color="#0F172A">
-                      {selectedStudent.studentName} (S/O {selectedStudent.fatherName || 'N/A'})
-                    </Typography>
-                    <Typography variant="caption" color="#475569">
-                      {selectedStudent.courseName} &bull; {selectedStudent.batchTiming || 'Regular'} &bull; {selectedStudent.phone}
-                    </Typography>
-                  </Box>
-                )}
-              </Box>
-            ) : (
-              <Box>
-                {/* Official NIICT Form Header matching PDF */}
-                <Box
+            <GovtSectionHeader
+              partLabel="PART A"
+              title="CANDIDATE ADMISSION & REGISTRATION PARTICULARS (छात्र प्रवेश विवरण)"
+              rightSlot={(
+                <ToggleButtonGroup
+                  size="small"
+                  exclusive
+                  value={studentMode}
+                  onChange={(e, val) => val && setStudentMode(val)}
                   sx={{
-                    mb: 2,
-                    p: 1.5,
-                    borderRadius: '12px',
-                    border: '1.5px solid #26436E',
-                    backgroundColor: '#F8FAFC',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: 1.5
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #94A3B8',
+                    borderRadius: '6px',
+                    p: 0.25,
+                    '& .MuiToggleButton-root': {
+                      textTransform: 'none',
+                      fontWeight: 700,
+                      fontSize: '0.75rem',
+                      px: 1.4,
+                      py: 0.4,
+                      borderRadius: '4px !important',
+                      border: 'none',
+                      color: '#475569',
+                      '&.Mui-selected': {
+                        backgroundColor: '#F1F5F9',
+                        color: '#0F172A',
+                        fontWeight: 800,
+                        border: '1px solid #1E293B',
+                        '&:hover': { backgroundColor: '#E2E8F0' }
+                      }
+                    }
                   }}
                 >
-                  <Box>
-                    <Typography variant="subtitle2" fontWeight={800} color="#1F3D6E">
-                      NIICT &mdash; COMPUTER INSTITUTE OF IT MANAGEMENT (ADMISSION FORM)
-                    </Typography>
-                    <Typography variant="caption" color="#475569" fontWeight={600}>
-                      Udyam Registration No.: UP-03-0008358 &bull; ISO 9001:2015 Certified Institute
-                    </Typography>
-                  </Box>
-                  <Button
-                    size="small"
-                    variant="outlined"
-                    startIcon={<PrintIcon />}
-                    onClick={handlePrintCurrentAdmissionForm}
-                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px', borderColor: '#26436E', color: '#1F3D6E', backgroundColor: '#FFFFFF' }}
-                  >
-                    Print Admission Form (A4)
-                  </Button>
-                </Box>
+                  <ToggleButton value="existing" disabled={students.length === 0}>
+                    <BadgeIcon sx={{ fontSize: 15, mr: 0.6 }} />
+                    Existing Student (Roll No)
+                  </ToggleButton>
+                  <ToggleButton value="new">
+                    <PersonAddIcon sx={{ fontSize: 15, mr: 0.6 }} />
+                    + New Student Admission
+                  </ToggleButton>
+                </ToggleButtonGroup>
+              )}
+            />
 
-                <Grid container spacing={2}>
-                  {/* Left: Official Form Fields */}
-                  <Grid item xs={12} md={9}>
-                    <Grid container spacing={1.5}>
-                      <Grid item xs={12} sm={6}>
+            <Box sx={{ p: { xs: 2, sm: 2.5 } }}>
+              {studentMode === 'existing' ? (
+                <Box>
+                  <Autocomplete
+                    options={students}
+                    value={selectedStudent}
+                    onChange={(e, val) => handleSelectExistingStudent(val)}
+                    getOptionLabel={(opt) =>
+                      opt ? `${opt.rollNumber} — ${opt.studentName} (S/O ${opt.fatherName || 'N/A'}) • ${opt.courseName}` : ''
+                    }
+                    isOptionEqualToValue={(opt, val) => opt?._id === val?._id}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        size="small"
+                        label="Search Registered Roll Number / Candidate Name / Mobile *"
+                        placeholder="Type Roll No, Candidate Name, or Contact No..."
+                        sx={govtFieldSx}
+                      />
+                    )}
+                  />
+                  {selectedStudent && (
+                    <Box
+                      sx={{
+                        mt: 1.8,
+                        p: 1.6,
+                        borderRadius: '6px',
+                        backgroundColor: '#FFFFFF',
+                        border: '1.5px solid #475569',
+                        borderLeft: '4px solid #1E293B',
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: 1.5,
+                        alignItems: 'center',
+                        justifyContent: 'space-between'
+                      }}
+                    >
+                      <Box display="flex" flexWrap="wrap" alignItems="center" gap={1.5}>
+                        <Chip
+                          size="small"
+                          label={`ROLL NO: ${selectedStudent.rollNumber}`}
+                          sx={{ fontWeight: 800, borderRadius: '4px', backgroundColor: '#FFFFFF', color: '#0F172A', border: '1.5px solid #1E293B', letterSpacing: '0.03em' }}
+                        />
+                        <Typography component="div" variant="body2" fontWeight={800} sx={{ color: '#0F172A' }}>
+                          {selectedStudent.studentName} &bull; S/O {selectedStudent.fatherName || 'N/A'}
+                        </Typography>
+                      </Box>
+                      <Typography component="div" variant="caption" fontWeight={700} sx={{ color: '#334155' }}>
+                        Course: {selectedStudent.courseName} &bull; Batch: {selectedStudent.batchTiming || 'Regular'} &bull; Mob: {selectedStudent.phone}
+                      </Typography>
+                    </Box>
+                  )}
+                </Box>
+              ) : (
+                <Box>
+                  {/* Official Sub-Banner matching Printed Admission Dossier */}
+                  <Box
+                    sx={{
+                      mb: 2.2,
+                      p: 1.5,
+                      borderRadius: '6px',
+                      border: '1px solid #CBD5E1',
+                      borderLeft: '4px solid #1E293B',
+                      backgroundColor: '#FFFFFF',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: 1.5
+                    }}
+                  >
+                    <Box>
+                      <Typography component="div" variant="subtitle2" fontWeight={800} sx={{ color: '#0F172A', fontSize: '0.84rem', letterSpacing: '0.02em' }}>
+                        STUDENT ENROLLMENT REGISTER &mdash; OFFICIAL OFFICE ENTRY
+                      </Typography>
+                      <Typography component="div" variant="caption" sx={{ color: '#475569', fontWeight: 600 }}>
+                        Starred (*) particulars are mandatory &bull; Leave Roll No blank for automatic Institute Roll Number allocation
+                      </Typography>
+                    </Box>
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      startIcon={<PrintIcon />}
+                      onClick={handlePrintCurrentAdmissionForm}
+                      sx={{
+                        textTransform: 'none',
+                        fontWeight: 800,
+                        borderRadius: '6px',
+                        borderColor: '#1E293B',
+                        color: '#0F172A',
+                        backgroundColor: '#FFFFFF',
+                        px: 1.6,
+                        '&:hover': { backgroundColor: '#F1F5F9', borderColor: '#0F172A' }
+                      }}
+                    >
+                      Print Admission Form (A4)
+                    </Button>
+                  </Box>
+
+                  {/* Two-Column Official Layout: Form Grid Left + Passport Photograph Box Right */}
+                  <Box
+                    sx={{
+                      display: 'grid',
+                      gridTemplateColumns: { xs: '1fr', md: '1fr 184px' },
+                      gap: 2.4,
+                      alignItems: 'start'
+                    }}
+                  >
+                    {/* Left: 12-Column CSS Grid Fields */}
+                    <Box
+                      sx={{
+                        display: 'grid',
+                        gridTemplateColumns: { xs: '1fr', sm: 'repeat(12, minmax(0, 1fr))' },
+                        gap: 1.5
+                      }}
+                    >
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 6' } }}>
                         <TextField
                           fullWidth
                           size="small"
-                          label="Candidate Name *"
+                          label="Candidate Full Name *"
                           value={newStudent.studentName}
                           onChange={(e) => setNewStudent((p) => ({ ...p, studentName: e.target.value }))}
-                          sx={adminTheme.inputSx}
+                          sx={govtFieldSx}
                         />
-                      </Grid>
-                      <Grid item xs={12} sm={6}>
+                      </Box>
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 6' } }}>
                         <TextField
                           fullWidth
                           size="small"
-                          label="Father&apos;s Name"
+                          label="Father's Name"
                           value={newStudent.fatherName}
                           onChange={(e) => setNewStudent((p) => ({ ...p, fatherName: e.target.value }))}
-                          sx={adminTheme.inputSx}
+                          sx={govtFieldSx}
                         />
-                      </Grid>
-                      <Grid item xs={12} sm={6}>
+                      </Box>
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 6' } }}>
                         <TextField
                           fullWidth
                           size="small"
-                          label="Mother&apos;s Name"
+                          label="Mother's Name"
                           value={newStudent.motherName}
                           onChange={(e) => setNewStudent((p) => ({ ...p, motherName: e.target.value }))}
-                          sx={adminTheme.inputSx}
+                          sx={govtFieldSx}
                         />
-                      </Grid>
-                      <Grid item xs={12} sm={6}>
+                      </Box>
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 6' } }}>
                         <TextField
                           fullWidth
                           size="small"
-                          label="Cont. No. (Mobile Number) *"
+                          label="Contact / Mobile Number *"
                           value={newStudent.phone}
                           onChange={(e) => setNewStudent((p) => ({ ...p, phone: e.target.value }))}
-                          sx={adminTheme.inputSx}
+                          sx={govtFieldSx}
                         />
-                      </Grid>
-                      <Grid item xs={12}>
+                      </Box>
+
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 12' } }}>
                         <TextField
                           fullWidth
                           size="small"
-                          label="Permanent Address"
+                          label="Permanent Residential Address"
                           value={newStudent.address}
                           onChange={(e) => setNewStudent((p) => ({ ...p, address: e.target.value }))}
-                          sx={adminTheme.inputSx}
+                          sx={govtFieldSx}
                         />
-                      </Grid>
-                      <Grid item xs={12} sm={4}>
+                      </Box>
+
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 4' } }}>
                         <TextField
                           fullWidth
                           size="small"
@@ -705,10 +901,10 @@ const NewInvoiceModal = ({
                           InputLabelProps={{ shrink: true }}
                           value={newStudent.dateOfBirth}
                           onChange={(e) => setNewStudent((p) => ({ ...p, dateOfBirth: e.target.value }))}
-                          sx={adminTheme.inputSx}
+                          sx={govtFieldSx}
                         />
-                      </Grid>
-                      <Grid item xs={12} sm={4}>
+                      </Box>
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 4' } }}>
                         <TextField
                           fullWidth
                           size="small"
@@ -717,10 +913,10 @@ const NewInvoiceModal = ({
                           InputLabelProps={{ shrink: true }}
                           value={newStudent.admissionDate}
                           onChange={(e) => setNewStudent((p) => ({ ...p, admissionDate: e.target.value }))}
-                          sx={adminTheme.inputSx}
+                          sx={govtFieldSx}
                         />
-                      </Grid>
-                      <Grid item xs={12} sm={4}>
+                      </Box>
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 4' } }}>
                         <TextField
                           fullWidth
                           size="small"
@@ -728,15 +924,16 @@ const NewInvoiceModal = ({
                           value={newStudent.rollNumber}
                           onChange={(e) => setNewStudent((p) => ({ ...p, rollNumber: e.target.value }))}
                           placeholder="e.g. NIICT-101"
-                          sx={adminTheme.inputSx}
+                          sx={govtFieldSx}
                         />
-                      </Grid>
-                      <Grid item xs={12} sm={5}>
-                        <FormControl fullWidth size="small" sx={adminTheme.inputSx}>
-                          <InputLabel>Course *</InputLabel>
+                      </Box>
+
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 6' } }}>
+                        <FormControl fullWidth size="small" sx={govtFieldSx}>
+                          <InputLabel>Course Applied For *</InputLabel>
                           <Select
                             value={newStudent.coursePlanId}
-                            label="Course *"
+                            label="Course Applied For *"
                             onChange={(e) => handleSelectNewStudentCourse(e.target.value)}
                           >
                             {coursePlans.map((plan) => (
@@ -746,8 +943,8 @@ const NewInvoiceModal = ({
                             ))}
                           </Select>
                         </FormControl>
-                      </Grid>
-                      <Grid item xs={6} sm={3.5}>
+                      </Box>
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 3' } }}>
                         <TextField
                           fullWidth
                           size="small"
@@ -755,15 +952,15 @@ const NewInvoiceModal = ({
                           value={newStudent.religion}
                           onChange={(e) => setNewStudent((p) => ({ ...p, religion: e.target.value }))}
                           placeholder="Hindu / Muslim..."
-                          sx={adminTheme.inputSx}
+                          sx={govtFieldSx}
                         />
-                      </Grid>
-                      <Grid item xs={6} sm={3.5}>
-                        <FormControl fullWidth size="small" sx={adminTheme.inputSx}>
-                          <InputLabel>Sex</InputLabel>
+                      </Box>
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 3' } }}>
+                        <FormControl fullWidth size="small" sx={govtFieldSx}>
+                          <InputLabel>Gender / Sex</InputLabel>
                           <Select
                             value={newStudent.sex}
-                            label="Sex"
+                            label="Gender / Sex"
                             onChange={(e) => setNewStudent((p) => ({ ...p, sex: e.target.value }))}
                           >
                             <MenuItem value="Male">Male</MenuItem>
@@ -771,8 +968,9 @@ const NewInvoiceModal = ({
                             <MenuItem value="Other">Other</MenuItem>
                           </Select>
                         </FormControl>
-                      </Grid>
-                      <Grid item xs={12} sm={4}>
+                      </Box>
+
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 4' } }}>
                         <TextField
                           fullWidth
                           size="small"
@@ -780,10 +978,10 @@ const NewInvoiceModal = ({
                           value={newStudent.education}
                           onChange={(e) => setNewStudent((p) => ({ ...p, education: e.target.value }))}
                           placeholder="e.g. 12th, BA, B.Sc"
-                          sx={adminTheme.inputSx}
+                          sx={govtFieldSx}
                         />
-                      </Grid>
-                      <Grid item xs={12} sm={4}>
+                      </Box>
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 4' } }}>
                         <TextField
                           fullWidth
                           size="small"
@@ -791,136 +989,201 @@ const NewInvoiceModal = ({
                           value={newStudent.aadhaarNumber}
                           onChange={(e) => setNewStudent((p) => ({ ...p, aadhaarNumber: e.target.value.replace(/\D/g, '').slice(0, 12) }))}
                           placeholder="12-digit Aadhaar"
-                          sx={adminTheme.inputSx}
+                          sx={govtFieldSx}
                         />
-                      </Grid>
-                      <Grid item xs={12} sm={4}>
+                      </Box>
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 4' } }}>
                         <TextField
                           fullWidth
                           size="small"
-                          label="Center Name"
+                          label="Study Center Name"
                           value={newStudent.centerName}
                           onChange={(e) => setNewStudent((p) => ({ ...p, centerName: e.target.value }))}
-                          sx={adminTheme.inputSx}
+                          sx={govtFieldSx}
                         />
-                      </Grid>
-                      <Grid item xs={12} sm={6}>
+                      </Box>
+
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 6' } }}>
                         <TextField
                           fullWidth
                           size="small"
                           label="Batch / Timing"
                           value={newStudent.batchTiming}
                           onChange={(e) => setNewStudent((p) => ({ ...p, batchTiming: e.target.value }))}
-                          sx={adminTheme.inputSx}
+                          sx={govtFieldSx}
                         />
-                      </Grid>
-                      <Grid item xs={12} sm={6}>
+                      </Box>
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 6' } }}>
                         <TextField
                           fullWidth
                           size="small"
-                          label="Session"
+                          label="Academic Session"
                           value={newStudent.session}
                           onChange={(e) => setNewStudent((p) => ({ ...p, session: e.target.value }))}
-                          sx={adminTheme.inputSx}
+                          sx={govtFieldSx}
                         />
-                      </Grid>
-                    </Grid>
-                  </Grid>
+                      </Box>
+                    </Box>
 
-                  {/* Right: Passport PHOTO Box */}
-                  <Grid item xs={12} md={3}>
+                    {/* Right: Double-Ruled Passport Photo Box */}
                     <Box
                       sx={{
-                        border: '2px dashed #64748B',
-                        borderRadius: '12px',
-                        p: 1.5,
-                        height: '100%',
-                        minHeight: 195,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        backgroundColor: '#F8FAFC',
-                        textAlign: 'center',
-                        gap: 1
+                        border: '1.5px solid #1E293B',
+                        borderRadius: '6px',
+                        p: 1,
+                        backgroundColor: '#FFFFFF'
                       }}
                     >
-                      {newStudent.photo ? (
-                        <>
-                          <Box
-                            component="img"
-                            src={newStudent.photo}
-                            alt="Student"
-                            sx={{ width: 105, height: 122, objectFit: 'cover', borderRadius: '8px', border: '1px solid #CBD5E1' }}
-                          />
-                          <Button
-                            size="small"
-                            color="error"
-                            onClick={() => setNewStudent((p) => ({ ...p, photo: '' }))}
-                            sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.72rem' }}
-                          >
-                            Remove Photo
-                          </Button>
-                        </>
-                      ) : (
-                        <>
-                          <CameraAltIcon sx={{ fontSize: 36, color: '#94A3B8' }} />
-                          <Typography variant="caption" fontWeight={700} color="#64748B">
-                            PHOTO BOX
-                          </Typography>
-                          <Button
-                            component="label"
-                            size="small"
-                            variant="outlined"
-                            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px', fontSize: '0.75rem' }}
-                          >
-                            Upload Photo
-                            <input type="file" hidden accept="image/*" onChange={handlePhotoUpload} />
-                          </Button>
-                        </>
-                      )}
+                      <Box
+                        sx={{
+                          border: '1px dashed #64748B',
+                          borderRadius: '4px',
+                          p: 1.4,
+                          minHeight: 222,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          backgroundColor: '#FFFFFF',
+                          textAlign: 'center',
+                          gap: 1
+                        }}
+                      >
+                        <Typography
+                          component="div"
+                          variant="caption"
+                          sx={{
+                            color: '#0F172A',
+                            fontWeight: 800,
+                            fontSize: '0.64rem',
+                            letterSpacing: '0.06em',
+                            lineHeight: 1.3
+                          }}
+                        >
+                          CANDIDATE PHOTOGRAPH
+                        </Typography>
+                        {newStudent.photo ? (
+                          <>
+                            <Box
+                              component="img"
+                              src={newStudent.photo}
+                              alt="Student Passport Photo"
+                              sx={{
+                                width: 112,
+                                height: 134,
+                                objectFit: 'cover',
+                                borderRadius: '4px',
+                                border: '1.5px solid #1E293B',
+                                backgroundColor: '#FFFFFF'
+                              }}
+                            />
+                            <Button
+                              size="small"
+                              color="error"
+                              onClick={() => setNewStudent((p) => ({ ...p, photo: '' }))}
+                              sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.72rem', py: 0.2 }}
+                            >
+                              Remove Photo
+                            </Button>
+                          </>
+                        ) : (
+                          <>
+                            <CameraAltIcon sx={{ fontSize: 38, color: '#64748B', my: 0.5 }} />
+                            <Typography component="div" variant="caption" sx={{ color: '#64748B', fontSize: '0.66rem', fontWeight: 600 }}>
+                              Passport Size (3.5 x 4.5 cm)
+                            </Typography>
+                            <Button
+                              component="label"
+                              size="small"
+                              variant="outlined"
+                              sx={{
+                                textTransform: 'none',
+                                fontWeight: 800,
+                                borderRadius: '6px',
+                                fontSize: '0.74rem',
+                                borderColor: '#1E293B',
+                                color: '#0F172A',
+                                backgroundColor: '#FFFFFF'
+                              }}
+                            >
+                              Upload Photo
+                              <input type="file" hidden accept="image/*" onChange={handlePhotoUpload} />
+                            </Button>
+                          </>
+                        )}
+                      </Box>
                     </Box>
-                  </Grid>
-                </Grid>
+                  </Box>
 
-                {/* Official Declaration & Fee Notes from PDF */}
-                <Box
-                  sx={{
-                    mt: 2,
-                    p: 1.3,
-                    borderRadius: '10px',
-                    backgroundColor: '#FEFCE8',
-                    border: '1px solid #FDE68A'
-                  }}
-                >
-                  <Typography variant="caption" color="#475569" display="block" sx={{ lineHeight: 1.45 }}>
-                    <strong>DECLARATION:</strong> I hereby declare that the details furnished above are true and correct to the best of my knowledge and belief. I authorize sharing of the information furnished on this form with the NIICT Computer Institute, Janghai.
-                  </Typography>
-                  <Typography variant="caption" color="#1E3A8A" fontWeight={700} display="block" mt={0.5}>
-                    नोट: एडमिशन लेने के बाद किसी भी प्रकार का शुल्क वापस नहीं किया जायेगा। &bull; हर महीने की फीस १० तारीख को जमा करें और पेनल्टी से बचें।
-                  </Typography>
+                  {/* Official Declaration & Fee Rules from NIICT Prospectus */}
+                  <Box
+                    sx={{
+                      mt: 2.2,
+                      p: 1.5,
+                      borderRadius: '6px',
+                      backgroundColor: '#FFFFFF',
+                      border: '1px solid #94A3B8',
+                      borderLeft: '4px solid #1E293B'
+                    }}
+                  >
+                    <Typography component="div" variant="caption" sx={{ color: '#334155', display: 'block', lineHeight: 1.5 }}>
+                      <strong style={{ color: '#0F172A' }}>DECLARATION BY CANDIDATE:</strong> I hereby declare that the details furnished above are true and correct to the best of my knowledge and belief. I authorize sharing of the information furnished on this form with the NIICT Computer Institute, Janghai.
+                    </Typography>
+                    <Typography component="div" variant="caption" sx={{ color: '#0F172A', fontWeight: 800, display: 'block', mt: 0.6 }}>
+                      नोट: एडमिशन लेने के बाद किसी भी प्रकार का शुल्क वापस नहीं किया जायेगा। &bull; हर महीने की फीस १० तारीख को जमा करें और पेनल्टी से बचें।
+                    </Typography>
+                  </Box>
                 </Box>
-              </Box>
-            )}
+              )}
+            </Box>
           </Paper>
         )}
 
-        {/* STEP 2: DECIDE WHICH FEE & WHEN */}
+        {/* PART B: FEE SCHEDULE & PARTICULARS TABLE */}
         <Paper
           elevation={0}
-          sx={{ p: 2.3, mb: 2.5, borderRadius: '14px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF' }}
+          sx={{
+            mb: 2.5,
+            borderRadius: '8px',
+            border: '1.5px solid #CBD5E1',
+            backgroundColor: '#FFFFFF',
+            overflow: 'hidden'
+          }}
         >
-          <Typography variant="subtitle2" fontWeight={800} color="#0F172A" mb={1.5}>
-            2. Fee Month, Due Date &amp; Fee Heads (कौन सी फीस व किस महीने/तारीख की है)
-          </Typography>
+          <GovtSectionHeader
+            partLabel="PART B"
+            title="FEE SCHEDULE, BILLING MONTH & PARTICULARS (शुल्क मद एवं बिलिंग विवरण)"
+            rightSlot={(
+              <Chip
+                size="small"
+                label={`INVOICE TOTAL: ${formatINR(totals.netTotal)}`}
+                sx={{
+                  backgroundColor: '#FFFFFF',
+                  color: '#0F172A',
+                  border: '1px solid #1E293B',
+                  fontWeight: 900,
+                  borderRadius: '4px',
+                  fontSize: '0.76rem',
+                  letterSpacing: '0.02em'
+                }}
+              />
+            )}
+          />
 
-          <Grid container spacing={1.8} mb={2}>
-            <Grid item xs={6} sm={3}>
-              <FormControl fullWidth size="small" sx={adminTheme.inputSx}>
-                <InputLabel>Fee Month</InputLabel>
+          <Box sx={{ p: { xs: 2, sm: 2.5 } }}>
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' },
+                gap: 1.5,
+                mb: 2
+              }}
+            >
+              <FormControl fullWidth size="small" sx={govtFieldSx}>
+                <InputLabel>Billing Fee Month</InputLabel>
                 <Select
                   value={selectedMonth}
-                  label="Fee Month"
+                  label="Billing Fee Month"
                   onChange={(e) => handleMonthOrYearChange(e.target.value, selectedYear)}
                 >
                   {MONTHS.map((m) => (
@@ -928,13 +1191,12 @@ const NewInvoiceModal = ({
                   ))}
                 </Select>
               </FormControl>
-            </Grid>
-            <Grid item xs={6} sm={3}>
-              <FormControl fullWidth size="small" sx={adminTheme.inputSx}>
-                <InputLabel>Year</InputLabel>
+
+              <FormControl fullWidth size="small" sx={govtFieldSx}>
+                <InputLabel>Academic Year</InputLabel>
                 <Select
                   value={selectedYear}
-                  label="Year"
+                  label="Academic Year"
                   onChange={(e) => handleMonthOrYearChange(selectedMonth, Number(e.target.value))}
                 >
                   {YEARS.map((y) => (
@@ -942,349 +1204,477 @@ const NewInvoiceModal = ({
                   ))}
                 </Select>
               </FormControl>
-            </Grid>
-            <Grid item xs={12} sm={3}>
+
               <TextField
                 fullWidth
                 size="small"
                 type="date"
-                label="Due Date (कब तक की)"
+                label="Due Date (देय तिथि)"
                 InputLabelProps={{ shrink: true }}
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                sx={adminTheme.inputSx}
+                sx={govtFieldSx}
               />
-            </Grid>
-            <Grid item xs={12} sm={3}>
+
               <TextField
                 fullWidth
                 size="small"
-                label="Notes (Optional)"
+                label="Office Remarks (Optional)"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Any note..."
-                sx={adminTheme.inputSx}
+                placeholder="Any remark..."
+                sx={govtFieldSx}
               />
-            </Grid>
-          </Grid>
+            </Box>
 
-          {/* Quick Fee Head Buttons */}
-          <Box display="flex" gap={0.8} flexWrap="wrap" alignItems="center" mb={2}>
-            <Typography variant="caption" fontWeight={700} color="#64748B" mr={0.5}>
-              Quick Add Fee:
-            </Typography>
-            {[
-              { cat: 'admission', text: '+ Admission Fee' },
-              { cat: 'book', text: '+ Book / Kit' },
-              { cat: 'monthly', text: '+ Monthly Tuition' },
-              { cat: 'exam', text: '+ Exam Fee' },
-              { cat: 'lab', text: '+ Lab Fee' },
-              { cat: 'certificate', text: '+ Certificate' },
-              { cat: 'other', text: '+ Custom Fee' }
-            ].map((btn) => (
-              <Chip
-                key={btn.cat}
-                label={btn.text}
-                size="small"
-                onClick={() => handleQuickAddFee(btn.cat)}
-                sx={{
-                  fontWeight: 700,
-                  fontSize: '0.73rem',
-                  cursor: 'pointer',
-                  backgroundColor: '#EFF6FF',
-                  color: '#1D4ED8',
-                  border: '1px solid #BFDBFE',
-                  '&:hover': { backgroundColor: '#DBEAFE' }
-                }}
-              />
-            ))}
-          </Box>
+            {/* Quick Fee Head Selector Strip */}
+            <Box
+              sx={{
+                mb: 2,
+                p: 1.2,
+                borderRadius: '6px',
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #CBD5E1',
+                display: 'flex',
+                gap: 0.9,
+                flexWrap: 'wrap',
+                alignItems: 'center'
+              }}
+            >
+              <Typography component="span" variant="caption" sx={{ fontWeight: 800, color: '#0F172A', mr: 0.6, textTransform: 'uppercase', fontSize: '0.7rem', letterSpacing: '0.04em' }}>
+                Quick Add Fee Head:
+              </Typography>
+              {[
+                { cat: 'admission', text: '+ Admission Fee' },
+                { cat: 'book', text: '+ Book / Kit' },
+                { cat: 'monthly', text: '+ Monthly Tuition' },
+                { cat: 'exam', text: '+ Exam Fee' },
+                { cat: 'lab', text: '+ Lab Fee' },
+                { cat: 'certificate', text: '+ Certificate' },
+                { cat: 'other', text: '+ Custom Fee' }
+              ].map((btn) => (
+                <Chip
+                  key={btn.cat}
+                  label={btn.text}
+                  size="small"
+                  onClick={() => handleQuickAddFee(btn.cat)}
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.73rem',
+                    borderRadius: '5px',
+                    cursor: 'pointer',
+                    backgroundColor: '#FFFFFF',
+                    color: '#0F172A',
+                    border: '1px solid #94A3B8',
+                    '&:hover': { backgroundColor: '#F1F5F9', borderColor: '#1E293B' }
+                  }}
+                />
+              ))}
+            </Box>
 
-          {/* Dynamic Fee Items */}
-          <Box display="flex" flexDirection="column" gap={1.3}>
-            {items.map((it) => (
+            {/* Structured Fee Schedule Table */}
+            <Box
+              sx={{
+                border: '1px solid #94A3B8',
+                borderRadius: '6px',
+                overflow: 'hidden'
+              }}
+            >
+              {/* Tabular Header Strip (Desktop) */}
               <Box
-                key={it.id}
                 sx={{
-                  p: 1.5,
-                  borderRadius: '12px',
-                  border: '1px solid #E2E8F0',
-                  backgroundColor: '#F8FAFC'
+                  display: { xs: 'none', sm: 'grid' },
+                  gridTemplateColumns: '2.2fr 3.3fr 2fr 1.6fr 1.2fr 40px',
+                  gap: 1.2,
+                  px: 1.5,
+                  py: 0.9,
+                  backgroundColor: '#FFFFFF',
+                  borderBottom: '1.5px solid #1E293B'
                 }}
               >
-                <Grid container spacing={1.2} alignItems="center">
-                  <Grid item xs={12} sm={2.5}>
-                    <FormControl fullWidth size="small" sx={{ ...adminTheme.inputSx, backgroundColor: '#fff' }}>
-                      <InputLabel>Type</InputLabel>
-                      <Select
-                        value={it.category}
-                        label="Type"
-                        onChange={(e) => handleUpdateItem(it.id, 'category', e.target.value)}
-                      >
-                        {FEE_CATEGORIES.map((c) => (
-                          <MenuItem key={c.value} value={c.value}>{c.label}</MenuItem>
-                        ))}
-                      </Select>
-                    </FormControl>
-                  </Grid>
-                  <Grid item xs={12} sm={3.5}>
-                    <TextField
-                      fullWidth
-                      size="small"
-                      label="Fee Particular *"
-                      value={it.label}
-                      onChange={(e) => handleUpdateItem(it.id, 'label', e.target.value)}
-                      sx={{ ...adminTheme.inputSx, backgroundColor: '#fff' }}
-                    />
-                  </Grid>
-                  <Grid item xs={6} sm={2.2}>
-                    <TextField
-                      fullWidth
-                      size="small"
-                      label="Month / Period"
-                      value={it.monthLabel}
-                      onChange={(e) => handleUpdateItem(it.id, 'monthLabel', e.target.value)}
-                      placeholder="Dec 2026"
-                      sx={{ ...adminTheme.inputSx, backgroundColor: '#fff' }}
-                    />
-                  </Grid>
-                  <Grid item xs={6} sm={1.8}>
-                    <TextField
-                      fullWidth
-                      size="small"
-                      type="number"
-                      label="Amount (₹)"
-                      inputProps={{ min: 0 }}
-                      value={it.amount}
-                      onChange={(e) => handleUpdateItem(it.id, 'amount', e.target.value)}
-                      sx={{ ...adminTheme.inputSx, backgroundColor: '#fff' }}
-                    />
-                  </Grid>
-                  <Grid item xs={8} sm={1.3}>
-                    <TextField
-                      fullWidth
-                      size="small"
-                      type="number"
-                      label="Disc (₹)"
-                      inputProps={{ min: 0 }}
-                      value={it.discount}
-                      onChange={(e) => handleUpdateItem(it.id, 'discount', e.target.value)}
-                      sx={{ ...adminTheme.inputSx, backgroundColor: '#fff' }}
-                    />
-                  </Grid>
-                  <Grid item xs={4} sm={0.7} textAlign="right">
+                {['FEE CATEGORY', 'FEE PARTICULAR / HEAD *', 'MONTH / PERIOD', 'AMOUNT (₹)', 'DISC (₹)', ''].map((col, idx) => (
+                  <Typography
+                    key={idx}
+                    component="div"
+                    variant="caption"
+                    sx={{ fontWeight: 800, color: '#0F172A', fontSize: '0.68rem', letterSpacing: '0.05em' }}
+                  >
+                    {col}
+                  </Typography>
+                ))}
+              </Box>
+
+              {/* Dynamic Fee Rows */}
+              {items.map((it, idx) => (
+                <Box
+                  key={it.id}
+                  sx={{
+                    p: 1.4,
+                    backgroundColor: '#FFFFFF',
+                    borderBottom: idx < items.length - 1 ? '1px solid #CBD5E1' : 'none',
+                    display: 'grid',
+                    gridTemplateColumns: { xs: '1fr', sm: '2.2fr 3.3fr 2fr 1.6fr 1.2fr 40px' },
+                    gap: 1.2,
+                    alignItems: 'center'
+                  }}
+                >
+                  <FormControl fullWidth size="small" sx={govtFieldSx}>
+                    <InputLabel>Type</InputLabel>
+                    <Select
+                      value={it.category}
+                      label="Type"
+                      onChange={(e) => handleUpdateItem(it.id, 'category', e.target.value)}
+                    >
+                      {FEE_CATEGORIES.map((c) => (
+                        <MenuItem key={c.value} value={c.value}>{c.label}</MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+
+                  <TextField
+                    fullWidth
+                    size="small"
+                    label="Fee Particular *"
+                    value={it.label}
+                    onChange={(e) => handleUpdateItem(it.id, 'label', e.target.value)}
+                    sx={govtFieldSx}
+                  />
+
+                  <TextField
+                    fullWidth
+                    size="small"
+                    label="Month / Period"
+                    value={it.monthLabel}
+                    onChange={(e) => handleUpdateItem(it.id, 'monthLabel', e.target.value)}
+                    placeholder="Dec 2026"
+                    sx={govtFieldSx}
+                  />
+
+                  <TextField
+                    fullWidth
+                    size="small"
+                    type="number"
+                    label="Amount (₹)"
+                    inputProps={{ min: 0 }}
+                    value={it.amount}
+                    onChange={(e) => handleUpdateItem(it.id, 'amount', e.target.value)}
+                    sx={govtFieldSx}
+                  />
+
+                  <TextField
+                    fullWidth
+                    size="small"
+                    type="number"
+                    label="Disc (₹)"
+                    inputProps={{ min: 0 }}
+                    value={it.discount}
+                    onChange={(e) => handleUpdateItem(it.id, 'discount', e.target.value)}
+                    sx={govtFieldSx}
+                  />
+
+                  <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                     <IconButton
                       size="small"
                       color="error"
                       disabled={items.length <= 1}
                       onClick={() => handleRemoveItem(it.id)}
+                      sx={{ borderRadius: '6px' }}
                     >
                       <DeleteOutlineIcon fontSize="small" />
                     </IconButton>
-                  </Grid>
-                </Grid>
-              </Box>
-            ))}
-          </Box>
+                  </Box>
+                </Box>
+              ))}
+            </Box>
 
-          <Box
-            sx={{
-              mt: 2,
-              pt: 1.5,
-              borderTop: '1px dashed #CBD5E1',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: 1.5
-            }}
-          >
-            <Button
-              size="small"
-              startIcon={<AddIcon />}
-              onClick={() => handleQuickAddFee('other')}
-              sx={{ textTransform: 'none', fontWeight: 700 }}
+            <Box
+              sx={{
+                mt: 2,
+                p: 1.4,
+                borderRadius: '6px',
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #CBD5E1',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 1.5
+              }}
             >
-              Add Another Fee Row
-            </Button>
-            <Box display="flex" gap={2.5} alignItems="center">
-              {totals.discount > 0 && (
-                <Typography variant="caption" color="#B45309" fontWeight={700}>
-                  Discount: -{formatINR(totals.discount)}
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<AddIcon />}
+                onClick={() => handleQuickAddFee('other')}
+                sx={{
+                  textTransform: 'none',
+                  fontWeight: 800,
+                  borderRadius: '6px',
+                  borderColor: '#1E293B',
+                  color: '#0F172A',
+                  backgroundColor: '#FFFFFF'
+                }}
+              >
+                Add Another Fee Row
+              </Button>
+              <Box display="flex" gap={2.5} alignItems="center">
+                {totals.discount > 0 && (
+                  <Typography component="span" variant="caption" sx={{ color: '#475569', fontWeight: 800 }}>
+                    Concession / Discount: -{formatINR(totals.discount)}
+                  </Typography>
+                )}
+                <Typography component="div" variant="subtitle1" sx={{ fontWeight: 900, color: '#0F172A' }}>
+                  Net Payable Total: {formatINR(totals.netTotal)}
                 </Typography>
-              )}
-              <Typography variant="subtitle1" fontWeight={800} color="#0F2B6B">
-                Invoice Total: {formatINR(totals.netTotal)}
-              </Typography>
+              </Box>
             </Box>
           </Box>
         </Paper>
 
-        {/* STEP 3: COLLECT NOW VS PENDING */}
+        {/* PART C: PAYMENT SETTLEMENT & RECEIPT MODE */}
         {!isEdit && (
           <Paper
             elevation={0}
-            sx={{ p: 2.3, borderRadius: '14px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF' }}
+            sx={{
+              borderRadius: '8px',
+              border: '1.5px solid #CBD5E1',
+              backgroundColor: '#FFFFFF',
+              overflow: 'hidden'
+            }}
           >
-            <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1.5} mb={2}>
-              <Typography variant="subtitle2" fontWeight={800} color="#0F172A">
-                3. Payment Status (अभी फीस जमा कर रहे हैं या Pending रखना है?)
-              </Typography>
-              <ToggleButtonGroup
-                size="small"
-                exclusive
-                value={collectMode}
-                onChange={(e, val) => val && setCollectMode(val)}
-                sx={{
-                  '& .MuiToggleButton-root': {
-                    textTransform: 'none',
-                    fontWeight: 700,
-                    fontSize: '0.78rem',
-                    px: 1.6
-                  }
-                }}
-              >
-                <ToggleButton value="now" sx={{ '&.Mui-selected': { backgroundColor: '#059669', color: '#fff', '&:hover': { backgroundColor: '#047857' } } }}>
-                  <CheckCircleIcon sx={{ fontSize: 16, mr: 0.6 }} />
-                  Collect Payment Now (Paid Receipt)
-                </ToggleButton>
-                <ToggleButton value="pending" sx={{ '&.Mui-selected': { backgroundColor: '#D97706', color: '#fff', '&:hover': { backgroundColor: '#B45309' } } }}>
-                  <ScheduleIcon sx={{ fontSize: 16, mr: 0.6 }} />
-                  Save as Pending / Due Invoice
-                </ToggleButton>
-              </ToggleButtonGroup>
-            </Box>
-
-            {collectMode === 'now' ? (
-              <Grid container spacing={1.8}>
-                <Grid item xs={12} sm={3}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    type="number"
-                    label="Amount Paid Now (₹) *"
-                    inputProps={{ min: 0, max: totals.netTotal }}
-                    value={payAmount}
-                    onChange={(e) => {
-                      setPayAmountTouched(true);
-                      setPayAmount(e.target.value);
-                    }}
-                    helperText={
-                      Number(payAmount) < totals.netTotal
-                        ? `Partial (Balance: ${formatINR(Math.max(0, totals.netTotal - (Number(payAmount) || 0)))})`
-                        : 'Full Payment'
+            <GovtSectionHeader
+              partLabel="PART C"
+              title="PAYMENT SETTLEMENT & RECEIPT MODE (भुगतान एवं रसीद विवरण)"
+              rightSlot={(
+                <ToggleButtonGroup
+                  size="small"
+                  exclusive
+                  value={collectMode}
+                  onChange={(e, val) => val && setCollectMode(val)}
+                  sx={{
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #94A3B8',
+                    borderRadius: '6px',
+                    p: 0.25,
+                    '& .MuiToggleButton-root': {
+                      textTransform: 'none',
+                      fontWeight: 700,
+                      fontSize: '0.75rem',
+                      px: 1.4,
+                      py: 0.4,
+                      borderRadius: '4px !important',
+                      border: 'none',
+                      color: '#475569'
                     }
-                    sx={adminTheme.inputSx}
-                  />
-                </Grid>
-
-                <Grid item xs={12} sm={4}>
-                  <Typography variant="caption" color="#475569" fontWeight={700} display="block" mb={0.5}>
-                    Payment Mode (Cash / Online) *
-                  </Typography>
-                  <ToggleButtonGroup
-                    fullWidth
-                    size="small"
-                    exclusive
-                    value={paymentType}
-                    onChange={(e, val) => val && setPaymentType(val)}
+                  }}
+                >
+                  <ToggleButton
+                    value="now"
+                    sx={{ '&.Mui-selected': { backgroundColor: '#F0FDF4', color: '#166534', fontWeight: 800, border: '1px solid #166534 !important', '&:hover': { backgroundColor: '#DCFCE7' } } }}
                   >
-                    <ToggleButton
-                      value="Cash"
+                    <CheckCircleIcon sx={{ fontSize: 15, mr: 0.6 }} />
+                    Collect Payment Now (Receipt)
+                  </ToggleButton>
+                  <ToggleButton
+                    value="pending"
+                    sx={{ '&.Mui-selected': { backgroundColor: '#F8FAFC', color: '#0F172A', fontWeight: 800, border: '1px solid #1E293B !important', '&:hover': { backgroundColor: '#F1F5F9' } } }}
+                  >
+                    <ScheduleIcon sx={{ fontSize: 15, mr: 0.6 }} />
+                    Save as Pending / Due
+                  </ToggleButton>
+                </ToggleButtonGroup>
+              )}
+            />
+
+            <Box sx={{ p: { xs: 2, sm: 2.5 } }}>
+              {collectMode === 'now' ? (
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: { xs: '1fr', sm: 'repeat(24, minmax(0, 1fr))' },
+                    gap: 1.6,
+                    alignItems: 'start'
+                  }}
+                >
+                  <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 6' } }}>
+                    <TextField
+                      fullWidth
+                      size="small"
+                      type="number"
+                      label="Amount Paid Now (₹) *"
+                      inputProps={{ min: 0, max: totals.netTotal }}
+                      value={payAmount}
+                      onChange={(e) => {
+                        setPayAmountTouched(true);
+                        setPayAmount(e.target.value);
+                      }}
+                      helperText={
+                        Number(payAmount) < totals.netTotal
+                          ? `Partial Payment (Balance: ${formatINR(Math.max(0, totals.netTotal - (Number(payAmount) || 0)))})`
+                          : 'Full Settlement'
+                      }
+                      sx={govtFieldSx}
+                    />
+                  </Box>
+
+                  <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 8' } }}>
+                    <ToggleButtonGroup
+                      fullWidth
+                      size="small"
+                      exclusive
+                      value={paymentType}
+                      onChange={(e, val) => val && setPaymentType(val)}
                       sx={{
-                        textTransform: 'none',
-                        fontWeight: 700,
-                        '&.Mui-selected': { backgroundColor: '#ECFDF5', color: '#047857', borderColor: '#10B981' }
+                        height: 40,
+                        '& .MuiToggleButton-root': {
+                          borderRadius: '6px',
+                          textTransform: 'none',
+                          fontWeight: 800,
+                          fontSize: '0.8rem'
+                        }
                       }}
                     >
-                      <LocalAtmIcon sx={{ fontSize: 16, mr: 0.6 }} />
-                      Cash
-                    </ToggleButton>
-                    <ToggleButton
-                      value="Online"
-                      sx={{
-                        textTransform: 'none',
-                        fontWeight: 700,
-                        '&.Mui-selected': { backgroundColor: '#EFF6FF', color: '#1D4ED8', borderColor: '#3B82F6' }
-                      }}
-                    >
-                      <SmartphoneIcon sx={{ fontSize: 16, mr: 0.6 }} />
-                      Online
-                    </ToggleButton>
-                  </ToggleButtonGroup>
-                </Grid>
+                      <ToggleButton
+                        value="Cash"
+                        sx={{
+                          '&.Mui-selected': { backgroundColor: '#ECFDF5', color: '#047857', borderColor: '#10B981' }
+                        }}
+                      >
+                        <LocalAtmIcon sx={{ fontSize: 17, mr: 0.6 }} />
+                        Cash Counter
+                      </ToggleButton>
+                      <ToggleButton
+                        value="Online"
+                        sx={{
+                          '&.Mui-selected': { backgroundColor: '#EFF6FF', color: '#1D4ED8', borderColor: '#3B82F6' }
+                        }}
+                      >
+                        <SmartphoneIcon sx={{ fontSize: 17, mr: 0.6 }} />
+                        Online / UPI
+                      </ToggleButton>
+                    </ToggleButtonGroup>
+                    <Typography component="div" variant="caption" sx={{ color: '#64748B', fontWeight: 600, fontSize: '0.7rem', mt: 0.4, pl: 0.5 }}>
+                      Payment Mode (Cash / Online) *
+                    </Typography>
+                  </Box>
 
-                <Grid item xs={12} sm={2.5}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    type="date"
-                    label="Payment Date *"
-                    InputLabelProps={{ shrink: true }}
-                    value={paymentDate}
-                    onChange={(e) => setPaymentDate(e.target.value)}
-                    sx={adminTheme.inputSx}
-                  />
-                </Grid>
+                  <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 5' } }}>
+                    <TextField
+                      fullWidth
+                      size="small"
+                      type="date"
+                      label="Receipt / Payment Date *"
+                      InputLabelProps={{ shrink: true }}
+                      value={paymentDate}
+                      onChange={(e) => setPaymentDate(e.target.value)}
+                      sx={govtFieldSx}
+                    />
+                  </Box>
 
-                <Grid item xs={12} sm={2.5}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    label="Collected By *"
-                    value={collectedBy}
-                    onChange={(e) => setCollectedBy(e.target.value)}
-                    placeholder="e.g. Sachin Sir"
-                    sx={adminTheme.inputSx}
-                  />
-                </Grid>
+                  <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 5' } }}>
+                    <TextField
+                      fullWidth
+                      size="small"
+                      label="Collected By (Cashier) *"
+                      value={collectedBy}
+                      onChange={(e) => setCollectedBy(e.target.value)}
+                      placeholder="e.g. Sachin Sir"
+                      sx={govtFieldSx}
+                    />
+                  </Box>
 
-                {paymentType === 'Online' && (
-                  <>
-                    <Grid item xs={12} sm={4}>
-                      <FormControl fullWidth size="small" sx={adminTheme.inputSx}>
-                        <InputLabel>Online Method</InputLabel>
-                        <Select
-                          value={onlineChannel}
-                          label="Online Method"
-                          onChange={(e) => setOnlineChannel(e.target.value)}
-                        >
-                          {ONLINE_CHANNELS.map((c) => (
-                            <MenuItem key={c} value={c}>{c}</MenuItem>
-                          ))}
-                        </Select>
-                      </FormControl>
-                    </Grid>
-                    <Grid item xs={12} sm={8}>
-                      <TextField
-                        fullWidth
-                        size="small"
-                        label="Transaction / UTR Ref No."
-                        value={transactionRef}
-                        onChange={(e) => setTransactionRef(e.target.value)}
-                        placeholder="UPI / Bank Ref No."
-                        sx={adminTheme.inputSx}
-                      />
-                    </Grid>
-                  </>
-                )}
-              </Grid>
-            ) : (
-              <Alert severity="info" sx={{ borderRadius: '10px' }}>
-                यह इनवॉइस <strong>Pending</strong> स्टेटस के साथ सेव होगा (Balance: <strong>{formatINR(totals.netTotal)}</strong>, Due Date: <strong>{dueDate}</strong>)। जब छात्र फीस जमा करे, तब आप <strong>⋮ &rarr; Collect Payment</strong> से Cash/Online लेकर रसीद प्रिंट कर सकते हैं।
-              </Alert>
-            )}
+                  {paymentType === 'Online' && (
+                    <>
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 10' } }}>
+                        <FormControl fullWidth size="small" sx={govtFieldSx}>
+                          <InputLabel>Online Payment Channel</InputLabel>
+                          <Select
+                            value={onlineChannel}
+                            label="Online Payment Channel"
+                            onChange={(e) => setOnlineChannel(e.target.value)}
+                          >
+                            {ONLINE_CHANNELS.map((c) => (
+                              <MenuItem key={c} value={c}>{c}</MenuItem>
+                            ))}
+                          </Select>
+                        </FormControl>
+                      </Box>
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 14' } }}>
+                        <TextField
+                          fullWidth
+                          size="small"
+                          label="Transaction / UTR Reference No."
+                          value={transactionRef}
+                          onChange={(e) => setTransactionRef(e.target.value)}
+                          placeholder="UPI / Bank Ref No."
+                          sx={govtFieldSx}
+                        />
+                      </Box>
+                    </>
+                  )}
+                </Box>
+              ) : (
+                <Alert
+                  severity="info"
+                  sx={{ borderRadius: '6px', border: '1px solid #93C5FD', backgroundColor: '#EFF6FF' }}
+                >
+                  यह इनवॉइस <strong>Pending</strong> स्टेटस के साथ सेव होगा (Balance Due: <strong>{formatINR(totals.netTotal)}</strong>, Due Date: <strong>{dueDate}</strong>)। जब छात्र फीस जमा करे, तब आप <strong>⋮ &rarr; Collect Payment</strong> से Cash/Online लेकर आधिकारिक रसीद प्रिंट कर सकते हैं।
+                </Alert>
+              )}
+            </Box>
           </Paper>
         )}
       </DialogContent>
 
       <Divider />
-      <DialogActions sx={{ p: 2, px: 3, backgroundColor: '#FFFFFF', justifyContent: 'space-between', flexShrink: 0 }}>
-        <Typography variant="caption" color="#64748B" fontWeight={700}>
-          Net Invoice Total: <strong style={{ color: '#0F2B6B', fontSize: '0.92rem' }}>{formatINR(totals.netTotal)}</strong>
-        </Typography>
+      <DialogActions
+        sx={{
+          p: 2,
+          px: 3,
+          backgroundColor: '#FFFFFF',
+          borderTop: '2px solid #1E293B',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 1.5,
+          flexShrink: 0
+        }}
+      >
+        <Box display="flex" alignItems="center" gap={1.5} flexWrap="wrap">
+          <Typography component="div" variant="caption" sx={{ color: '#475569', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            Authorized Net Total:
+          </Typography>
+          <Typography component="div" variant="subtitle1" sx={{ color: '#0F172A', fontWeight: 900 }}>
+            {formatINR(totals.netTotal)}
+          </Typography>
+          {!isEdit && (
+            <Chip
+              size="small"
+              label={collectMode === 'now' ? 'IMMEDIATE RECEIPT' : 'PENDING BILL'}
+              sx={{
+                borderRadius: '4px',
+                fontWeight: 800,
+                fontSize: '0.68rem',
+                backgroundColor: '#FFFFFF',
+                color: '#0F172A',
+                border: '1px solid #475569'
+              }}
+            />
+          )}
+        </Box>
         <Box display="flex" gap={1.5}>
-          <Button onClick={onClose} disabled={submitting} sx={{ textTransform: 'none', fontWeight: 700, color: '#475569' }}>
+          <Button
+            onClick={onClose}
+            disabled={submitting}
+            variant="outlined"
+            sx={{
+              textTransform: 'none',
+              fontWeight: 700,
+              borderRadius: '6px',
+              borderColor: '#CBD5E1',
+              color: '#334155',
+              px: 2.2
+            }}
+          >
             Cancel
           </Button>
           <Button
@@ -1293,21 +1683,22 @@ const NewInvoiceModal = ({
             disabled={submitting}
             startIcon={submitting ? <CircularProgress size={16} color="inherit" /> : <ReceiptLongIcon />}
             sx={{
-              backgroundColor: collectMode === 'now' && !isEdit ? '#059669' : '#1D4ED8',
+              backgroundColor: collectMode === 'now' && !isEdit ? '#047857' : '#1E293B',
               textTransform: 'none',
               fontWeight: 800,
-              borderRadius: '10px',
+              borderRadius: '6px',
               px: 3,
-              '&:hover': { backgroundColor: collectMode === 'now' && !isEdit ? '#047857' : '#1E40AF' }
+              boxShadow: 'none',
+              '&:hover': { backgroundColor: collectMode === 'now' && !isEdit ? '#065F46' : '#0F172A', boxShadow: 'none' }
             }}
           >
             {submitting
-              ? 'Saving...'
+              ? 'Processing...'
               : isEdit
                 ? 'Save Invoice Changes'
                 : collectMode === 'now'
-                  ? `Collect ${formatINR(payAmount)} & Generate Receipt`
-                  : 'Create Pending Invoice'}
+                  ? `Collect ${formatINR(payAmount)} & Issue Official Receipt`
+                  : 'Generate Pending Invoice'}
           </Button>
         </Box>
       </DialogActions>

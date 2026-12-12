@@ -9,6 +9,17 @@ const PaidStudent = () => {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedSession, setSelectedSession] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [entriesLimit, setEntriesLimit] = useState(25);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [examDetails, setExamDetails] = useState({
+    examFor: 'NIICT',
+    examDate: '',
+    startTime: '',
+    endTime: '',
+    reportingTime: '',
+    gateCloseTime: ''
+  });
   const [editingStudent, setEditingStudent] = useState(null);
   const [cardStudent, setCardStudent] = useState(null);
   const [printing, setPrinting] = useState(false);
@@ -20,20 +31,70 @@ const PaidStudent = () => {
 
   const fetchStudents = async () => {
     try {
+      const fd = JSON.parse(localStorage.getItem('franchiseData') || '{}');
+      const token = localStorage.getItem('franchiseToken') || '';
       let url = `${API_BASE_URL}/api/students?status=paid`;
+      if (fd._id) {
+        url += `&franchiseId=${encodeURIComponent(fd._id)}`;
+      }
       if (selectedSession) {
         url += `&session=${encodeURIComponent(selectedSession)}`;
       }
-      
-      const response = await fetch(url);
+
+      const response = await fetch(url, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
       if (response.ok) {
         const data = await response.json();
-        setStudents(data);
+        setStudents(Array.isArray(data) ? data : []);
       }
     } catch (err) {
       console.error('Failed to fetch students:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const filteredStudents = students.filter((s) => {
+    const q = searchTerm.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (s.studentName || '').toLowerCase().includes(q) ||
+      (s.studentId || '').toLowerCase().includes(q) ||
+      (s.mobile || '').includes(q) ||
+      (s.courseInterest || '').toLowerCase().includes(q)
+    );
+  });
+
+  const visibleStudents = filteredStudents.slice(0, Number(entriesLimit) || 25);
+
+  const toggleSelectAll = (checked) => {
+    setSelectedIds(checked ? visibleStudents.map((s) => s._id) : []);
+  };
+
+  const toggleSelectOne = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleExamUpdate = async () => {
+    if (selectedIds.length === 0) {
+      alert('Please select at least one student using the checkboxes.');
+      return;
+    }
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/students/bulk-exam`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ studentIds: selectedIds, examDetails })
+      });
+      if (res.ok) {
+        alert('Exam schedule updated for selected students!');
+        fetchStudents();
+      }
+    } catch (err) {
+      console.error('Failed to update exam schedule:', err);
     }
   };
 
@@ -78,7 +139,7 @@ const PaidStudent = () => {
       link.download = `ID_Card_${cardStudent.studentName || 'Student'}.png`;
       link.href = imgData;
       link.click();
-      
+
       // Close the modal after download
       setCardStudent(null);
     } catch (err) {
@@ -158,7 +219,6 @@ const PaidStudent = () => {
       {cardStudent && (() => {
         const fd = JSON.parse(localStorage.getItem('franchiseData') || '{}');
         const centreName = fd.instituteName || 'NIICT Computer Centre';
-        const centreContact = fd.contact1 || cardStudent.mobile || '';
         const centreAddress = fd.instituteAddress || cardStudent.address || '';
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
@@ -193,8 +253,10 @@ const PaidStudent = () => {
                       <div style={{ background: 'linear-gradient(135deg, #1e3a8a 0%, #312e81 100%)', color: 'white', textAlign: 'center', padding: '24px 20px 45px', position: 'relative' }}>
                         <div style={{ position: 'absolute', bottom: -25, left: '-10%', right: '-10%', height: 50, background: '#ffffff', borderRadius: '50%' }}></div>
                         <div style={{ position: 'relative', zIndex: 2 }}>
-                          <h1 style={{ fontSize: 18, fontWeight: 900, letterSpacing: 0.5, color: '#fde047', margin: '0 0 4px 0', textTransform: 'uppercase' }}>NIICT COMPUTER CENTRE</h1>
-                          <div style={{ fontSize: 10, color: '#cbd5e1', letterSpacing: 1, fontWeight: 600 }}>AUTHORISED TRAINING CENTRE</div>
+                          <h1 style={{ fontSize: 17, fontWeight: 900, letterSpacing: 0.5, color: '#fde047', margin: '0 0 4px 0', textTransform: 'uppercase' }}>{centreName}</h1>
+                          <div style={{ fontSize: 10, color: '#cbd5e1', letterSpacing: 1, fontWeight: 600 }}>
+                            {fd.centerCode ? `NIICT ATC • ${fd.centerCode}` : 'NIICT AUTHORISED TRAINING CENTRE'}
+                          </div>
                         </div>
                       </div>
 
@@ -212,13 +274,13 @@ const PaidStudent = () => {
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
                           <div style={{ width: 75, height: 75, background: '#f8fafc', padding: 5, borderRadius: 8, border: '1px solid #e2e8f0' }}>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
-                              <rect x="0" y="0" width="30" height="30" fill="black"/><rect x="70" y="0" width="30" height="30" fill="black"/><rect x="0" y="70" width="30" height="30" fill="black"/>
-                              <rect x="5" y="5" width="20" height="20" fill="white"/><rect x="75" y="5" width="20" height="20" fill="white"/><rect x="5" y="75" width="20" height="20" fill="white"/>
-                              <rect x="10" y="10" width="10" height="10" fill="black"/><rect x="80" y="10" width="10" height="10" fill="black"/><rect x="10" y="80" width="10" height="10" fill="black"/>
-                              <rect x="35" y="10" width="5" height="5" fill="black"/><rect x="45" y="20" width="5" height="5" fill="black"/><rect x="55" y="15" width="15" height="5" fill="black"/>
-                              <rect x="35" y="30" width="15" height="5" fill="black"/><rect x="60" y="35" width="10" height="10" fill="black"/><rect x="35" y="45" width="5" height="15" fill="black"/>
-                              <rect x="45" y="55" width="20" height="5" fill="black"/><rect x="75" y="50" width="5" height="10" fill="black"/><rect x="35" y="75" width="10" height="10" fill="black"/>
-                              <rect x="50" y="70" width="15" height="5" fill="black"/><rect x="65" y="80" width="20" height="5" fill="black"/>
+                              <rect x="0" y="0" width="30" height="30" fill="black" /><rect x="70" y="0" width="30" height="30" fill="black" /><rect x="0" y="70" width="30" height="30" fill="black" />
+                              <rect x="5" y="5" width="20" height="20" fill="white" /><rect x="75" y="5" width="20" height="20" fill="white" /><rect x="5" y="75" width="20" height="20" fill="white" />
+                              <rect x="10" y="10" width="10" height="10" fill="black" /><rect x="80" y="10" width="10" height="10" fill="black" /><rect x="10" y="80" width="10" height="10" fill="black" />
+                              <rect x="35" y="10" width="5" height="5" fill="black" /><rect x="45" y="20" width="5" height="5" fill="black" /><rect x="55" y="15" width="15" height="5" fill="black" />
+                              <rect x="35" y="30" width="15" height="5" fill="black" /><rect x="60" y="35" width="10" height="10" fill="black" /><rect x="35" y="45" width="5" height="15" fill="black" />
+                              <rect x="45" y="55" width="20" height="5" fill="black" /><rect x="75" y="50" width="5" height="10" fill="black" /><rect x="35" y="75" width="10" height="10" fill="black" />
+                              <rect x="50" y="70" width="15" height="5" fill="black" /><rect x="65" y="80" width="20" height="5" fill="black" />
                             </svg>
                           </div>
                           <div style={{ width: 95, height: 115, background: '#f1f5f9', borderRadius: 8, border: '2px solid #3b82f6', overflow: 'hidden', boxShadow: '0 4px 12px rgba(59,130,246,0.25)' }}>
@@ -257,7 +319,7 @@ const PaidStudent = () => {
                           Centre Address
                         </div>
                         <div style={{ fontSize: 12, color: '#475569', fontWeight: 700, lineHeight: 1.4, textTransform: 'capitalize' }}>
-                          {cardStudent.address || 'Janghai Prayagraj, UP'}
+                          {centreAddress || [fd.district, fd.state].filter(Boolean).join(', ') || 'NIICT Authorised Centre'}
                         </div>
                       </div>
                     </div>
@@ -294,55 +356,57 @@ const PaidStudent = () => {
       {/* Filters */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
         <div className="flex flex-wrap items-center gap-4 mb-4">
-            <div className="flex items-center gap-2 text-gray-700 font-medium">
-              <Filter size={16} /> Filter Session
-            </div>
-            
-            <select 
-              className="px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 flex-1 md:max-w-xs"
-              value={selectedSession}
-              onChange={(e) => setSelectedSession(e.target.value)}
-            >
-              <option value="">All</option>
-              <option value="2022-23">2022-23</option>
-              <option value="2023-24">2023-24</option>
-              <option value="2024-25">2024-25</option>
-            </select>
+          <div className="flex items-center gap-2 text-gray-700 font-medium">
+            <Filter size={16} /> Filter Session
           </div>
+
+          <select
+            className="px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 flex-1 md:max-w-xs"
+            value={selectedSession}
+            onChange={(e) => setSelectedSession(e.target.value)}
+          >
+            <option value="">All</option>
+            <option value="2023-24">2023-24</option>
+            <option value="2024-25">2024-25</option>
+            <option value="2025-26">2025-26</option>
+            <option value="2026-27">2026-27</option>
+            <option value="2027-28">2027-28</option>
+          </select>
+        </div>
 
         {/* Exam Info (optional) */}
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Exam For (Final Exam)</label>
-            <select className="w-full px-3 py-2 border border-gray-300 rounded text-sm">
-              <option value="">SDEI</option>
+            <select value={examDetails.examFor} onChange={(e) => setExamDetails({ ...examDetails, examFor: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded text-sm">
+              <option value="NIICT">NIICT</option>
             </select>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Exam Date</label>
-            <input type="date" className="w-full px-3 py-2 border border-gray-300 rounded text-sm" />
+            <input type="date" value={examDetails.examDate} onChange={(e) => setExamDetails({ ...examDetails, examDate: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded text-sm" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Exam Start Time</label>
-            <input type="time" className="w-full px-3 py-2 border border-gray-300 rounded text-sm" />
+            <input type="time" value={examDetails.startTime} onChange={(e) => setExamDetails({ ...examDetails, startTime: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded text-sm" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Exam End Time</label>
-            <input type="time" className="w-full px-3 py-2 border border-gray-300 rounded text-sm" />
+            <input type="time" value={examDetails.endTime} onChange={(e) => setExamDetails({ ...examDetails, endTime: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded text-sm" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Reporting Time</label>
-            <input type="time" className="w-full px-3 py-2 border border-gray-300 rounded text-sm" />
+            <input type="time" value={examDetails.reportingTime} onChange={(e) => setExamDetails({ ...examDetails, reportingTime: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded text-sm" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Gate Close Time</label>
-            <input type="time" className="w-full px-3 py-2 border border-gray-300 rounded text-sm" />
+            <input type="time" value={examDetails.gateCloseTime} onChange={(e) => setExamDetails({ ...examDetails, gateCloseTime: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded text-sm" />
           </div>
         </div>
-        
+
         <div className="flex justify-end mb-4">
-          <button className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded text-sm font-medium transition-colors">
-            Update
+          <button onClick={handleExamUpdate} className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded text-sm font-medium transition-colors">
+            Update Exam Schedule
           </button>
         </div>
       </div>
@@ -350,14 +414,14 @@ const PaidStudent = () => {
       {/* Table */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
         <div className="bg-yellow-400 px-6 py-3">
-          <h3 className="text-sm font-bold text-gray-800">All Paid Student</h3>
+          <h3 className="text-sm font-bold text-gray-800">All Paid Student ({filteredStudents.length})</h3>
         </div>
-        
+
         <div className="p-4">
           <div className="flex flex-wrap justify-between items-center gap-4 mb-4">
             <div className="flex items-center gap-2 text-sm text-gray-700">
               <span>Show</span>
-              <select className="px-2 py-1 border border-gray-300 rounded text-sm">
+              <select value={entriesLimit} onChange={(e) => setEntriesLimit(Number(e.target.value))} className="px-2 py-1 border border-gray-300 rounded text-sm">
                 <option value="10">10</option>
                 <option value="25">25</option>
                 <option value="50">50</option>
@@ -367,7 +431,7 @@ const PaidStudent = () => {
             </div>
             <div className="flex items-center gap-2 text-sm text-gray-700">
               <span>Search:</span>
-              <input type="text" className="px-2 py-1 border border-gray-300 rounded text-sm" />
+              <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Name, ID, mobile..." className="px-2 py-1 border border-gray-300 rounded text-sm" />
             </div>
           </div>
 
@@ -397,7 +461,12 @@ const PaidStudent = () => {
                   </th>
                   <th className="p-2 text-left border-b">Action</th>
                   <th className="p-2 text-left border-b">
-                    <input type="checkbox" className="rounded" /> All Select
+                    <input
+                      type="checkbox"
+                      checked={visibleStudents.length > 0 && selectedIds.length === visibleStudents.length}
+                      onChange={(e) => toggleSelectAll(e.target.checked)}
+                      className="rounded"
+                    /> All Select
                   </th>
                 </tr>
               </thead>
@@ -409,9 +478,17 @@ const PaidStudent = () => {
                     </td>
                   </tr>
                 </tbody>
+              ) : visibleStudents.length === 0 ? (
+                <tbody className="bg-gray-50">
+                  <tr>
+                    <td colSpan="10" className="p-10 text-center text-gray-500">
+                      No paid students found for your center.
+                    </td>
+                  </tr>
+                </tbody>
               ) : (
                 <tbody className="bg-gray-50">
-                  {students.map((student, index) => (
+                  {visibleStudents.map((student, index) => (
                     <tr key={student._id} className="border-b hover:bg-gray-100">
                       <td className="p-2">{index + 1}</td>
                       <td className="p-2 font-medium">{student.studentId}</td>
@@ -421,9 +498,9 @@ const PaidStudent = () => {
                       <td className="p-2">{student.mobile}</td>
                       <td className="p-2">
                         {student.profilePhoto ? (
-                          <img 
-                            src={`${API_BASE_URL}${student.profilePhoto}`} 
-                            alt="Student" 
+                          <img
+                            src={`${API_BASE_URL}${student.profilePhoto}`}
+                            alt="Student"
                             className="w-12 h-12 rounded object-cover"
                           />
                         ) : (
@@ -449,7 +526,12 @@ const PaidStudent = () => {
                         </div>
                       </td>
                       <td className="p-2">
-                        <input type="checkbox" className="rounded" />
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(student._id)}
+                          onChange={() => toggleSelectOne(student._id)}
+                          className="rounded"
+                        />
                       </td>
                     </tr>
                   ))}
@@ -472,64 +554,64 @@ const PaidStudent = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Student Name</label>
-                  <input 
+                  <input
                     type="text"
                     value={editingStudent.studentName}
-                    onChange={(e) => setEditingStudent({...editingStudent, studentName: e.target.value})}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, studentName: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-300 rounded"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Session</label>
-                  <input 
+                  <input
                     type="text"
                     value={editingStudent.session}
-                    onChange={(e) => setEditingStudent({...editingStudent, session: e.target.value})}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, session: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-300 rounded"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Course</label>
-                  <input 
+                  <input
                     type="text"
                     value={editingStudent.courseInterest || ''}
-                    onChange={(e) => setEditingStudent({...editingStudent, courseInterest: e.target.value})}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, courseInterest: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-300 rounded"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Mobile</label>
-                  <input 
+                  <input
                     type="text"
                     value={editingStudent.mobile}
-                    onChange={(e) => setEditingStudent({...editingStudent, mobile: e.target.value})}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, mobile: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-300 rounded"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                  <input 
+                  <input
                     type="email"
                     value={editingStudent.email}
-                    onChange={(e) => setEditingStudent({...editingStudent, email: e.target.value})}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, email: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-300 rounded"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Father's Name</label>
-                  <input 
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Father&rsquo;s Name</label>
+                  <input
                     type="text"
                     value={editingStudent.fatherName || ''}
-                    onChange={(e) => setEditingStudent({...editingStudent, fatherName: e.target.value})}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, fatherName: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-300 rounded"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Mother's Name</label>
-                  <input 
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Mother&rsquo;s Name</label>
+                  <input
                     type="text"
                     value={editingStudent.motherName || ''}
-                    onChange={(e) => setEditingStudent({...editingStudent, motherName: e.target.value})}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, motherName: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-300 rounded"
                   />
                 </div>
@@ -537,7 +619,7 @@ const PaidStudent = () => {
                   <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
                   <textarea
                     value={editingStudent.address || ''}
-                    onChange={(e) => setEditingStudent({...editingStudent, address: e.target.value})}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, address: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-300 rounded"
                     rows={2}
                   />
@@ -545,14 +627,14 @@ const PaidStudent = () => {
               </div>
             </div>
             <div className="flex justify-end gap-3 mt-6">
-              <button 
-                onClick={() => setEditingStudent(null)} 
+              <button
+                onClick={() => setEditingStudent(null)}
                 className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-100"
               >
                 Cancel
               </button>
-              <button 
-                onClick={handleSaveEdit} 
+              <button
+                onClick={handleSaveEdit}
                 className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
               >
                 Save

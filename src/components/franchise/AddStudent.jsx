@@ -6,9 +6,10 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || (import.meta.env.MODE 
 
 const AddStudent = () => {
   const navigate = useNavigate();
+  const [coursesList, setCoursesList] = useState([]);
   const [formData, setFormData] = useState({
     studentName: '',
-    session: '',
+    session: '2026-27',
     courseType: '',
     courseInterest: '',
     fatherName: '',
@@ -21,6 +22,15 @@ const AddStudent = () => {
     qualification: '',
     address: ''
   });
+
+  React.useEffect(() => {
+    fetch(`${API_BASE_URL}/api/courses`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => {
+        if (Array.isArray(data)) setCoursesList(data);
+      })
+      .catch(() => {});
+  }, []);
   const [files, setFiles] = useState({
     profilePhoto: null,
     marksheetCertificate: null,
@@ -46,12 +56,17 @@ const AddStudent = () => {
     
     try {
       const formDataObj = new FormData();
-      
+      const franchiseData = JSON.parse(localStorage.getItem('franchiseData') || '{}');
+      const token = localStorage.getItem('franchiseToken') || '';
+      if (franchiseData._id) {
+        formDataObj.append('franchiseId', franchiseData._id);
+      }
+
       // Add all text fields to FormData
       Object.keys(formData).forEach(key => {
         if (formData[key]) formDataObj.append(key, formData[key]);
       });
-      
+
       // Add files to FormData
       if (files.profilePhoto) {
         formDataObj.append('profilePhoto', files.profilePhoto);
@@ -62,17 +77,19 @@ const AddStudent = () => {
       if (files.aadharCard) {
         formDataObj.append('aadharCard', files.aadharCard);
       }
-      
+
       const response = await fetch(`${API_BASE_URL}/api/students`, {
         method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
         body: formDataObj
       });
-      
+
       if (!response.ok) {
         const err = await response.json();
         throw new Error(err.message || 'Failed to add student');
       }
-      
+
+      window.dispatchEvent(new Event('franchise-data-updated'));
       alert('Student added successfully!');
       navigate('/franchise-dashboard/pending-student');
       
@@ -84,6 +101,7 @@ const AddStudent = () => {
   };
 
   // Reusable File Upload Component
+  /* eslint-disable react/prop-types */
   const FileUploadInput = ({ label, name, accept, hint }) => (
     <div className="flex flex-col">
       <label className="text-[13px] font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
@@ -142,15 +160,11 @@ const AddStudent = () => {
                 className="w-full bg-white px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all shadow-sm"
               >
                 <option value="">Select Session</option>
-                <option value="2016-17">2016-17</option>
-                <option value="2017-18">2017-18</option>
-                <option value="2018-19">2018-19</option>
-                <option value="2019-20">2019-20</option>
-                <option value="2020-21">2020-21</option>
-                <option value="2021-22">2021-22</option>
-                <option value="2022-23">2022-23</option>
                 <option value="2023-24">2023-24</option>
                 <option value="2024-25">2024-25</option>
+                <option value="2025-26">2025-26</option>
+                <option value="2026-27">2026-27</option>
+                <option value="2027-28">2027-28</option>
               </select>
             </div>
             <div>
@@ -174,9 +188,10 @@ const AddStudent = () => {
                     placeholder="Search and select a popular course..."
                   />
                   <datalist id="popular-courses-list">
+                    {coursesList.map((c) => (
+                      <option key={c._id} value={c.title} />
+                    ))}
                     <option value="[269] ADVANCE DIPLOMA IN COMPUTER APPLICATION (ADCA) 1-YEAR" />
-                    <option value="[89] ADVANCE DIPLOMA IN COMPUTER APPLICATION -(ADCA) - 1 YEAR" />
-                    <option value="[275] ADVANCE DIPLOMA IN COMPUTER APPLICATION -1YEAR" />
                     <option value="[272] DIPLOMA IN COMPUTER APPLICATION (DCA), 6-MONTH'S" />
                     <option value="[280] CERTIFICATE IN COMPUTER APPLICATION (CCA) 6-MONTHS" />
                     <option value="[281] BASIC COMPUTER COURSE (BCC) 3-MONTHS" />
@@ -222,7 +237,7 @@ const AddStudent = () => {
               />
             </div>
             <div>
-              <label className="text-[13px] font-semibold text-slate-700 mb-1.5 block">Mother's Name</label>
+              <label className="text-[13px] font-semibold text-slate-700 mb-1.5 block">Mother&rsquo;s Name</label>
               <input 
                 type="text" name="motherName" value={formData.motherName} onChange={handleChange}
                 className="w-full bg-white px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all shadow-sm placeholder:text-slate-400"

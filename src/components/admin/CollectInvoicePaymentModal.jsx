@@ -9,7 +9,6 @@ import {
   Box,
   Typography,
   TextField,
-  Grid,
   FormControl,
   InputLabel,
   Select,
@@ -148,19 +147,29 @@ const CollectInvoicePaymentModal = ({ open, onClose, invoice, onSuccess }) => {
         </IconButton>
       </DialogTitle>
 
-      <DialogContent dividers sx={{ p: 3, backgroundColor: '#F8FAFC', overflowY: 'auto', flex: '1 1 auto' }}>
+      <DialogContent dividers sx={{ p: 3, backgroundColor: '#EEF2F6', overflowY: 'auto', flex: '1 1 auto' }}>
         {error && (
-          <Alert severity="error" sx={{ mb: 2, borderRadius: '12px' }}>
+          <Alert severity="error" sx={{ mb: 2, borderRadius: '6px' }}>
             {error}
           </Alert>
         )}
 
-        <Paper elevation={0} sx={{ p: 2, mb: 2.5, borderRadius: '14px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF' }}>
+        <Paper
+          elevation={0}
+          sx={{
+            p: 2,
+            mb: 2.5,
+            borderRadius: '8px',
+            border: '1.5px solid #CBD5E1',
+            borderLeft: '5px solid #0F2B6B',
+            backgroundColor: '#FFFFFF'
+          }}
+        >
           <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} mb={1}>
-            <Typography variant="subtitle2" fontWeight={800} color="#0F172A">
+            <Typography component="div" variant="subtitle2" fontWeight={800} sx={{ color: '#0B2447' }}>
               {invoice.studentName} (S/O {invoice.fatherName || 'N/A'})
             </Typography>
-            <Chip size="small" label={invoice.courseName} sx={{ fontWeight: 700, backgroundColor: '#EFF6FF', color: '#1D4ED8' }} />
+            <Chip size="small" label={invoice.courseName} sx={{ fontWeight: 700, borderRadius: '4px', backgroundColor: '#EFF6FF', color: '#0F2B6B' }} />
           </Box>
 
           <Box display="flex" gap={0.8} flexWrap="wrap" mb={1.5}>
@@ -169,7 +178,7 @@ const CollectInvoicePaymentModal = ({ open, onClose, invoice, onSuccess }) => {
                 key={idx}
                 size="small"
                 label={`${it.label} (${formatINR(it.amount)})`}
-                sx={{ fontSize: '0.72rem', fontWeight: 600, backgroundColor: '#F1F5F9' }}
+                sx={{ fontSize: '0.72rem', fontWeight: 600, borderRadius: '4px', backgroundColor: '#F1F5F9' }}
               />
             ))}
           </Box>
@@ -184,9 +193,15 @@ const CollectInvoicePaymentModal = ({ open, onClose, invoice, onSuccess }) => {
           </Box>
         </Paper>
 
-        <Paper elevation={0} sx={{ p: 2.2, borderRadius: '14px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF' }}>
-          <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
+        <Paper elevation={0} sx={{ p: 2.2, borderRadius: '8px', border: '1.5px solid #CBD5E1', backgroundColor: '#FFFFFF' }}>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', sm: 'repeat(12, minmax(0, 1fr))' },
+              gap: 2
+            }}
+          >
+            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 6' } }}>
               <TextField
                 fullWidth
                 size="small"
@@ -198,8 +213,8 @@ const CollectInvoicePaymentModal = ({ open, onClose, invoice, onSuccess }) => {
                 helperText={numAmount < balance ? `Remaining after this: ${formatINR(Math.max(0, balance - numAmount))}` : 'Full Settlement'}
                 sx={adminTheme.inputSx}
               />
-            </Grid>
-            <Grid item xs={12} sm={6}>
+            </Box>
+            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 6' } }}>
               <TextField
                 fullWidth
                 size="small"
@@ -210,9 +225,9 @@ const CollectInvoicePaymentModal = ({ open, onClose, invoice, onSuccess }) => {
                 onChange={(e) => setPaymentDate(e.target.value)}
                 sx={adminTheme.inputSx}
               />
-            </Grid>
+            </Box>
 
-            <Grid item xs={12} sm={6}>
+            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 6' } }}>
               <Typography variant="caption" color="#475569" fontWeight={700} display="block" mb={0.5}>
                 Payment Mode (Cash / Online) *
               </Typography>
@@ -238,9 +253,9 @@ const CollectInvoicePaymentModal = ({ open, onClose, invoice, onSuccess }) => {
                   Online
                 </ToggleButton>
               </ToggleButtonGroup>
-            </Grid>
+            </Box>
 
-            <Grid item xs={12} sm={6}>
+            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 6' } }}>
               <TextField
                 fullWidth
                 size="small"
@@ -250,11 +265,11 @@ const CollectInvoicePaymentModal = ({ open, onClose, invoice, onSuccess }) => {
                 placeholder="e.g. Sachin Sir"
                 sx={adminTheme.inputSx}
               />
-            </Grid>
+            </Box>
 
             {paymentType === 'Online' && (
               <>
-                <Grid item xs={12} sm={5}>
+                <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 5' } }}>
                   <FormControl fullWidth size="small" sx={adminTheme.inputSx}>
                     <InputLabel>Online Channel</InputLabel>
                     <Select value={onlineChannel} label="Online Channel" onChange={(e) => setOnlineChannel(e.target.value)}>
@@ -263,8 +278,8 @@ const CollectInvoicePaymentModal = ({ open, onClose, invoice, onSuccess }) => {
                       ))}
                     </Select>
                   </FormControl>
-                </Grid>
-                <Grid item xs={12} sm={7}>
+                </Box>
+                <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 7' } }}>
                   <TextField
                     fullWidth
                     size="small"
@@ -273,11 +288,11 @@ const CollectInvoicePaymentModal = ({ open, onClose, invoice, onSuccess }) => {
                     onChange={(e) => setTransactionRef(e.target.value)}
                     sx={adminTheme.inputSx}
                   />
-                </Grid>
+                </Box>
               </>
             )}
 
-            <Grid item xs={12}>
+            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 12' } }}>
               <TextField
                 fullWidth
                 size="small"
@@ -286,14 +301,14 @@ const CollectInvoicePaymentModal = ({ open, onClose, invoice, onSuccess }) => {
                 onChange={(e) => setRemarks(e.target.value)}
                 sx={adminTheme.inputSx}
               />
-            </Grid>
-          </Grid>
+            </Box>
+          </Box>
         </Paper>
       </DialogContent>
 
       <Divider />
       <DialogActions sx={{ p: 2, px: 3, backgroundColor: '#FFFFFF', justifyContent: 'space-between', flexShrink: 0 }}>
-        <Typography variant="caption" fontWeight={700} color="#059669">
+        <Typography variant="caption" fontWeight={700} color="#047857">
           Receiving: {formatINR(numAmount)} &bull; Half-A4 Receipt ready on save
         </Typography>
         <Box display="flex" gap={1.5}>
@@ -305,7 +320,7 @@ const CollectInvoicePaymentModal = ({ open, onClose, invoice, onSuccess }) => {
             variant="contained"
             disabled={submitting}
             startIcon={submitting ? <CircularProgress size={16} color="inherit" /> : <ReceiptLongIcon />}
-            sx={{ backgroundColor: '#059669', textTransform: 'none', fontWeight: 800, borderRadius: '10px', px: 3, '&:hover': { backgroundColor: '#047857' } }}
+            sx={{ backgroundColor: '#047857', textTransform: 'none', fontWeight: 800, borderRadius: '6px', px: 3, '&:hover': { backgroundColor: '#065F46' } }}
           >
             {submitting ? 'Saving...' : `Collect ${formatINR(numAmount)} & Print Receipt`}
           </Button>

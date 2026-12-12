@@ -67,12 +67,20 @@ const FeeStudentEnrollModal = ({
     session: '2026-2027',
     batchTiming: 'Morning (09:00 AM)',
     admissionDate: now.toISOString().split('T')[0],
+    dateOfBirth: '',
+    religion: '',
+    sex: 'Male',
+    aadhaarNumber: '',
+    education: '',
+    centerName: 'NIICT Janghai',
+    photo: '',
     durationMonths: 3,
     admissionFeeTotal: 0,
     admissionFeeDiscount: 0,
     bookFeeTotal: 0,
     bookFeeDiscount: 0,
     monthlyFeeAmount: 0,
+    billingStatus: 'active',
     remarks: ''
   });
 
@@ -140,12 +148,22 @@ const FeeStudentEnrollModal = ({
         admissionDate: editStudent.admissionDate
           ? new Date(editStudent.admissionDate).toISOString().split('T')[0]
           : todayIso,
+        dateOfBirth: editStudent.dateOfBirth
+          ? new Date(editStudent.dateOfBirth).toISOString().split('T')[0]
+          : '',
+        religion: editStudent.religion || '',
+        sex: editStudent.sex || 'Male',
+        aadhaarNumber: editStudent.aadhaarNumber || '',
+        education: editStudent.education || '',
+        centerName: editStudent.centerName || 'NIICT Janghai',
+        photo: editStudent.photo || '',
         durationMonths: editStudent.durationMonths || 3,
         admissionFeeTotal: editStudent.admissionFee?.total ?? 0,
         admissionFeeDiscount: editStudent.admissionFee?.discount ?? 0,
         bookFeeTotal: editStudent.bookFee?.total ?? 0,
         bookFeeDiscount: editStudent.bookFee?.discount ?? 0,
         monthlyFeeAmount: editStudent.monthlyFeeAmount ?? 0,
+        billingStatus: editStudent.billingStatus || 'active',
         remarks: editStudent.remarks || ''
       });
       setCollectNow(false);
@@ -172,6 +190,15 @@ const FeeStudentEnrollModal = ({
         admissionDate: prefillAdmission.dateOfAdmission
           ? new Date(prefillAdmission.dateOfAdmission).toISOString().split('T')[0]
           : todayIso,
+        dateOfBirth: prefillAdmission.dateOfBirth
+          ? new Date(prefillAdmission.dateOfBirth).toISOString().split('T')[0]
+          : '',
+        religion: prefillAdmission.religion || '',
+        sex: prefillAdmission.sex || 'Male',
+        aadhaarNumber: prefillAdmission.aadhaarNumber || '',
+        education: prefillAdmission.education || '',
+        centerName: prefillAdmission.centerName || 'NIICT Janghai',
+        photo: prefillAdmission.image || '',
         durationMonths: matched?.durationMonths || 3,
         admissionFeeTotal: admAmt,
         admissionFeeDiscount: 0,
@@ -209,6 +236,13 @@ const FeeStudentEnrollModal = ({
         session: '2026-2027',
         batchTiming: 'Morning (09:00 AM)',
         admissionDate: todayIso,
+        dateOfBirth: '',
+        religion: '',
+        sex: 'Male',
+        aadhaarNumber: '',
+        education: '',
+        centerName: 'NIICT Janghai',
+        photo: '',
         durationMonths: defaultPlan?.durationMonths || 3,
         admissionFeeTotal: admAmt,
         admissionFeeDiscount: 0,
@@ -287,13 +321,21 @@ const FeeStudentEnrollModal = ({
           address: form.address,
           batchTiming: form.batchTiming,
           session: form.session,
+          dateOfBirth: form.dateOfBirth || null,
+          religion: form.religion,
+          sex: form.sex,
+          aadhaarNumber: form.aadhaarNumber,
+          education: form.education,
+          centerName: form.centerName,
+          photo: form.photo,
           remarks: form.remarks,
           durationMonths: Number(form.durationMonths),
           admissionFeeTotal: Number(form.admissionFeeTotal),
           admissionFeeDiscount: Number(form.admissionFeeDiscount),
           bookFeeTotal: Number(form.bookFeeTotal),
           bookFeeDiscount: Number(form.bookFeeDiscount),
-          monthlyFeeAmount: Number(form.monthlyFeeAmount)
+          monthlyFeeAmount: Number(form.monthlyFeeAmount),
+          billingStatus: form.billingStatus
         });
         onSuccess && onSuccess({ studentFee: updated, receipt: null, mode: 'edit' });
       } else {
@@ -511,9 +553,81 @@ const FeeStudentEnrollModal = ({
                 sx={adminTheme.inputSx}
                 fullWidth
                 size="small"
-                label="Address"
+                label="Permanent Address"
                 value={form.address}
                 onChange={(e) => setForm({ ...form, address: e.target.value })}
+              />
+            </Grid>
+            <Grid item xs={12} sm={4}>
+              <TextField
+                sx={adminTheme.inputSx}
+                fullWidth
+                size="small"
+                label="Mother's Name"
+                value={form.motherName}
+                onChange={(e) => setForm({ ...form, motherName: e.target.value })}
+              />
+            </Grid>
+            <Grid item xs={6} sm={4}>
+              <TextField
+                sx={adminTheme.inputSx}
+                fullWidth
+                size="small"
+                type="date"
+                label="Date of Birth"
+                InputLabelProps={{ shrink: true }}
+                value={form.dateOfBirth}
+                onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
+              />
+            </Grid>
+            <Grid item xs={6} sm={4}>
+              <TextField
+                sx={adminTheme.inputSx}
+                fullWidth
+                size="small"
+                label="Religion"
+                value={form.religion}
+                onChange={(e) => setForm({ ...form, religion: e.target.value })}
+              />
+            </Grid>
+            <Grid item xs={6} sm={4}>
+              <FormControl fullWidth size="small" sx={adminTheme.inputSx}>
+                <InputLabel>Sex</InputLabel>
+                <Select value={form.sex} label="Sex" onChange={(e) => setForm({ ...form, sex: e.target.value })}>
+                  <MenuItem value="Male">Male</MenuItem>
+                  <MenuItem value="Female">Female</MenuItem>
+                  <MenuItem value="Other">Other</MenuItem>
+                </Select>
+              </FormControl>
+            </Grid>
+            <Grid item xs={6} sm={4}>
+              <TextField
+                sx={adminTheme.inputSx}
+                fullWidth
+                size="small"
+                label="Educational Qualification"
+                value={form.education}
+                onChange={(e) => setForm({ ...form, education: e.target.value })}
+              />
+            </Grid>
+            <Grid item xs={12} sm={4}>
+              <TextField
+                sx={adminTheme.inputSx}
+                fullWidth
+                size="small"
+                label="Aadhaar No."
+                value={form.aadhaarNumber}
+                onChange={(e) => setForm({ ...form, aadhaarNumber: e.target.value.replace(/\D/g, '').slice(0, 12) })}
+              />
+            </Grid>
+            <Grid item xs={12} sm={4}>
+              <TextField
+                sx={adminTheme.inputSx}
+                fullWidth
+                size="small"
+                label="Center Name"
+                value={form.centerName}
+                onChange={(e) => setForm({ ...form, centerName: e.target.value })}
               />
             </Grid>
           </Grid>
@@ -622,6 +736,24 @@ const FeeStudentEnrollModal = ({
                 }}
               />
             </Grid>
+
+            {isEdit && (
+              <Grid item xs={12} sm={4}>
+                <FormControl fullWidth size="small" sx={adminTheme.inputSx}>
+                  <InputLabel>Monthly Billing Status</InputLabel>
+                  <Select
+                    value={form.billingStatus || 'active'}
+                    label="Monthly Billing Status"
+                    onChange={(e) => setForm({ ...form, billingStatus: e.target.value })}
+                  >
+                    <MenuItem value="active">Active (Include in Monthly Billing)</MenuItem>
+                    <MenuItem value="completed">Course Completed</MenuItem>
+                    <MenuItem value="paused">Paused / On Leave</MenuItem>
+                    <MenuItem value="dropped">Dropped / Left Institute</MenuItem>
+                  </Select>
+                </FormControl>
+              </Grid>
+            )}
           </Grid>
         </Paper>
 

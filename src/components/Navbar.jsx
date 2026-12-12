@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, X, LogIn, UserPlus, Building2 } from 'lucide-react';
 import niictLogo from '../assets/logo.jpg';
 
 const Navbar = () => {
@@ -29,7 +29,7 @@ const Navbar = () => {
   useEffect(() => {
     setIsMobileOpen(false);
     setOpenDropdown(null);
-  }, [location.pathname]);
+  }, [location.pathname, location.hash, location.search]);
 
   const navItems = [
     { label: 'Home', path: '/' },
@@ -39,10 +39,10 @@ const Navbar = () => {
     {
       label: 'Student',
       dropdown: [
-        { label: 'Semester Result', path: '/results' },
-        { label: 'Final Result', path: '/results' },
+        { label: 'Semester Result', path: '/student-results?tab=semester' },
+        { label: 'Final Result', path: '/student-results?tab=final' },
         { label: 'Admit Card', path: '/admit-card' },
-        { label: 'Verification', path: '/student-portal' },
+        { label: 'Marksheet Verification', path: '/verification', isSpecial: true },
       ]
     },
     { label: 'Results', path: '/results' },
@@ -51,8 +51,8 @@ const Navbar = () => {
   const isActive = (path) => location.pathname === path;
 
   return (
-    <nav ref={dropdownRef} className={`sticky top-0 z-[1030] transition-all duration-300 bg-white shadow-sm`}>
-      {/* Top gradient border like SDEI */}
+    <nav ref={dropdownRef} className={`sticky top-0 z-[1030] transition-all duration-300 bg-white ${isScrolled ? 'shadow-md' : 'shadow-sm'}`}>
+      {/* Top gradient border */}
       <div className="h-1 bg-gradient-to-r from-purple-700 via-pink-600 to-orange-500"></div>
       
       <div className="max-w-7xl mx-auto px-4">
@@ -124,13 +124,59 @@ const Navbar = () => {
               </div>
             ))}
 
-            {/* Franchise Button */}
-            <Link
-              to="/franchise"
-              className="ml-3 bg-[#245894] text-white px-6 py-2 rounded-full text-sm font-semibold hover:bg-[#1a3f6a] transition-colors uppercase"
-            >
-              Franchise
-            </Link>
+            {/* Franchise Dropdown Button */}
+            <div className="relative ml-3">
+              <button
+                type="button"
+                onClick={() => setOpenDropdown(openDropdown === 'franchise' ? null : 'franchise')}
+                className="flex items-center gap-1.5 bg-[#245894] text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-[#1a3f6a] transition-colors uppercase shadow-sm"
+              >
+                <span>Franchise</span>
+                <ChevronDown size={14} className={`transition-transform ${openDropdown === 'franchise' ? 'rotate-180' : ''}`} />
+              </button>
+
+              {openDropdown === 'franchise' && (
+                <div className="absolute right-0 top-full mt-2 w-64 bg-white shadow-xl border border-gray-100 rounded-2xl py-2 z-50 overflow-hidden">
+                  <div className="px-4 py-2 border-b border-gray-100 bg-slate-50/70">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">NIICT Franchise Portal</p>
+                  </div>
+                  <Link
+                    to="/franchise#registration-form"
+                    onClick={() => setOpenDropdown(null)}
+                    className="flex items-start gap-3 px-4 py-3 hover:bg-blue-50/70 transition-colors"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-blue-100 text-[#245894] flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <UserPlus size={16} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-gray-900">New Registration</p>
+                      <p className="text-xs text-gray-500">Apply for a new computer center</p>
+                    </div>
+                  </Link>
+                  <Link
+                    to="/franchise-login"
+                    onClick={() => setOpenDropdown(null)}
+                    className="flex items-start gap-3 px-4 py-3 hover:bg-emerald-50/70 transition-colors border-t border-gray-50"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <LogIn size={16} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-gray-900">Center Login</p>
+                      <p className="text-xs text-gray-500">Approved center dashboard login</p>
+                    </div>
+                  </Link>
+                  <Link
+                    to="/franchise"
+                    onClick={() => setOpenDropdown(null)}
+                    className="flex items-start gap-3 px-4 py-2.5 hover:bg-gray-50 transition-colors border-t border-gray-100 text-xs font-semibold text-[#245894]"
+                  >
+                    <Building2 size={15} className="mt-0.5 flex-shrink-0" />
+                    <span>Franchise Details &amp; Verify Center</span>
+                  </Link>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Mobile menu button */}
@@ -183,12 +229,28 @@ const Navbar = () => {
                 )}
               </div>
             ))}
-            <div className="mt-3 space-y-2">
-              <Link to="/franchise" className="block text-center bg-[#245894] text-white px-5 py-3 rounded-full text-sm font-semibold hover:bg-[#1a3f6a] transition-colors uppercase">
-                New Registration
+            <div className="mt-3 pt-3 border-t border-gray-100 space-y-2">
+              <p className="px-2 text-[11px] font-bold uppercase tracking-wider text-gray-400">Franchise</p>
+              <Link
+                to="/franchise#registration-form"
+                onClick={() => setIsMobileOpen(false)}
+                className="flex items-center justify-center gap-2 bg-[#245894] text-white px-5 py-3 rounded-full text-sm font-semibold hover:bg-[#1a3f6a] transition-colors uppercase"
+              >
+                <UserPlus size={16} /> New Registration
               </Link>
-              <Link to="/franchise-login" className="block text-center border border-[#245894] text-[#245894] px-5 py-3 rounded-full text-sm font-semibold hover:bg-gray-50 transition-colors uppercase">
-                Center Login
+              <Link
+                to="/franchise-login"
+                onClick={() => setIsMobileOpen(false)}
+                className="flex items-center justify-center gap-2 border border-[#245894] text-[#245894] px-5 py-3 rounded-full text-sm font-semibold hover:bg-gray-50 transition-colors uppercase"
+              >
+                <LogIn size={16} /> Center Login
+              </Link>
+              <Link
+                to="/franchise"
+                onClick={() => setIsMobileOpen(false)}
+                className="block text-center text-xs font-semibold text-gray-500 py-1.5 hover:text-[#245894]"
+              >
+                Franchise Details &amp; Verify Center
               </Link>
             </div>
           </div>

@@ -136,38 +136,39 @@ export const generateAdmissionFormHtml = (record = {}, options = {}) => {
 
     .outer-frame {
       flex: 1;
-      border: 2px solid #26436e;
-      border-radius: 16px;
+      border: 1.8px solid #111827;
+      border-radius: 14px;
       padding: 14px 20px 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       position: relative;
+      background: #ffffff;
     }
 
     .header {
       text-align: center;
       padding-bottom: 8px;
-      border-bottom: 1.5px solid #4b678f;
+      border-bottom: 1.5px solid #1f2937;
       position: relative;
     }
     .brand {
       font-size: 28px;
       font-weight: 800;
-      color: #1f3d6e;
+      color: #111827;
       letter-spacing: 1px;
       line-height: 1.05;
     }
     .sub-brand {
       font-size: 13px;
       font-weight: 800;
-      color: #1f3d6e;
+      color: #111827;
       letter-spacing: 0.4px;
       margin-top: 2px;
     }
     .reg-line {
       font-size: 9.5px;
-      color: #475569;
+      color: #374151;
       margin-top: 2px;
       font-weight: 600;
     }
@@ -177,11 +178,11 @@ export const generateAdmissionFormHtml = (record = {}, options = {}) => {
       right: 0;
       font-size: 9.5px;
       font-weight: 800;
-      color: #1f3d6e;
-      border: 1px solid #94a3b8;
+      color: #111827;
+      border: 1px solid #374151;
       padding: 2px 8px;
       border-radius: 6px;
-      background: #f8fafc;
+      background: #ffffff;
     }
 
     .pill-wrap {
@@ -190,15 +191,15 @@ export const generateAdmissionFormHtml = (record = {}, options = {}) => {
     }
     .pill-title {
       display: inline-block;
-      border: 1.4px solid #4b678f;
+      border: 1.4px solid #111827;
       border-radius: 14px;
       padding: 2.5px 18px;
       font-size: 11px;
       font-weight: 800;
-      color: #1f3d6e;
+      color: #111827;
       letter-spacing: 0.6px;
       text-transform: uppercase;
-      background: #fff;
+      background: #ffffff;
     }
 
     .top-grid {
@@ -215,15 +216,15 @@ export const generateAdmissionFormHtml = (record = {}, options = {}) => {
     .photo-box {
       width: 98px;
       height: 114px;
-      border: 1.6px solid #26436e;
+      border: 1.5px solid #111827;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #94a3b8;
+      color: #6b7280;
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.8px;
-      background: #fcfdff;
+      background: #ffffff;
       overflow: hidden;
       flex-shrink: 0;
     }
@@ -246,14 +247,14 @@ export const generateAdmissionFormHtml = (record = {}, options = {}) => {
     .lbl {
       font-size: 11px;
       font-weight: 600;
-      color: #1f3d6e;
+      color: #111827;
       min-width: 118px;
       flex-shrink: 0;
     }
     .lbl-auto {
       font-size: 11px;
       font-weight: 600;
-      color: #1f3d6e;
+      color: #111827;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -265,14 +266,14 @@ export const generateAdmissionFormHtml = (record = {}, options = {}) => {
     .cbox {
       width: 18.5px;
       height: 20px;
-      border: 1px solid #64748b;
+      border: 1px solid #4b5563;
       margin-left: -1px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-size: 10.5px;
       font-weight: 700;
-      color: #0f172a;
+      color: #000000;
       background: #ffffff;
     }
     .cbox:first-child { margin-left: 0; }
@@ -304,18 +305,18 @@ export const generateAdmissionFormHtml = (record = {}, options = {}) => {
     .sign-label {
       font-size: 11px;
       font-weight: 600;
-      color: #1f3d6e;
+      color: #111827;
       margin-bottom: 22px;
     }
     .sign-line {
-      border-bottom: 1px solid #94a3b8;
+      border-bottom: 1px solid #4b5563;
       width: 100%;
     }
 
     .decl-text {
       font-size: 10.2px;
       line-height: 1.48;
-      color: #1e293b;
+      color: #111827;
       text-align: justify;
       margin-bottom: 8px;
     }
@@ -324,12 +325,12 @@ export const generateAdmissionFormHtml = (record = {}, options = {}) => {
       font-family: 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
       font-size: 10.5px;
       font-weight: 700;
-      color: #1e3a8a;
+      color: #111827;
       margin: 5px 0;
     }
 
     .cut-divider {
-      border-top: 1.5px dashed #94a3b8;
+      border-top: 1.5px dashed #4b5563;
       margin: 10px 0 8px;
     }
 
@@ -337,7 +338,7 @@ export const generateAdmissionFormHtml = (record = {}, options = {}) => {
       text-align: center;
       font-size: 15px;
       font-weight: 800;
-      color: #1f3d6e;
+      color: #111827;
       letter-spacing: 0.8px;
       margin-bottom: 10px;
     }
@@ -353,17 +354,17 @@ export const generateAdmissionFormHtml = (record = {}, options = {}) => {
       align-items: flex-end;
       gap: 6px;
       font-size: 10.5px;
-      color: #1f3d6e;
+      color: #111827;
       font-weight: 600;
     }
     .r-fill {
       flex: 1;
-      border-bottom: 1px solid #64748b;
+      border-bottom: 1px solid #4b5563;
       min-height: 15px;
       padding: 0 4px 1px;
       font-size: 10.5px;
       font-weight: 700;
-      color: #0f172a;
+      color: #000000;
     }
 
     @media print {

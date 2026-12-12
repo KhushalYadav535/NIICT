@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 
@@ -78,7 +77,7 @@ const Footer = () => {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/franchise" className="flex items-center gap-2 text-blue-200 hover:text-white transition-colors text-sm">
+                  <Link to="/franchise#registration-form" className="flex items-center gap-2 text-blue-200 hover:text-white transition-colors text-sm">
                     <ChevronRight size={14} className="text-white/50" />
                     Franchise Registration
                   </Link>

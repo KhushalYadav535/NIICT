@@ -46,6 +46,29 @@ export const feeApi = {
   toggleBooksIssued: (id, body) => request(`/api/fees/students/${id}/books`, { method: 'PATCH', body: JSON.stringify(body) }),
   addExtraMonth: (id, body = {}) => request(`/api/fees/students/${id}/add-month`, { method: 'POST', body: JSON.stringify(body) }),
   collectFee: (id, body) => request(`/api/fees/students/${id}/collect`, { method: 'POST', body: JSON.stringify(body) }),
+  collectCombinedDue: (id, body) =>
+    request(`/api/fees/students/${id}/collect-combined`, { method: 'POST', body: JSON.stringify(body) }),
+  updateStudentBillingStatus: (id, billingStatus) =>
+    request(`/api/fees/students/${id}/billing-status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ billingStatus })
+    }),
+
+  getBillingSettings: () => request('/api/fees/billing-settings'),
+  updateBillingSettings: (body) =>
+    request('/api/fees/billing-settings', { method: 'PUT', body: JSON.stringify(body) }),
+  getMonthlyDues: (params = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '' && v !== 'All') {
+        qs.set(k, v);
+      }
+    });
+    const query = qs.toString();
+    return request(`/api/fees/monthly-dues${query ? `?${query}` : ''}`);
+  },
+  generateMonthlyDues: (body = {}) =>
+    request('/api/fees/monthly-dues/generate', { method: 'POST', body: JSON.stringify(body) }),
 
   getReceipts: (params = {}) => {
     const qs = new URLSearchParams();

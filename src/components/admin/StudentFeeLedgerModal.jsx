@@ -30,14 +30,17 @@ import EditIcon from '@mui/icons-material/Edit';
 import CancelIcon from '@mui/icons-material/Cancel';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import HowToRegIcon from '@mui/icons-material/HowToReg';
+import PrintIcon from '@mui/icons-material/Print';
 import { feeApi } from '../../utils/feeApi';
 import { formatINR } from '../../utils/feeReceiptGenerator';
+import { openAdmissionFormPrintWindow } from '../../utils/admissionFormGenerator';
 
 const StudentFeeLedgerModal = ({
   open,
   onClose,
   studentId,
   onCollectFee,
+  onCollectCombined,
   onEditStudent,
   onViewReceipt,
   onLedgerUpdated
@@ -45,6 +48,7 @@ const StudentFeeLedgerModal = ({
   const [loading, setLoading] = useState(false);
   const [studentFee, setStudentFee] = useState(null);
   const [receipts, setReceipts] = useState([]);
+  const [invoices, setInvoices] = useState([]);
 
   const loadDetail = useCallback(async () => {
     if (!studentId) return;
@@ -53,6 +57,7 @@ const StudentFeeLedgerModal = ({
       const data = await feeApi.getStudentDetail(studentId);
       setStudentFee(data.studentFee);
       setReceipts(data.receipts || []);
+      setInvoices(data.invoices || []);
     } catch (err) {
       console.error('Failed to load student ledger:', err);
     } finally {
@@ -107,6 +112,8 @@ const StudentFeeLedgerModal = ({
   };
 
   const paidMonthsCount = (studentFee?.monthlyInstallments || []).filter((m) => (m.paidAmount || 0) > 0).length;
+  const openInvoices = invoices.filter((i) => i.status !== 'cancelled' && (i.balanceAmount || 0) > 0);
+  const pendingInvoiceDue = openInvoices.reduce((s, i) => s + (Number(i.balanceAmount) || 0), 0);
 
   return (
     <Dialog
@@ -151,6 +158,15 @@ const StudentFeeLedgerModal = ({
         <Box display="flex" alignItems="center" gap={1}>
           {studentFee && (
             <>
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<PrintIcon />}
+                onClick={() => openAdmissionFormPrintWindow(studentFee)}
+                sx={{ color: '#93C5FD', borderColor: '#3B82F6', textTransform: 'none', borderRadius: '8px', fontWeight: 700 }}
+              >
+                Admission Form
+              </Button>
               <Button
                 size="small"
                 variant="outlined"
@@ -259,6 +275,58 @@ const StudentFeeLedgerModal = ({
                 </Paper>
               </Grid>
             </Grid>
+
+            {/* Open / Pending Invoices Summary Banner */}
+            {pendingInvoiceDue > 0 && (
+              <Paper
+                elevation={0}
+                sx={{
+                  p: 2,
+                  mb: 3,
+                  borderRadius: '14px',
+                  border: '1.5px solid #FECACA',
+                  backgroundColor: '#FEF2F2',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 1.5
+                }}
+              >
+                <Box>
+                  <Typography variant="subtitle2" fontWeight={800} color="#991B1B">
+                    Pending / Overdue Invoices Balance: {formatINR(pendingInvoiceDue)} ({openInvoices.length} bill{openInvoices.length > 1 ? 's' : ''})
+                  </Typography>
+                  <Box display="flex" gap={0.6} flexWrap="wrap" mt={0.6}>
+                    {openInvoices.map((inv) => (
+                      <Chip
+                        key={inv._id}
+                        size="small"
+                        label={`${inv.billingMonth || inv.invoiceNumber}: ${formatINR(inv.balanceAmount)}`}
+                        sx={{ height: 22, fontSize: '0.72rem', fontWeight: 700, bgcolor: '#FEE2E2', color: '#991B1B' }}
+                      />
+                    ))}
+                  </Box>
+                </Box>
+                {onCollectCombined && (
+                  <Button
+                    size="small"
+                    variant="contained"
+                    startIcon={<PaymentsIcon />}
+                    onClick={() => onCollectCombined(studentFee)}
+                    sx={{
+                      backgroundColor: '#059669',
+                      fontWeight: 800,
+                      textTransform: 'none',
+                      borderRadius: '9px',
+                      '&:hover': { backgroundColor: '#047857' }
+                    }}
+                  >
+                    Collect Combined Due ({formatINR(pendingInvoiceDue)})
+                  </Button>
+                )}
+              </Paper>
+            )}
 
             {/* Month-wise Fee Status Grid */}
             <Paper elevation={0} sx={{ p: 2.5, mb: 3, borderRadius: '16px', border: '1px solid #E2E8F0' }}>
