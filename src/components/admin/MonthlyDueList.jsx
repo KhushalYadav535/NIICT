@@ -36,6 +36,7 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import AddIcon from '@mui/icons-material/Add';
 import RefreshIcon from '@mui/icons-material/Refresh';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import adminTheme from './adminTheme';
 import { feeApi } from '../../utils/feeApi';
 import {
@@ -74,6 +75,7 @@ const MonthlyDueList = ({
   const [search, setSearch] = useState('');
   const [courseFilter, setCourseFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [sortBy, setSortBy] = useState('priority');
   const [page, setPage] = useState(1);
   const rowsPerPage = 15;
 
@@ -171,7 +173,7 @@ const MonthlyDueList = ({
   const filteredStudents = useMemo(() => {
     const list = report?.students || [];
     const q = search.trim().toLowerCase();
-    return list.filter((row) => {
+    const filtered = list.filter((row) => {
       if (courseFilter !== 'All' && row.courseName !== courseFilter) return false;
       if (statusFilter === 'due_only' && row.totalDue <= 0) return false;
       else if (statusFilter === 'defaulter' && row.previousDue <= 0) return false;
@@ -192,7 +194,18 @@ const MonthlyDueList = ({
       }
       return true;
     });
-  }, [report, search, courseFilter, statusFilter]);
+
+    if (sortBy === 'priority') return filtered;
+    const sorted = filtered.slice();
+    sorted.sort((a, b) => {
+      if (sortBy === 'total_desc') return (b.totalDue || 0) - (a.totalDue || 0);
+      if (sortBy === 'prev_desc') return (b.previousDue || 0) - (a.previousDue || 0);
+      if (sortBy === 'name_asc') return (a.studentName || '').localeCompare(b.studentName || '');
+      if (sortBy === 'roll_asc') return (a.rollNumber || '').localeCompare(b.rollNumber || '');
+      return 0;
+    });
+    return sorted;
+  }, [report, search, courseFilter, statusFilter, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filteredStudents.length / rowsPerPage));
   const paginatedRows = useMemo(() => {
@@ -253,6 +266,41 @@ const MonthlyDueList = ({
     a.download = `NIICT_Monthly_Due_List_${targetM.replace(/\s+/g, '_')}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleCopyDueSummary = async () => {
+    const targetM = report?.targetMonth || billingMonthLabel;
+    const dueRows = filteredStudents.filter((r) => (Number(r.totalDue) || 0) > 0);
+    if (dueRows.length === 0) {
+      setBannerMsg(`No pending dues found in the current view for ${targetM}.`);
+      return;
+    }
+
+    const lines = [
+      `*NIICT Fee Due Summary — ${targetM}*`,
+      `Total Pending Students: ${dueRows.length}`,
+      ``
+    ];
+    dueRows.forEach((r, idx) => {
+      const prevNote = (r.previousMonthsSummary || []).length
+        ? ` [${r.previousMonthsSummary.map((m) => m.monthLabel).join(', ')}]`
+        : '';
+      lines.push(
+        `${idx + 1}. ${r.studentName} (${r.rollNumber}) — Prev: ${formatINR(r.previousDue || 0)}${prevNote} + Curr: ${formatINR(r.currentMonthDue || 0)} = *${formatINR(r.totalDue || 0)}*`
+      );
+    });
+    const prevSum = dueRows.reduce((s, r) => s + (Number(r.previousDue) || 0), 0);
+    const currSum = dueRows.reduce((s, r) => s + (Number(r.currentMonthDue) || 0), 0);
+    const totSum = dueRows.reduce((s, r) => s + (Number(r.totalDue) || 0), 0);
+    lines.push(``);
+    lines.push(`*Totals:* Prev ${formatINR(prevSum)} + Curr ${formatINR(currSum)} = *${formatINR(totSum)}*`);
+
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      setBannerMsg(`Copied due summary for ${dueRows.length} student(s) (${targetM}) to clipboard.`);
+    } catch {
+      setError('Could not copy automatically. Please allow clipboard permission.');
+    }
   };
 
   const summary = report?.summary || {
@@ -406,6 +454,17 @@ const MonthlyDueList = ({
             sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '9px' }}
           >
             Print Register
+          </Button>
+
+          <Button
+            size="small"
+            variant="outlined"
+            startIcon={<ContentCopyIcon />}
+            onClick={handleCopyDueSummary}
+            disabled={filteredStudents.length === 0}
+            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '9px' }}
+          >
+            Copy Summary
           </Button>
 
           <Button
@@ -596,6 +655,16 @@ const MonthlyDueList = ({
             <Select value={courseFilter} onChange={(e) => { setCourseFilter(e.target.value); setPage(1); }}>
               <MenuItem value="All">All Courses</MenuItem>
               {(report?.distinctCourses || []).map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+            </Select>
+          </FormControl>
+
+          <FormControl size="small" sx={{ minWidth: 195, ...adminTheme.inputSx }}>
+            <Select value={sortBy} onChange={(e) => { setSortBy(e.target.value); setPage(1); }}>
+              <MenuItem value="priority">Sort: Priority (Defaulters)</MenuItem>
+              <MenuItem value="total_desc">Sort: Highest Total Due</MenuItem>
+              <MenuItem value="prev_desc">Sort: Highest Prev Arrears</MenuItem>
+              <MenuItem value="name_asc">Sort: Student Name (A–Z)</MenuItem>
+              <MenuItem value="roll_asc">Sort: Roll Number</MenuItem>
             </Select>
           </FormControl>
         </Box>
