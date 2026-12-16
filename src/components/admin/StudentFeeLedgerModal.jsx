@@ -27,6 +27,7 @@ import PaymentsIcon from '@mui/icons-material/Payments';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import EditIcon from '@mui/icons-material/Edit';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import CancelIcon from '@mui/icons-material/Cancel';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import HowToRegIcon from '@mui/icons-material/HowToReg';
@@ -42,6 +43,8 @@ const StudentFeeLedgerModal = ({
   onCollectFee,
   onCollectCombined,
   onEditStudent,
+  onDeleteStudent,
+  onEditReceipt,
   onViewReceipt,
   onLedgerUpdated
 }) => {
@@ -111,6 +114,39 @@ const StudentFeeLedgerModal = ({
     }
   };
 
+  const handleDeleteReceipt = async (receipt) => {
+    if (
+      !window.confirm(
+        `Delete Receipt ${receipt.receiptNumber} (${formatINR(receipt.totalAmount)}) permanently?`
+      )
+    ) {
+      return;
+    }
+    try {
+      await feeApi.deleteReceipt(receipt._id);
+      await loadDetail();
+      onLedgerUpdated && onLedgerUpdated();
+    } catch (err) {
+      alert(err.message || 'Failed to delete receipt');
+    }
+  };
+
+  const handleDeleteCurrentStudent = async () => {
+    if (!studentFee) return;
+    if (onDeleteStudent) {
+      await onDeleteStudent(studentFee);
+      return;
+    }
+    if (!window.confirm(`Delete fee record for ${studentFee.studentName} (${studentFee.rollNumber})?`)) return;
+    try {
+      await feeApi.deleteStudent(studentFee._id);
+      onLedgerUpdated && onLedgerUpdated();
+      onClose();
+    } catch (err) {
+      alert(err.message || 'Failed to delete student');
+    }
+  };
+
   const paidMonthsCount = (studentFee?.monthlyInstallments || []).filter((m) => (m.paidAmount || 0) > 0).length;
   const openInvoices = invoices.filter((i) => i.status !== 'cancelled' && (i.balanceAmount || 0) > 0);
   const pendingInvoiceDue = openInvoices.reduce((s, i) => s + (Number(i.balanceAmount) || 0), 0);
@@ -175,6 +211,16 @@ const StudentFeeLedgerModal = ({
                 sx={{ color: '#E2E8F0', borderColor: '#475569', textTransform: 'none', borderRadius: '8px' }}
               >
                 Edit Student
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                color="error"
+                startIcon={<DeleteOutlineIcon />}
+                onClick={handleDeleteCurrentStudent}
+                sx={{ borderColor: 'rgba(248,113,113,0.5)', color: '#FCA5A5', textTransform: 'none', borderRadius: '8px' }}
+              >
+                Delete Student
               </Button>
               <Button
                 size="small"
@@ -477,7 +523,7 @@ const StudentFeeLedgerModal = ({
                             />
                           </TableCell>
                           <TableCell align="right">
-                            <Box display="flex" justifyContent="flex-end" gap={1}>
+                            <Box display="flex" justifyContent="flex-end" gap={0.6} alignItems="center">
                               <Button
                                 size="small"
                                 variant="outlined"
@@ -487,16 +533,37 @@ const StudentFeeLedgerModal = ({
                               >
                                 Receipt
                               </Button>
+                              {onEditReceipt && (
+                                <IconButton
+                                  size="small"
+                                  color="primary"
+                                  title="Edit Receipt"
+                                  onClick={() => {
+                                    onClose();
+                                    onEditReceipt(rcp);
+                                  }}
+                                >
+                                  <EditIcon fontSize="small" />
+                                </IconButton>
+                              )}
                               {rcp.status === 'active' && (
                                 <IconButton
                                   size="small"
-                                  color="error"
+                                  sx={{ color: '#D97706' }}
                                   title="Cancel / Void Receipt"
                                   onClick={() => handleCancelReceipt(rcp)}
                                 >
                                   <CancelIcon fontSize="small" />
                                 </IconButton>
                               )}
+                              <IconButton
+                                size="small"
+                                color="error"
+                                title="Delete Receipt Permanently"
+                                onClick={() => handleDeleteReceipt(rcp)}
+                              >
+                                <DeleteOutlineIcon fontSize="small" />
+                              </IconButton>
                             </Box>
                           </TableCell>
                         </TableRow>

@@ -19,7 +19,17 @@ import {
   IconButton,
   LinearProgress,
   Tooltip as MuiTooltip,
-  Pagination
+  Pagination,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  CircularProgress,
+  Alert
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 
@@ -32,6 +42,8 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import LaunchIcon from '@mui/icons-material/Launch';
 import PrintIcon from '@mui/icons-material/Print';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import EditIcon from '@mui/icons-material/Edit';
+import CloseIcon from '@mui/icons-material/Close';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import ReplayIcon from '@mui/icons-material/Replay';
 import HowToRegIcon from '@mui/icons-material/HowToReg';
@@ -62,6 +74,7 @@ import { formatINR } from '../../utils/feeReceiptGenerator';
 import { openAdmissionFormPrintWindow } from '../../utils/admissionFormGenerator';
 import { isBirthdayToday, buildBirthdayWhatsAppUrl, normalizeBirthdayRecord } from '../../utils/studentBirthdayUtils';
 import StudentBirthdayBanner from './StudentBirthdayBanner';
+import FeeStudentEnrollModal from './FeeStudentEnrollModal';
 
 const PIE_COLORS = ['#2563EB', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#64748B'];
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -98,6 +111,26 @@ const AdminDashboard = () => {
   const [statusFilter, setStatusFilter] = useState('All');
   const [page, setPage] = useState(1);
   const rowsPerPage = 7;
+
+  const [enrollModalOpen, setEnrollModalOpen] = useState(false);
+  const [editEnrolledStudent, setEditEnrolledStudent] = useState(null);
+
+  const [admissionDialogOpen, setAdmissionDialogOpen] = useState(false);
+  const [editAdmissionTarget, setEditAdmissionTarget] = useState(null);
+  const [admissionForm, setAdmissionForm] = useState({
+    name: '',
+    fathersName: '',
+    mothersName: '',
+    phone: '',
+    email: '',
+    course: '',
+    dateOfBirth: '',
+    address: '',
+    education: '',
+    status: 'Pending'
+  });
+  const [savingAdmission, setSavingAdmission] = useState(false);
+  const [admissionFormError, setAdmissionFormError] = useState('');
 
   const [extraStats, setExtraStats] = useState({
     competitions: 0,
@@ -226,6 +259,77 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleDeleteEnrolledStudent = async (student) => {
+    if (!window.confirm(`Delete fee student ${student.studentName} (${student.rollNumber}) permanently?`)) return;
+    try {
+      await feeApi.deleteStudent(student._id);
+      await fetchDashboardData();
+    } catch (err) {
+      alert(err.message || 'Failed to delete student');
+    }
+  };
+
+  const openAdmissionDialog = (adm = null) => {
+    setAdmissionFormError('');
+    if (adm) {
+      setEditAdmissionTarget(adm);
+      const dob = adm.dateOfBirth ? new Date(adm.dateOfBirth) : null;
+      setAdmissionForm({
+        name: adm.name || '',
+        fathersName: adm.fathersName || '',
+        mothersName: adm.mothersName || '',
+        phone: adm.phone || '',
+        email: adm.email || '',
+        course: adm.course || '',
+        dateOfBirth: dob && !isNaN(dob.getTime()) ? dob.toISOString().split('T')[0] : '',
+        address: adm.address || '',
+        education: adm.education || '',
+        status: (adm.status || 'pending').toLowerCase()
+      });
+    } else {
+      setEditAdmissionTarget(null);
+      setAdmissionForm({
+        name: '',
+        fathersName: '',
+        mothersName: '',
+        phone: '',
+        email: '',
+        course: coursePlans[0]?.courseName || '',
+        dateOfBirth: '',
+        address: '',
+        education: '10th / 12th',
+        status: 'pending'
+      });
+    }
+    setAdmissionDialogOpen(true);
+  };
+
+  const handleSaveOnlineAdmission = async (e) => {
+    e.preventDefault();
+    setAdmissionFormError('');
+    setSavingAdmission(true);
+    try {
+      const isEdit = Boolean(editAdmissionTarget);
+      const url = isEdit
+        ? `${API_BASE_URL}/api/admissions/${editAdmissionTarget._id}`
+        : `${API_BASE_URL}/api/admissions`;
+      const method = isEdit ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(admissionForm)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || 'Failed to save admission');
+      setAdmissionDialogOpen(false);
+      await fetchDashboardData();
+    } catch (err) {
+      setAdmissionFormError(err.message || 'Failed to save admission');
+    } finally {
+      setSavingAdmission(false);
+    }
+  };
+
   const todayFormatted = useMemo(
     () =>
       new Date().toLocaleDateString('en-IN', {
@@ -243,7 +347,7 @@ const AdminDashboard = () => {
   );
 
   const pendingOnlineCount = useMemo(
-    () => admissions.filter((a) => a.status === 'Pending').length,
+    () => admissions.filter((a) => (a.status || 'pending').toLowerCase() === 'pending').length,
     [admissions]
   );
 
@@ -346,7 +450,7 @@ const AdminDashboard = () => {
         (a.name || '').toLowerCase().includes(q) ||
         (a.course || '').toLowerCase().includes(q) ||
         (a.phone || '').includes(q);
-      const matchSt = statusFilter === 'All' || a.status === statusFilter;
+      const matchSt = statusFilter === 'All' || (a.status || 'pending').toLowerCase() === statusFilter.toLowerCase();
       return matchQ && matchSt;
     });
   }, [admissions, searchTerm, statusFilter]);
@@ -1060,26 +1164,37 @@ const AdminDashboard = () => {
               />
 
               {directoryTab === 'online' && (
-                <Box display="flex" gap={0.5} sx={{ backgroundColor: '#F1F5F9', p: 0.5, borderRadius: '11px' }}>
-                  {['All', 'Approved', 'Pending'].map((st) => (
-                    <Button
-                      key={st}
-                      size="small"
-                      onClick={() => { setStatusFilter(st); setPage(1); }}
-                      sx={{
-                        textTransform: 'none',
-                        fontWeight: 700,
-                        fontSize: '0.76rem',
-                        px: 1.5,
-                        borderRadius: '8px',
-                        bgcolor: statusFilter === st ? '#FFFFFF' : 'transparent',
-                        color: statusFilter === st ? '#0F172A' : '#64748B'
-                      }}
-                    >
-                      {st}
-                    </Button>
-                  ))}
-                </Box>
+                <>
+                  <Box display="flex" gap={0.5} sx={{ backgroundColor: '#F1F5F9', p: 0.5, borderRadius: '11px' }}>
+                    {['All', 'Approved', 'Pending'].map((st) => (
+                      <Button
+                        key={st}
+                        size="small"
+                        onClick={() => { setStatusFilter(st); setPage(1); }}
+                        sx={{
+                          textTransform: 'none',
+                          fontWeight: 700,
+                          fontSize: '0.76rem',
+                          px: 1.5,
+                          borderRadius: '8px',
+                          bgcolor: statusFilter === st ? '#FFFFFF' : 'transparent',
+                          color: statusFilter === st ? '#0F172A' : '#64748B'
+                        }}
+                      >
+                        {st}
+                      </Button>
+                    ))}
+                  </Box>
+                  <Button
+                    size="small"
+                    variant="contained"
+                    startIcon={<PersonAddIcon />}
+                    onClick={() => openAdmissionDialog(null)}
+                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '9px', backgroundColor: '#059669', '&:hover': { backgroundColor: '#047857' } }}
+                  >
+                    + Add Online Form
+                  </Button>
+                </>
               )}
             </Box>
           </Box>
@@ -1162,7 +1277,7 @@ const AdminDashboard = () => {
                         {formatINR(s.liveInvoiceDue || 0)}
                       </TableCell>
                       <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                        <Box display="flex" gap={0.8} justifyContent="flex-end">
+                        <Box display="flex" gap={0.6} justifyContent="flex-end" alignItems="center">
                           <Button
                             size="small"
                             variant="outlined"
@@ -1180,6 +1295,23 @@ const AdminDashboard = () => {
                           >
                             Collect Fee
                           </Button>
+                          <MuiTooltip title="Edit Student">
+                            <IconButton
+                              size="small"
+                              color="primary"
+                              onClick={() => {
+                                setEditEnrolledStudent(s);
+                                setEnrollModalOpen(true);
+                              }}
+                            >
+                              <EditIcon fontSize="small" />
+                            </IconButton>
+                          </MuiTooltip>
+                          <MuiTooltip title="Delete Student Permanently">
+                            <IconButton size="small" color="error" onClick={() => handleDeleteEnrolledStudent(s)}>
+                              <DeleteOutlineIcon fontSize="small" />
+                            </IconButton>
+                          </MuiTooltip>
                         </Box>
                       </TableCell>
                     </TableRow>
@@ -1219,12 +1351,12 @@ const AdminDashboard = () => {
                       </TableCell>
                       <TableCell>
                         <Chip
-                          label={admission.status}
+                          label={(admission.status || 'pending').replace(/^\w/, (c) => c.toUpperCase())}
                           size="small"
                           sx={{
                             fontWeight: 700,
-                            bgcolor: admission.status === 'Approved' ? '#ECFDF5' : '#FFFBEB',
-                            color: admission.status === 'Approved' ? '#059669' : '#D97706'
+                            bgcolor: (admission.status || '').toLowerCase() === 'approved' ? '#ECFDF5' : '#FFFBEB',
+                            color: (admission.status || '').toLowerCase() === 'approved' ? '#059669' : '#D97706'
                           }}
                         />
                       </TableCell>
@@ -1239,12 +1371,22 @@ const AdminDashboard = () => {
                           <Button
                             size="small"
                             variant="outlined"
-                            onClick={() => handleStatusUpdate(admission._id, admission.status === 'Pending' ? 'Approved' : 'Pending')}
-                            startIcon={admission.status === 'Pending' ? <CheckCircleOutlineIcon sx={{ fontSize: 15 }} /> : <ReplayIcon sx={{ fontSize: 15 }} />}
-                            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px', color: admission.status === 'Pending' ? '#059669' : '#D97706' }}
+                            onClick={() =>
+                              handleStatusUpdate(
+                                admission._id,
+                                (admission.status || 'pending').toLowerCase() === 'pending' ? 'approved' : 'pending'
+                              )
+                            }
+                            startIcon={(admission.status || 'pending').toLowerCase() === 'pending' ? <CheckCircleOutlineIcon sx={{ fontSize: 15 }} /> : <ReplayIcon sx={{ fontSize: 15 }} />}
+                            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px', color: (admission.status || 'pending').toLowerCase() === 'pending' ? '#059669' : '#D97706' }}
                           >
-                            {admission.status === 'Pending' ? 'Approve' : 'Revert'}
+                            {(admission.status || 'pending').toLowerCase() === 'pending' ? 'Approve' : 'Revert'}
                           </Button>
+                          <MuiTooltip title="Edit Admission">
+                            <IconButton size="small" color="primary" onClick={() => openAdmissionDialog(admission)}>
+                              <EditIcon fontSize="small" />
+                            </IconButton>
+                          </MuiTooltip>
                           <MuiTooltip title="Delete Record">
                             <IconButton size="small" color="error" onClick={() => handleDeleteAdmission(admission._id)}>
                               <DeleteOutlineIcon fontSize="small" />
@@ -1287,6 +1429,154 @@ const AdminDashboard = () => {
           </Box>
         </Paper>
       </Container>
+
+      <FeeStudentEnrollModal
+        open={enrollModalOpen}
+        onClose={() => {
+          setEnrollModalOpen(false);
+          setEditEnrolledStudent(null);
+        }}
+        coursePlans={coursePlans}
+        editStudent={editEnrolledStudent}
+        onSuccess={async () => {
+          await fetchDashboardData();
+        }}
+      />
+
+      <Dialog
+        open={admissionDialogOpen}
+        onClose={() => setAdmissionDialogOpen(false)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: '18px', overflow: 'hidden' } }}
+      >
+        <DialogTitle
+          sx={{
+            background: 'linear-gradient(135deg, #0F2B6B 0%, #1D4ED8 100%)',
+            color: '#FFFFFF',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            py: 1.6,
+            px: 2.5
+          }}
+        >
+          <Typography variant="subtitle1" fontWeight={800}>
+            {editAdmissionTarget ? 'Edit Online Admission Form' : 'Add Online Admission Form'}
+          </Typography>
+          <IconButton size="small" onClick={() => setAdmissionDialogOpen(false)} sx={{ color: '#FFFFFF' }}>
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <form onSubmit={handleSaveOnlineAdmission}>
+          <DialogContent sx={{ p: 2.5, backgroundColor: '#F8FAFC', display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+            {admissionFormError && <Alert severity="error">{admissionFormError}</Alert>}
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.3 }}>
+              <TextField
+                size="small"
+                required
+                label="Student Name *"
+                value={admissionForm.name}
+                onChange={(e) => setAdmissionForm((p) => ({ ...p, name: e.target.value }))}
+                sx={{ ...adminTheme.inputSx, backgroundColor: '#FFFFFF' }}
+              />
+              <TextField
+                size="small"
+                required
+                label="Mobile Number *"
+                value={admissionForm.phone}
+                onChange={(e) => setAdmissionForm((p) => ({ ...p, phone: e.target.value }))}
+                sx={{ ...adminTheme.inputSx, backgroundColor: '#FFFFFF' }}
+              />
+              <TextField
+                size="small"
+                required
+                label="Father's Name *"
+                value={admissionForm.fathersName}
+                onChange={(e) => setAdmissionForm((p) => ({ ...p, fathersName: e.target.value }))}
+                sx={{ ...adminTheme.inputSx, backgroundColor: '#FFFFFF' }}
+              />
+              <TextField
+                size="small"
+                required
+                label="Mother's Name *"
+                value={admissionForm.mothersName}
+                onChange={(e) => setAdmissionForm((p) => ({ ...p, mothersName: e.target.value }))}
+                sx={{ ...adminTheme.inputSx, backgroundColor: '#FFFFFF' }}
+              />
+              <TextField
+                size="small"
+                required
+                label="Course *"
+                value={admissionForm.course}
+                onChange={(e) => setAdmissionForm((p) => ({ ...p, course: e.target.value }))}
+                sx={{ ...adminTheme.inputSx, backgroundColor: '#FFFFFF' }}
+              />
+              <TextField
+                size="small"
+                required
+                type="date"
+                label="Date of Birth *"
+                InputLabelProps={{ shrink: true }}
+                value={admissionForm.dateOfBirth}
+                onChange={(e) => setAdmissionForm((p) => ({ ...p, dateOfBirth: e.target.value }))}
+                sx={{ ...adminTheme.inputSx, backgroundColor: '#FFFFFF' }}
+              />
+              <TextField
+                size="small"
+                required
+                label="Qualification / Education *"
+                value={admissionForm.education}
+                onChange={(e) => setAdmissionForm((p) => ({ ...p, education: e.target.value }))}
+                sx={{ ...adminTheme.inputSx, backgroundColor: '#FFFFFF' }}
+              />
+              <FormControl size="small" sx={{ ...adminTheme.inputSx, backgroundColor: '#FFFFFF' }}>
+                <InputLabel>Status</InputLabel>
+                <Select
+                  label="Status"
+                  value={admissionForm.status}
+                  onChange={(e) => setAdmissionForm((p) => ({ ...p, status: e.target.value }))}
+                >
+                  <MenuItem value="pending">Pending</MenuItem>
+                  <MenuItem value="approved">Approved</MenuItem>
+                  <MenuItem value="rejected">Rejected</MenuItem>
+                </Select>
+              </FormControl>
+            </Box>
+            <TextField
+              size="small"
+              fullWidth
+              label="Email (Optional)"
+              value={admissionForm.email}
+              onChange={(e) => setAdmissionForm((p) => ({ ...p, email: e.target.value }))}
+              sx={{ ...adminTheme.inputSx, backgroundColor: '#FFFFFF' }}
+            />
+            <TextField
+              size="small"
+              fullWidth
+              required
+              label="Address *"
+              value={admissionForm.address}
+              onChange={(e) => setAdmissionForm((p) => ({ ...p, address: e.target.value }))}
+              sx={{ ...adminTheme.inputSx, backgroundColor: '#FFFFFF' }}
+            />
+          </DialogContent>
+          <DialogActions sx={{ p: 2, borderTop: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', justifyContent: 'space-between' }}>
+            <Button onClick={() => setAdmissionDialogOpen(false)} disabled={savingAdmission} sx={{ textTransform: 'none', fontWeight: 700, color: '#64748B' }}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={savingAdmission}
+              startIcon={savingAdmission ? <CircularProgress size={16} color="inherit" /> : null}
+              sx={{ textTransform: 'none', fontWeight: 800, borderRadius: '10px', px: 2.5, backgroundColor: '#2563EB' }}
+            >
+              {savingAdmission ? 'Saving...' : editAdmissionTarget ? 'Save Changes' : 'Save Admission'}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
     </Box>
   );
 };

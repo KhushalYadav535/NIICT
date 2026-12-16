@@ -84,6 +84,7 @@ import FeeReceiptModal from './FeeReceiptModal';
 import MonthlyDueList from './MonthlyDueList';
 import CollectCombinedDueModal from './CollectCombinedDueModal';
 import FeeLedgerQuickView from './FeeLedgerQuickView';
+import ReceiptFormModal from './ReceiptFormModal';
 
 const formatDueShort = (dtVal) => {
   if (!dtVal) return '—';
@@ -182,6 +183,10 @@ const FeeManagement = () => {
   const [activeReceipt, setActiveReceipt] = useState(null);
   const [activeReceiptStudent, setActiveReceiptStudent] = useState(null);
   const [initialPairedReceipt, setInitialPairedReceipt] = useState(null);
+
+  const [receiptFormOpen, setReceiptFormOpen] = useState(false);
+  const [editReceiptTarget, setEditReceiptTarget] = useState(null);
+  const [receiptFormPreselectStudent, setReceiptFormPreselectStudent] = useState(null);
 
   const [coursePlanModalOpen, setCoursePlanModalOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState(null);
@@ -586,8 +591,98 @@ const FeeManagement = () => {
     try {
       await feeApi.cancelInvoice(inv._id, reason);
       await loadAllData();
+      setDueListRefreshKey((k) => k + 1);
     } catch (err) {
       alert(err.message);
+    }
+  };
+
+  const handleDeleteInvoice = async (inv) => {
+    if (
+      !window.confirm(
+        `Delete Invoice ${inv.invoiceNumber} (${inv.studentName} • ${formatINR(inv.totalAmount)}) permanently?\nAny linked fee receipts will also be reversed & deleted.`
+      )
+    ) {
+      return;
+    }
+    try {
+      await feeApi.deleteInvoice(inv._id);
+      setSelectedInvoiceIds((prev) => prev.filter((id) => id !== inv._id));
+      await loadAllData();
+      setDueListRefreshKey((k) => k + 1);
+    } catch (err) {
+      alert(err.message || 'Failed to delete invoice');
+    }
+  };
+
+  const handleBulkDeleteInvoices = async () => {
+    if (selectedInvoiceIds.length === 0) return;
+    if (
+      !window.confirm(
+        `Delete ${selectedInvoiceIds.length} selected invoice(s) permanently?\nAny linked fee receipts will also be reversed & deleted.`
+      )
+    ) {
+      return;
+    }
+    try {
+      await feeApi.bulkDeleteInvoices(selectedInvoiceIds);
+      setSelectedInvoiceIds([]);
+      await loadAllData();
+      setDueListRefreshKey((k) => k + 1);
+    } catch (err) {
+      alert(err.message || 'Failed to delete selected invoices');
+    }
+  };
+
+  const handleCancelReceipt = async (rcp) => {
+    const reason = window.prompt(
+      `Cancel Receipt ${rcp.receiptNumber} (${rcp.studentName} • ${formatINR(rcp.totalAmount)})?\nReason:`,
+      'Cancelled by Admin'
+    );
+    if (reason === null) return;
+    try {
+      await feeApi.cancelReceipt(rcp._id, reason);
+      await loadAllData();
+      setDueListRefreshKey((k) => k + 1);
+    } catch (err) {
+      alert(err.message || 'Failed to cancel receipt');
+    }
+  };
+
+  const handleDeleteReceipt = async (rcp) => {
+    if (
+      !window.confirm(
+        `Delete Receipt ${rcp.receiptNumber} (${rcp.studentName} • ${formatINR(rcp.totalAmount)}) permanently?\nStudent paid totals and linked invoice balance will be updated automatically.`
+      )
+    ) {
+      return;
+    }
+    try {
+      await feeApi.deleteReceipt(rcp._id);
+      setSelectedReceiptIds((prev) => prev.filter((id) => id !== rcp._id));
+      await loadAllData();
+      setDueListRefreshKey((k) => k + 1);
+    } catch (err) {
+      alert(err.message || 'Failed to delete receipt');
+    }
+  };
+
+  const handleBulkDeleteReceipts = async () => {
+    if (selectedReceiptIds.length === 0) return;
+    if (
+      !window.confirm(
+        `Delete ${selectedReceiptIds.length} selected receipt(s) permanently?\nAll active student/invoice totals will be rolled back automatically.`
+      )
+    ) {
+      return;
+    }
+    try {
+      await feeApi.bulkDeleteReceipts(selectedReceiptIds);
+      setSelectedReceiptIds([]);
+      await loadAllData();
+      setDueListRefreshKey((k) => k + 1);
+    } catch (err) {
+      alert(err.message || 'Failed to delete selected receipts');
     }
   };
 
@@ -961,6 +1056,13 @@ const FeeManagement = () => {
               }
             }}
             onViewReceipt={(rcp, stu) => handleViewReceipt(rcp, stu)}
+            onEditReceipt={(rcp) => {
+              setEditReceiptTarget(rcp);
+              setReceiptFormPreselectStudent(null);
+              setReceiptFormOpen(true);
+            }}
+            onCancelReceipt={handleCancelReceipt}
+            onDeleteReceipt={handleDeleteReceipt}
             onOpenFullHistory={(stuId) => {
               setLedgerStudentId(stuId);
               setLedgerModalOpen(true);
@@ -1119,8 +1221,18 @@ const FeeManagement = () => {
                   )}
                   <Button
                     size="small"
+                    variant="outlined"
+                    color="error"
+                    startIcon={<DeleteOutlineIcon />}
+                    onClick={handleBulkDeleteInvoices}
+                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px', backgroundColor: '#fff' }}
+                  >
+                    Delete Selected ({selectedInvoiceIds.length})
+                  </Button>
+                  <Button
+                    size="small"
                     onClick={() => setSelectedInvoiceIds([])}
-                    sx={{ color: '#DC2626', textTransform: 'none', fontWeight: 700 }}
+                    sx={{ color: '#475569', textTransform: 'none', fontWeight: 700 }}
                   >
                     Clear
                   </Button>
@@ -1596,6 +1708,25 @@ const FeeManagement = () => {
                   </Typography>
                 </Box>
                 <Box display="flex" gap={1} flexWrap="wrap">
+                  <Button
+                    size="small"
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    onClick={() => {
+                      setEditReceiptTarget(null);
+                      setReceiptFormPreselectStudent(null);
+                      setReceiptFormOpen(true);
+                    }}
+                    sx={{
+                      textTransform: 'none',
+                      fontWeight: 700,
+                      borderRadius: '8px',
+                      backgroundColor: '#059669',
+                      '&:hover': { backgroundColor: '#047857' }
+                    }}
+                  >
+                    + Add Receipt
+                  </Button>
                   {filteredReceipts.filter((r) => r.status === 'active').length >= 2 && (
                     <Button
                       size="small"
@@ -1662,7 +1793,10 @@ const FeeManagement = () => {
                       <Button size="small" variant="contained" startIcon={<PrintIcon />} onClick={() => openMultiFeeReceiptsPrintWindow(entries)} sx={{ textTransform: 'none', fontWeight: 700, backgroundColor: '#1D4ED8' }}>
                         Print (2/A4)
                       </Button>
-                      <Button size="small" onClick={() => setSelectedReceiptIds([])} sx={{ color: '#DC2626', textTransform: 'none', fontWeight: 700 }}>
+                      <Button size="small" variant="outlined" color="error" startIcon={<DeleteOutlineIcon />} onClick={handleBulkDeleteReceipts} sx={{ textTransform: 'none', fontWeight: 700, backgroundColor: '#fff' }}>
+                        Delete Selected ({selectedObjs.length})
+                      </Button>
+                      <Button size="small" onClick={() => setSelectedReceiptIds([])} sx={{ color: '#475569', textTransform: 'none', fontWeight: 700 }}>
                         Clear
                       </Button>
                     </Box>
@@ -1703,7 +1837,7 @@ const FeeManagement = () => {
                     <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Fee Particulars &amp; Month</TableCell>
                     <TableCell sx={{ color: '#fff', fontWeight: 700, whiteSpace: 'nowrap' }}>Amount &amp; Mode</TableCell>
                     <TableCell sx={{ color: '#fff', fontWeight: 700, whiteSpace: 'nowrap' }}>Collected By</TableCell>
-                    <TableCell align="right" sx={{ color: '#fff', fontWeight: 700, whiteSpace: 'nowrap' }}>Print / PDF</TableCell>
+                    <TableCell align="right" sx={{ color: '#fff', fontWeight: 700, whiteSpace: 'nowrap' }}>Actions</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -1721,7 +1855,12 @@ const FeeManagement = () => {
                         />
                       </TableCell>
                       <TableCell sx={{ fontWeight: 800, color: '#1D4ED8', whiteSpace: 'nowrap', fontSize: '0.78rem' }}>
-                        {r.receiptNumber}
+                        <Box display="flex" alignItems="center" gap={0.6}>
+                          <span>{r.receiptNumber}</span>
+                          {r.status === 'cancelled' && (
+                            <Chip size="small" label="VOID" sx={{ height: 17, fontSize: '0.6rem', fontWeight: 800, bgcolor: '#FEE2E2', color: '#DC2626' }} />
+                          )}
+                        </Box>
                         {r.invoiceNumber && (
                           <Typography variant="caption" color="#64748B" display="block" sx={{ fontSize: '0.67rem', lineHeight: 1.2 }}>
                             {r.invoiceNumber}
@@ -1770,24 +1909,51 @@ const FeeManagement = () => {
                         />
                       </TableCell>
                       <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                        <Button
-                          size="small"
-                          variant="contained"
-                          startIcon={<ReceiptLongIcon sx={{ fontSize: 15 }} />}
-                          onClick={() => handleViewReceipt(r)}
-                          sx={{
-                            textTransform: 'none',
-                            fontWeight: 700,
-                            fontSize: '0.75rem',
-                            py: 0.45,
-                            px: 1.3,
-                            borderRadius: '8px',
-                            backgroundColor: '#2563EB',
-                            whiteSpace: 'nowrap'
-                          }}
-                        >
-                          Receipt
-                        </Button>
+                        <Box display="flex" justifyContent="flex-end" alignItems="center" gap={0.4}>
+                          <Button
+                            size="small"
+                            variant="contained"
+                            startIcon={<ReceiptLongIcon sx={{ fontSize: 15 }} />}
+                            onClick={() => handleViewReceipt(r)}
+                            sx={{
+                              textTransform: 'none',
+                              fontWeight: 700,
+                              fontSize: '0.75rem',
+                              py: 0.45,
+                              px: 1.1,
+                              borderRadius: '8px',
+                              backgroundColor: '#2563EB',
+                              whiteSpace: 'nowrap'
+                            }}
+                          >
+                            Receipt
+                          </Button>
+                          <Tooltip title="Edit Receipt">
+                            <IconButton
+                              size="small"
+                              onClick={() => {
+                                setEditReceiptTarget(r);
+                                setReceiptFormPreselectStudent(null);
+                                setReceiptFormOpen(true);
+                              }}
+                              sx={{ color: '#1D4ED8' }}
+                            >
+                              <EditIcon fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                          {r.status === 'active' && (
+                            <Tooltip title="Cancel / Void Receipt">
+                              <IconButton size="small" onClick={() => handleCancelReceipt(r)} sx={{ color: '#D97706' }}>
+                                <CancelIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          )}
+                          <Tooltip title="Delete Receipt Permanently">
+                            <IconButton size="small" color="error" onClick={() => handleDeleteReceipt(r)}>
+                              <DeleteOutlineIcon fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        </Box>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -1996,10 +2162,25 @@ const FeeManagement = () => {
               setMenuInvoice(null);
               handleCancelInvoice(target);
             }}
+            sx={{ color: '#D97706' }}
+          >
+            <ListItemIcon><CancelIcon fontSize="small" sx={{ color: '#D97706' }} /></ListItemIcon>
+            <ListItemText primary="Cancel / Void Invoice" primaryTypographyProps={{ fontWeight: 700, fontSize: '0.86rem' }} />
+          </MenuItem>
+        )}
+
+        {menuInvoice && (
+          <MenuItem
+            onClick={() => {
+              const target = menuInvoice;
+              setMenuAnchorEl(null);
+              setMenuInvoice(null);
+              handleDeleteInvoice(target);
+            }}
             sx={{ color: '#DC2626' }}
           >
-            <ListItemIcon><CancelIcon fontSize="small" color="error" /></ListItemIcon>
-            <ListItemText primary="Cancel / Void Invoice" primaryTypographyProps={{ fontWeight: 700, fontSize: '0.86rem' }} />
+            <ListItemIcon><DeleteOutlineIcon fontSize="small" color="error" /></ListItemIcon>
+            <ListItemText primary="Delete Invoice Permanently" primaryTypographyProps={{ fontWeight: 700, fontSize: '0.86rem' }} />
           </MenuItem>
         )}
       </Menu>
@@ -2131,8 +2312,39 @@ const FeeManagement = () => {
           setPrefillAdmission(null);
           setEnrollModalOpen(true);
         }}
+        onDeleteStudent={async (s) => {
+          await handleDeleteStudent(s);
+          setLedgerModalOpen(false);
+        }}
+        onEditReceipt={(rcp) => {
+          setEditReceiptTarget(rcp);
+          setReceiptFormPreselectStudent(null);
+          setReceiptFormOpen(true);
+        }}
         onViewReceipt={(rcp, s) => handleViewReceipt(rcp, s)}
         onLedgerUpdated={loadAllData}
+      />
+
+      <ReceiptFormModal
+        open={receiptFormOpen}
+        onClose={() => {
+          setReceiptFormOpen(false);
+          setEditReceiptTarget(null);
+          setReceiptFormPreselectStudent(null);
+        }}
+        students={students}
+        editReceipt={editReceiptTarget}
+        preselectStudent={receiptFormPreselectStudent}
+        onSuccess={async ({ receipt, studentFee }) => {
+          await loadAllData();
+          setDueListRefreshKey((k) => k + 1);
+          if (!editReceiptTarget && receipt) {
+            setActiveReceipt(receipt);
+            setActiveReceiptStudent(studentFee || null);
+            setInitialPairedReceipt(null);
+            setReceiptModalOpen(true);
+          }
+        }}
       />
 
       <FeeReceiptModal

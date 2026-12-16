@@ -83,6 +83,14 @@ export const feeApi = {
     return request(`/api/fees/receipts${query ? `?${query}` : ''}`);
   },
   getReceiptDetail: (id) => request(`/api/fees/receipts/${id}`),
+  createReceipt: (body) => request('/api/fees/receipts', { method: 'POST', body: JSON.stringify(body) }),
+  updateReceipt: (id, body) => request(`/api/fees/receipts/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deleteReceipt: (id) => request(`/api/fees/receipts/${id}`, { method: 'DELETE' }),
+  bulkDeleteReceipts: (ids) =>
+    request('/api/fees/receipts/bulk-delete', {
+      method: 'POST',
+      body: JSON.stringify({ ids })
+    }),
   cancelReceipt: (id, reason) =>
     request(`/api/fees/receipts/${id}/cancel`, {
       method: 'POST',
@@ -101,6 +109,12 @@ export const feeApi = {
   },
   createInvoice: (body) => request('/api/fees/invoices', { method: 'POST', body: JSON.stringify(body) }),
   updateInvoice: (id, body) => request(`/api/fees/invoices/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deleteInvoice: (id) => request(`/api/fees/invoices/${id}`, { method: 'DELETE' }),
+  bulkDeleteInvoices: (ids) =>
+    request('/api/fees/invoices/bulk-delete', {
+      method: 'POST',
+      body: JSON.stringify({ ids })
+    }),
   payInvoice: (id, body) => request(`/api/fees/invoices/${id}/pay`, { method: 'POST', body: JSON.stringify(body) }),
   cancelInvoice: (id, reason) =>
     request(`/api/fees/invoices/${id}/cancel`, {

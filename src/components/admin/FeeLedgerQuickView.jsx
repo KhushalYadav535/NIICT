@@ -36,6 +36,8 @@ import SearchIcon from '@mui/icons-material/Search';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import CategoryIcon from '@mui/icons-material/Category';
 import NotesIcon from '@mui/icons-material/Notes';
 import adminTheme from './adminTheme';
@@ -59,6 +61,8 @@ const FeeLedgerQuickView = ({
   recentReceipts = [],
   onPaymentSuccess,
   onViewReceipt,
+  onEditReceipt,
+  onDeleteReceipt,
   onOpenFullHistory
 }) => {
   const now = new Date();
@@ -887,7 +891,12 @@ const FeeLedgerQuickView = ({
                 displayedReceipts.map((r) => (
                   <TableRow key={r._id} hover>
                     <TableCell sx={{ fontWeight: 800, color: '#1D4ED8', whiteSpace: 'nowrap' }}>
-                      {r.receiptNumber}
+                      <Box display="flex" alignItems="center" gap={0.6}>
+                        <span>{r.receiptNumber}</span>
+                        {r.status === 'cancelled' && (
+                          <Chip size="small" label="VOID" sx={{ height: 17, fontSize: '0.6rem', fontWeight: 800, bgcolor: '#FEE2E2', color: '#DC2626' }} />
+                        )}
+                      </Box>
                     </TableCell>
                     <TableCell sx={{ whiteSpace: 'nowrap', fontSize: '0.8rem', color: '#475569' }}>
                       {new Date(r.paymentDate || r.createdAt).toLocaleDateString('en-IN', {
@@ -915,7 +924,7 @@ const FeeLedgerQuickView = ({
                       {formatINR(r.totalAmount)}
                     </TableCell>
                     <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                      <Box display="flex" justifyContent="flex-end" gap={0.6} alignItems="center">
+                      <Box display="flex" justifyContent="flex-end" gap={0.5} alignItems="center">
                         <Tooltip title="Send Receipt on WhatsApp">
                           <IconButton
                             size="small"
@@ -923,6 +932,35 @@ const FeeLedgerQuickView = ({
                             sx={{ color: '#16A34A', border: '1px solid #BBF7D0', borderRadius: '8px' }}
                           >
                             <WhatsAppIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                        {onEditReceipt && (
+                          <Tooltip title="Edit Receipt">
+                            <IconButton
+                              size="small"
+                              onClick={() => onEditReceipt(r)}
+                              sx={{ color: '#1D4ED8', border: '1px solid #BFDBFE', borderRadius: '8px' }}
+                            >
+                              <EditIcon fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        )}
+                        <Tooltip title="Delete Receipt Permanently">
+                          <IconButton
+                            size="small"
+                            color="error"
+                            onClick={async () => {
+                              if (onDeleteReceipt) {
+                                await onDeleteReceipt(r);
+                              } else {
+                                if (!window.confirm(`Delete Receipt ${r.receiptNumber} permanently?`)) return;
+                                await feeApi.deleteReceipt(r._id);
+                              }
+                              if (selectedStudent) await fetchDetail(selectedStudent);
+                            }}
+                            sx={{ border: '1px solid #FECACA', borderRadius: '8px' }}
+                          >
+                            <DeleteOutlineIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>
                         <Button
