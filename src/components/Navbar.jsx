@@ -66,7 +66,7 @@ const Navbar = () => {
             />
             <div className="flex flex-col">
               <span className="text-[#245894] font-bold text-xl tracking-wide">NIICT</span>
-              <span className="text-gray-600 text-xs uppercase tracking-wider">Nihanshi Institute of Information &amp; Computer Technology</span>
+              <span className="text-gray-600 text-xs uppercase tracking-wider">NIICT Computer Institute Janghai</span>
             </div>
           </Link>
 

@@ -1,15 +1,11 @@
 /* eslint-disable react/prop-types */
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Box,
-  Button,
   Typography,
   IconButton,
   Drawer,
-  TextField,
-  InputAdornment,
-  Chip,
   Badge,
   Menu,
   MenuItem,
@@ -18,9 +14,7 @@ import {
   Divider,
   Tooltip,
   Avatar,
-  Paper,
-  ClickAwayListener,
-  CircularProgress,
+  Chip,
   useMediaQuery,
   useTheme
 } from '@mui/material';
@@ -44,7 +38,6 @@ import WorkIcon from '@mui/icons-material/Work';
 import NewspaperIcon from '@mui/icons-material/Newspaper';
 import MenuOpenIcon from '@mui/icons-material/MenuOpen';
 import MenuIcon from '@mui/icons-material/Menu';
-import SearchIcon from '@mui/icons-material/Search';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import LogoutIcon from '@mui/icons-material/Logout';
@@ -55,21 +48,24 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import AddIcon from '@mui/icons-material/Add';
 import AutoAwesomeMotionIcon from '@mui/icons-material/AutoAwesomeMotion';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import CakeIcon from '@mui/icons-material/Cake';
 import niictLogo from '../../assets/logo.jpg';
 import { feeApi } from '../../utils/feeApi';
 import { formatINR } from '../../utils/feeReceiptGenerator';
+import { getBirthdayBreakdown } from '../../utils/studentBirthdayUtils';
 
 const SIDEBAR_GROUPS = [
   {
     title: 'CENTRE',
     items: [
       { label: 'Dashboard', path: '/admin/dashboard', matchPath: '/admin/dashboard', icon: <DashboardIcon sx={{ fontSize: 18 }} /> },
-      { label: 'Students', path: '/admin/fees?view=students', matchFeeView: 'students', icon: <PeopleAltIcon sx={{ fontSize: 18 }} /> },
-      { label: 'Timetable', path: '/admin/schedules', matchPath: '/admin/schedules', icon: <CalendarMonthIcon sx={{ fontSize: 18 }} /> },
-      { label: 'Fees (Invoices)', path: '/admin/fees', matchFeeView: 'invoices', icon: <AccountBalanceWalletIcon sx={{ fontSize: 18 }} /> },
-      { label: 'Monthly Due List', path: '/admin/fees?view=dues', matchFeeView: 'dues', icon: <CalendarMonthIcon sx={{ fontSize: 18 }} /> },
+      { label: 'New Student', path: '/admin/fees?view=students', matchFeeView: 'students', icon: <PersonAddIcon sx={{ fontSize: 18 }} /> },
+      { label: 'Enquiry', path: '/admin/enquiries', matchPath: '/admin/enquiries', icon: <HowToRegIcon sx={{ fontSize: 18 }} /> },
       { label: 'Receipts (2/A4)', path: '/admin/fees?view=receipts', matchFeeView: 'receipts', icon: <ReceiptLongIcon sx={{ fontSize: 18 }} /> },
-      { label: 'Admissions', path: '/admin/dashboard', matchPath: '/admin/admissions-alias', icon: <HowToRegIcon sx={{ fontSize: 18 }} /> },
+      { label: 'Fee Ledger', path: '/admin/fees?view=ledger', matchFeeView: 'ledger', icon: <PaymentsIcon sx={{ fontSize: 18 }} /> },
+      { label: 'Monthly Due List', path: '/admin/fees?view=dues', matchFeeView: 'dues', icon: <CalendarMonthIcon sx={{ fontSize: 18 }} /> },
+      { label: 'Fees (Invoices)', path: '/admin/fees', matchFeeView: 'invoices', icon: <AccountBalanceWalletIcon sx={{ fontSize: 18 }} /> },
+      { label: 'Timetable', path: '/admin/schedules', matchPath: '/admin/schedules', icon: <CalendarMonthIcon sx={{ fontSize: 18 }} /> },
       { label: 'Add Student & Invoice', path: '/admin/fees?action=new-student', action: 'new-student', matchPath: '/admin/add-student-action', icon: <PersonAddIcon sx={{ fontSize: 18 }} /> },
       { label: 'New Invoice', path: '/admin/fees?action=new-invoice', action: 'new-invoice', matchPath: '/admin/new-invoice-action', icon: <AddIcon sx={{ fontSize: 18 }} /> },
       { label: 'Generate Invoices', path: '/admin/fees?action=generate-invoices', action: 'generate-invoices', matchPath: '/admin/generate-invoices-action', icon: <AutoAwesomeMotionIcon sx={{ fontSize: 18 }} /> },
@@ -112,51 +108,40 @@ const AdminShell = ({ children }) => {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // Global Ctrl+K Search State
-  const searchRef = useRef(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searching, setSearching] = useState(false);
-  const [searchResults, setSearchResults] = useState({ invoices: [], students: [] });
-
   // Notification Bell & Help Menus
   const [notifAnchor, setNotifAnchor] = useState(null);
   const [helpAnchor, setHelpAnchor] = useState(null);
-  const [alertsData, setAlertsData] = useState({ overdueCount: 0, overdueTotal: 0, unlinkedCount: 0, pendingFranchises: 0 });
-
-  // Ctrl + K global shortcut
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        searchRef.current?.focus();
-        setSearchOpen(true);
-      } else if (e.key === 'Escape') {
-        setSearchOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  const [alertsData, setAlertsData] = useState({
+    overdueCount: 0,
+    overdueTotal: 0,
+    unlinkedCount: 0,
+    pendingFranchises: 0,
+    birthdaysTodayCount: 0,
+    birthdayNames: ''
+  });
 
   // Refresh alert counts on route navigation
   useEffect(() => {
     let active = true;
     const fetchAlerts = async () => {
       try {
-        const [invResp, unlinked, franResp] = await Promise.all([
+        const [invResp, unlinked, stuList, franResp] = await Promise.all([
           feeApi.getInvoices().catch(() => null),
           feeApi.getUnlinkedAdmissions().catch(() => []),
+          feeApi.getStudents().catch(() => []),
           fetch(`${import.meta.env.VITE_API_BASE_URL || (import.meta.env.MODE === 'production' ? 'https://niictbackend.onrender.com' : 'http://localhost:5000')}/api/franchise`)
             .then((r) => (r.ok ? r.json() : []))
             .catch(() => [])
         ]);
         if (!active) return;
+        const { todayBirthdays } = getBirthdayBreakdown([stuList, unlinked], 0);
         setAlertsData({
           overdueCount: invResp?.kpis?.overdueCount || 0,
           overdueTotal: invResp?.kpis?.overdueTotal || 0,
           unlinkedCount: Array.isArray(unlinked) ? unlinked.length : 0,
-          pendingFranchises: Array.isArray(franResp) ? franResp.filter((f) => f.status === 'pending').length : 0
+          pendingFranchises: Array.isArray(franResp) ? franResp.filter((f) => f.status === 'pending').length : 0,
+          birthdaysTodayCount: todayBirthdays.length,
+          birthdayNames: todayBirthdays.map((b) => b.name).join(', ')
         });
       } catch {
         // ignore silent header poll failure
@@ -168,50 +153,28 @@ const AdminShell = ({ children }) => {
     };
   }, [location.pathname]);
 
-  // Live debounced search across invoices & students
-  useEffect(() => {
-    const q = searchQuery.trim();
-    if (q.length < 2) {
-      setSearchResults({ invoices: [], students: [] });
-      setSearching(false);
-      return;
-    }
-
-    let cancelled = false;
-    setSearching(true);
-    const timer = setTimeout(async () => {
-      try {
-        const [invResp, lookupResp] = await Promise.all([
-          feeApi.getInvoices({ search: q }).catch(() => ({ invoices: [] })),
-          feeApi.lookupStudents(q).catch(() => ({ feeStudents: [] }))
-        ]);
-        if (cancelled) return;
-        setSearchResults({
-          invoices: (invResp?.invoices || []).slice(0, 5),
-          students: (lookupResp?.feeStudents || []).slice(0, 5)
-        });
-      } finally {
-        if (!cancelled) setSearching(false);
-      }
-    }, 240);
-
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [searchQuery]);
-
-  const matchedModules = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return ALL_NAV_ITEMS.slice(0, 5);
-    return ALL_NAV_ITEMS.filter((item) => item.label.toLowerCase().includes(q)).slice(0, 5);
-  }, [searchQuery]);
-
   const currentFeeView = useMemo(() => {
     if (location.pathname !== '/admin/fees') return null;
     const sp = new URLSearchParams(location.search);
     return sp.get('view') || 'invoices';
   }, [location.pathname, location.search]);
+
+  const currentPageTitle = useMemo(() => {
+    if (location.pathname === '/admin/fees') {
+      const viewTitles = {
+        invoices: 'Fees & Invoices',
+        ledger: 'Fee Ledger',
+        dues: 'Monthly Due List',
+        students: 'New Student',
+        receipts: 'Official Receipts (2/A4)',
+        courses: 'Course Fee Plans',
+        reports: 'Fee Reports'
+      };
+      return viewTitles[currentFeeView] || 'Fee Management';
+    }
+    const matched = ALL_NAV_ITEMS.find((item) => !item.matchFeeView && item.matchPath === location.pathname);
+    return matched ? matched.label : 'NIICT Admin Portal';
+  }, [location.pathname, currentFeeView]);
 
   const isNavItemActive = (item) => {
     if (item.matchFeeView) {
@@ -237,7 +200,11 @@ const AdminShell = ({ children }) => {
     if (!isDesktop) setMobileOpen(false);
   };
 
-  const totalAlerts = alertsData.overdueCount + alertsData.unlinkedCount + alertsData.pendingFranchises;
+  const totalAlerts =
+    alertsData.overdueCount +
+    alertsData.unlinkedCount +
+    alertsData.pendingFranchises +
+    alertsData.birthdaysTodayCount;
 
   const renderSidebarContent = (isMini) => (
     <Box
@@ -471,11 +438,11 @@ const AdminShell = ({ children }) => {
 
       {/* Right Main Area */}
       <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        {/* Screenshot Top Header Bar */}
+        {/* Slim Top Header Bar */}
         <Box
           component="header"
           sx={{
-            height: 60,
+            height: 50,
             px: { xs: 1.5, sm: 3 },
             backgroundColor: '#FFFFFF',
             borderBottom: '1px solid #E2E8F0',
@@ -488,8 +455,8 @@ const AdminShell = ({ children }) => {
             zIndex: 1100
           }}
         >
-          {/* Left: Sidebar Toggle */}
-          <Box display="flex" alignItems="center" gap={1}>
+          {/* Left: Sidebar Toggle + Active Page Title */}
+          <Box display="flex" alignItems="center" gap={1.2}>
             <Tooltip title={isDesktop ? (collapsed ? 'Expand Sidebar' : 'Collapse Sidebar') : 'Open Menu'}>
               <IconButton
                 size="small"
@@ -503,181 +470,38 @@ const AdminShell = ({ children }) => {
                 )}
               </IconButton>
             </Tooltip>
+            <Divider orientation="vertical" flexItem sx={{ my: 1.2, display: { xs: 'none', sm: 'block' } }} />
+            <Typography
+              variant="subtitle2"
+              fontWeight={800}
+              sx={{ color: '#0F172A', fontSize: '0.92rem', letterSpacing: '-0.01em' }}
+            >
+              {currentPageTitle}
+            </Typography>
           </Box>
 
-          {/* Center: Ctrl + K Global Search */}
-          <ClickAwayListener onClickAway={() => setSearchOpen(false)}>
-            <Box sx={{ position: 'relative', flex: '0 1 440px', width: '100%' }}>
-              <TextField
-                inputRef={searchRef}
-                fullWidth
-                size="small"
-                placeholder="Search students, invoices, courses..."
-                value={searchQuery}
-                onFocus={() => setSearchOpen(true)}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setSearchOpen(true);
-                }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon sx={{ color: '#94A3B8', fontSize: 18 }} />
-                    </InputAdornment>
-                  ),
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      {searching ? (
-                        <CircularProgress size={14} sx={{ mr: 0.5 }} />
-                      ) : (
-                        <Chip
-                          size="small"
-                          label="Ctrl K"
-                          sx={{
-                            height: 20,
-                            fontSize: '0.68rem',
-                            fontWeight: 700,
-                            backgroundColor: '#FFFFFF',
-                            color: '#64748B',
-                            border: '1px solid #CBD5E1',
-                            borderRadius: '6px'
-                          }}
-                        />
-                      )}
-                    </InputAdornment>
-                  ),
-                  sx: {
-                    backgroundColor: '#F8FAFC',
-                    borderRadius: '10px',
-                    fontSize: '0.84rem',
-                    '& fieldset': { borderColor: '#E2E8F0' },
-                    '&:hover fieldset': { borderColor: '#CBD5E1' },
-                    '&.Mui-focused fieldset': { borderColor: '#2563EB' }
-                  }
-                }}
-              />
-
-              {searchOpen && (
-                <Paper
-                  elevation={8}
-                  sx={{
-                    position: 'absolute',
-                    top: 'calc(100% + 6px)',
-                    left: 0,
-                    right: 0,
-                    zIndex: 1300,
-                    borderRadius: '12px',
-                    border: '1px solid #E2E8F0',
-                    maxHeight: 380,
-                    overflowY: 'auto',
-                    p: 1
-                  }}
-                >
-                  {searchResults.invoices.length > 0 && (
-                    <Box mb={1}>
-                      <Typography variant="caption" fontWeight={800} color="#64748B" px={1.2}>
-                        INVOICES
-                      </Typography>
-                      {searchResults.invoices.map((inv) => (
-                        <MenuItem
-                          key={inv._id}
-                          onClick={() => {
-                            setSearchOpen(false);
-                            navigate(`/admin/fees?search=${encodeURIComponent(inv.invoiceNumber)}`);
-                          }}
-                          sx={{ borderRadius: '8px', py: 0.7 }}
-                        >
-                          <ListItemIcon><ReceiptLongIcon fontSize="small" color="primary" /></ListItemIcon>
-                          <ListItemText
-                            primary={`${inv.invoiceNumber} — ${inv.studentName}`}
-                            secondary={`${inv.billingMonth} • Total ${formatINR(inv.totalAmount)} • ${inv.effectiveStatus?.toUpperCase()}`}
-                            primaryTypographyProps={{ fontSize: '0.83rem', fontWeight: 700 }}
-                            secondaryTypographyProps={{ fontSize: '0.72rem' }}
-                          />
-                        </MenuItem>
-                      ))}
-                    </Box>
-                  )}
-
-                  {searchResults.students.length > 0 && (
-                    <Box mb={1}>
-                      <Typography variant="caption" fontWeight={800} color="#64748B" px={1.2}>
-                        STUDENTS (ROLL NO LOOKUP)
-                      </Typography>
-                      {searchResults.students.map((stu) => (
-                        <MenuItem
-                          key={stu._id}
-                          onClick={() => {
-                            setSearchOpen(false);
-                            navigate(`/admin/fees?view=students&roll=${encodeURIComponent(stu.rollNumber)}`);
-                          }}
-                          sx={{ borderRadius: '8px', py: 0.7 }}
-                        >
-                          <ListItemIcon><PeopleAltIcon fontSize="small" sx={{ color: '#059669' }} /></ListItemIcon>
-                          <ListItemText
-                            primary={`${stu.rollNumber} — ${stu.studentName}`}
-                            secondary={`S/O ${stu.fatherName || 'N/A'} • ${stu.courseName}`}
-                            primaryTypographyProps={{ fontSize: '0.83rem', fontWeight: 700 }}
-                            secondaryTypographyProps={{ fontSize: '0.72rem' }}
-                          />
-                        </MenuItem>
-                      ))}
-                    </Box>
-                  )}
-
-                  <Box>
-                    <Typography variant="caption" fontWeight={800} color="#64748B" px={1.2}>
-                      QUICK PAGES
-                    </Typography>
-                    {matchedModules.map((mod) => (
-                      <MenuItem
-                        key={mod.label}
-                        onClick={() => {
-                          setSearchOpen(false);
-                          navigate(mod.path);
-                        }}
-                        sx={{ borderRadius: '8px', py: 0.7 }}
-                      >
-                        <ListItemIcon sx={{ minWidth: 32, color: '#475569' }}>{mod.icon}</ListItemIcon>
-                        <ListItemText primary={mod.label} primaryTypographyProps={{ fontSize: '0.83rem', fontWeight: 600 }} />
-                      </MenuItem>
-                    ))}
-                  </Box>
-                </Paper>
-              )}
-            </Box>
-          </ClickAwayListener>
-
-          {/* Right: Quick Add Student & Invoice + Help + Alerts Bell + Brand Lockup */}
+          {/* Right: Birthday Pill + Help + Alerts Bell + Brand Lockup */}
           <Box display="flex" alignItems="center" gap={1}>
-            <Tooltip title="Direct Add New Student & Fee Invoice">
-              <Button
-                variant="contained"
-                size="small"
-                startIcon={<PersonAddIcon sx={{ fontSize: 16 }} />}
-                onClick={() => navigate('/admin/fees?action=new-student')}
-                sx={{
-                  backgroundColor: '#059669',
-                  color: '#FFFFFF',
-                  textTransform: 'none',
-                  fontWeight: 700,
-                  fontSize: '0.78rem',
-                  borderRadius: '9px',
-                  px: { xs: 1.2, sm: 1.7 },
-                  py: 0.6,
-                  boxShadow: '0 2px 8px rgba(5, 150, 105, 0.22)',
-                  whiteSpace: 'nowrap',
-                  '&:hover': { backgroundColor: '#047857' }
-                }}
-              >
-                <Box component="span" sx={{ display: { xs: 'none', md: 'inline' } }}>
-                  Add Student &amp; Invoice
-                </Box>
-                <Box component="span" sx={{ display: { xs: 'inline', md: 'none' } }}>
-                  Add
-                </Box>
-              </Button>
-            </Tooltip>
+
+            {alertsData.birthdaysTodayCount > 0 && (
+              <Tooltip title={`Today's Birthday: ${alertsData.birthdayNames} — Wish & ask for Party!`}>
+                <Chip
+                  size="small"
+                  clickable
+                  icon={<CakeIcon sx={{ fontSize: 15, color: '#E11D48 !important' }} />}
+                  label={`${alertsData.birthdaysTodayCount} Birthday Today`}
+                  onClick={() => navigate('/admin/fees?view=students')}
+                  sx={{
+                    fontWeight: 800,
+                    fontSize: '0.73rem',
+                    bgcolor: '#FFF1F2',
+                    color: '#BE123C',
+                    border: '1px solid #FDA4AF',
+                    '&:hover': { bgcolor: '#FFE4E6' }
+                  }}
+                />
+              </Tooltip>
+            )}
 
             <Tooltip title="Shortcuts & Public Site">
               <IconButton size="small" onClick={(e) => setHelpAnchor(e.currentTarget)} sx={{ color: '#64748B' }}>
@@ -741,7 +565,7 @@ const AdminShell = ({ children }) => {
         </MenuItem>
         <MenuItem onClick={() => { setHelpAnchor(null); navigate('/admin/fees'); }}>
           <ListItemIcon><ReceiptLongIcon fontSize="small" color="primary" /></ListItemIcon>
-          <ListItemText primary="Fee Invoices & 2/A4 Print" secondary="Shortcut: Ctrl + K to search" primaryTypographyProps={{ fontSize: '0.85rem', fontWeight: 600 }} secondaryTypographyProps={{ fontSize: '0.72rem' }} />
+          <ListItemText primary="Fee Invoices & 2/A4 Print" secondary="Manage billing & receipts" primaryTypographyProps={{ fontSize: '0.85rem', fontWeight: 600 }} secondaryTypographyProps={{ fontSize: '0.72rem' }} />
         </MenuItem>
       </Menu>
 
@@ -780,6 +604,20 @@ const AdminShell = ({ children }) => {
             primary={`${alertsData.unlinkedCount} Online Admission${alertsData.unlinkedCount === 1 ? '' : 's'}`}
             secondary={alertsData.unlinkedCount > 0 ? 'Ready to import into Fees' : 'All admissions linked'}
             primaryTypographyProps={{ fontSize: '0.84rem', fontWeight: 700 }}
+            secondaryTypographyProps={{ fontSize: '0.73rem' }}
+          />
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            setNotifAnchor(null);
+            navigate('/admin/fees?view=students');
+          }}
+        >
+          <ListItemIcon><CakeIcon fontSize="small" sx={{ color: '#E11D48' }} /></ListItemIcon>
+          <ListItemText
+            primary={`${alertsData.birthdaysTodayCount} Birthday${alertsData.birthdaysTodayCount === 1 ? '' : 's'} Today`}
+            secondary={alertsData.birthdaysTodayCount > 0 ? alertsData.birthdayNames : 'No student birthdays today'}
+            primaryTypographyProps={{ fontSize: '0.84rem', fontWeight: 700, color: alertsData.birthdaysTodayCount > 0 ? '#BE123C' : '#0F172A' }}
             secondaryTypographyProps={{ fontSize: '0.73rem' }}
           />
         </MenuItem>

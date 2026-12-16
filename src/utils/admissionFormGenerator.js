@@ -82,7 +82,7 @@ export const normalizeAdmissionRecord = (rec = {}) => {
     aadhaarNumber: (rec.aadhaarNumber || '').replace(/\D/g, '').slice(0, 12),
     photo: rec.image || rec.photo || '',
     centerName: rec.centerName || 'NIICT Janghai',
-    admissionFee: rec.admissionFeeAmount ?? rec.admissionFee?.total ?? rec.admissionFee ?? '',
+    admissionFee: rec.admissionFeeAmount ?? rec.admissionFeeTotal ?? rec.admissionFee?.total ?? rec.admissionFee ?? '',
     admissionMonth: derivedMonth
   };
 };
@@ -389,7 +389,7 @@ export const generateAdmissionFormHtml = (record = {}, options = {}) => {
         <div class="header">
           ${data.rollNumber && !isBlank ? `<div class="roll-tag">Roll No: ${escapeHtml(data.rollNumber)}</div>` : ''}
           <div class="brand">NIICT</div>
-          <div class="sub-brand">COMPUTER INSTITUTE OF IT MANAGEMENT</div>
+          <div class="sub-brand">NIICT COMPUTER INSTITUTE JANGHAI</div>
           <div class="reg-line">Udyam Registration No.: UP-03-0008358 &nbsp;|&nbsp; ISO 9001:2015 Certified Institute</div>
         </div>
 
@@ -489,7 +489,7 @@ export const generateAdmissionFormHtml = (record = {}, options = {}) => {
         </div>
 
         <p class="decl-text">
-          I hereby declare that the details furnished above are true and correct to the best of my knowledge and belief and undertake to inform you of any changes therein, immediately. In case any of the above information is found to be false or misleading or misrepresenting, I am aware that I may be held liable for it. I hereby authorize sharing of the information furnished on this form with the NIICT Computer Institute, Janghai.
+          I hereby declare that the details furnished above are true and correct to the best of my knowledge and belief and undertake to inform you of any changes therein, immediately. In case any of the above information is found to be false or misleading or misrepresenting, I am aware that I may be held liable for it. I hereby authorize sharing of the information furnished on this form with NIICT Computer Institute Janghai.
         </p>
 
         <div class="hindi-note">

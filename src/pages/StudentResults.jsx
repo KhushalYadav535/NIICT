@@ -186,7 +186,7 @@ const StudentResults = () => {
                 <img src={niictLogo} alt="NIICT" className="w-16 h-16 rounded-xl object-cover border border-slate-200" />
                 <div>
                   <h2 className="text-xl font-black text-indigo-950 uppercase">
-                    Nihanshi Institute of Information &amp; Computer Technology
+                    NIICT Computer Institute Janghai
                   </h2>
                   <p className="text-xs text-slate-500 font-semibold">
                     ISO 9001:2015 Certified &bull; {activeTab === 'semester' ? 'Semester Statement of Marks' : 'Final Statement of Marks'}

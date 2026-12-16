@@ -22,10 +22,9 @@ const AboutSection = () => {
               About <span className="text-[#245894]">NIICT</span>
             </h2>
             <p className="text-gray-600 leading-relaxed mb-4 text-justify">
-              <strong>NIICT</strong> (Nihanshi Institute of Information &amp;
-              Computer Technology) is a unit of <strong>NIICT DIGITAL EDUCATION INSTITUTE</strong>.
-              We are a registered educational organization under the Ministry of Corporate
-              Affairs Government of India. We are an ISO 9001:2015 CERTIFIED Educational
+              <strong>NIICT Computer Institute Janghai</strong> is an ISO 9001:2015 certified and MSME registered educational organization.
+              We are a registered educational organization under the Ministry of MSME, Government
+              of India (Udyam Regd. No.: UP-03-0008358). We are an ISO 9001:2015 CERTIFIED Educational
               organization, providing Teacher's Training and IT courses all over India,
               with the help &amp; cooperation of educational experts with a view to train
               unemployed educated youth.

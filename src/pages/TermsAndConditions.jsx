@@ -34,7 +34,7 @@ function TermsAndConditions() {
     {
       icon: <FileText size={24} />,
       title: '1. Acceptance of Terms',
-      content: `By accessing and using the NIICT (Nihanshi Institute of Information and Computer Technology) website and services, you accept and agree to be bound by the terms and conditions outlined in this document. If you do not agree with any part of these terms, you must not use our services.
+      content: `By accessing and using the NIICT Computer Institute Janghai website and services, you accept and agree to be bound by the terms and conditions outlined in this document. If you do not agree with any part of these terms, you must not use our services.
 
 These terms apply to all visitors, users, students, and others who access or use our services. We reserve the right to modify these terms at any time, and your continued use of our services constitutes acceptance of such modifications.`
     },
@@ -235,7 +235,7 @@ We encourage you to review these terms periodically. Material changes will be co
       title: '15. Contact Information',
       content: `For questions, concerns, or inquiries regarding these terms and conditions, please contact us:
 
-NIICT (Nihanshi Institute of Information and Computer Technology)
+NIICT Computer Institute Janghai
 Address: Janghai Station Road, Besides Nagrik Degree College, Janghai Jaunpur (U.P)
 Email: niict01@gmail.com
 Phone: +91 8182838680

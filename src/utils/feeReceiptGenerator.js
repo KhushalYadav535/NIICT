@@ -142,7 +142,7 @@ const buildReceiptCardHtml = (receipt = {}, studentFee = null) => {
   return `
     <div class="border-frame ${isCancelled ? 'is-cancelled' : ''}">
       <div class="watermark ${isCancelled ? 'wm-cancelled' : ''}">
-        ${isCancelled ? 'CANCELLED RECEIPT' : 'NIICT COMPUTER INSTITUTE'}
+        ${isCancelled ? 'CANCELLED RECEIPT' : 'NIICT COMPUTER INSTITUTE JANGHAI'}
       </div>
 
       <div class="content">
@@ -153,10 +153,10 @@ const buildReceiptCardHtml = (receipt = {}, studentFee = null) => {
               <img src="${NIICT_LOGO_DATA_URI}" alt="NIICT Logo" />
             </td>
             <td class="title-cell">
-              <div class="hindi-name">NIICT सूचना प्रौद्योगिकी एवं कम्प्यूटर प्रबंधन संस्थान</div>
-              <div class="inst-name">NIICT Institute of Information &amp; Computer Technology</div>
-              <div class="inst-sub">Regd. Ministry of Corporate Affairs Govt. of India &bull; An ISO 9001:2015 Certified Organization</div>
-              <div class="inst-contact">Janghai Station Road, Jaunpur (U.P.) - 222201 &bull; Helpline: +91 81828 38680 &bull; www.niict.in</div>
+              <div class="hindi-name">एनआईआईसीटी कंप्यूटर इंस्टीट्यूट जंघई</div>
+              <div class="inst-name">NIICT Computer Institute Janghai</div>
+              <div class="inst-sub">Regd. Ministry of MSME, Govt. of India (Udyam: UP-03-0008358) &bull; An ISO 9001:2015 Certified Organization</div>
+              <div class="inst-contact">Janghai, Prayagraj (U.P.) - 212401 &bull; Helpline: +91 81828 38680 &bull; www.niict.in</div>
             </td>
             <td class="qr-cell">
               <div class="qr-box">
@@ -281,7 +281,7 @@ const buildReceiptCardHtml = (receipt = {}, studentFee = null) => {
                   <img src="${NIICT_SEAL_DATA_URI}" alt="Institute Seal" style="max-height:24px; max-width:48px; object-fit:contain; opacity:0.9;" />
                 </div>
                 <div class="sign-line">Official Institute Seal</div>
-                <div class="sign-sub">NIICT Computer Institute</div>
+                <div class="sign-sub">NIICT Computer Institute Janghai</div>
               </td>
               <td>
                 <div class="sign-area">
@@ -294,7 +294,7 @@ const buildReceiptCardHtml = (receipt = {}, studentFee = null) => {
           </table>
 
           <div class="footer-note">
-            Computer Generated Official Receipt &bull; Fees once paid are non-refundable &bull; NIICT Computer Institute, Janghai, Jaunpur (U.P.) &bull; www.niict.in
+            Computer Generated Official Receipt &bull; Fees once paid are non-refundable &bull; NIICT Computer Institute Janghai, Prayagraj (U.P.) &bull; www.niict.in
           </div>
         </div>
       </div>
@@ -830,20 +830,20 @@ const renderPdfReceiptSlot = (doc, receipt = {}, studentFee = null, topY = 6) =>
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
   doc.setTextColor(17, 24, 39);
-  doc.text('NIICT INSTITUTE OF INFORMATION & COMPUTER TECHNOLOGY', pageW / 2 + 5, topY + 7, { align: 'center' });
+  doc.text('NIICT COMPUTER INSTITUTE JANGHAI', pageW / 2 + 5, topY + 7, { align: 'center' });
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(6.8);
   doc.setTextColor(55, 65, 81);
   doc.text(
-    'Regd. Ministry of Corporate Affairs Govt. of India  |  An ISO 9001:2015 Certified Organization',
+    'Regd. Ministry of MSME, Govt. of India (Udyam: UP-03-0008358)  |  An ISO 9001:2015 Certified Organization',
     pageW / 2 + 5,
     topY + 10.8,
     { align: 'center' }
   );
   doc.setTextColor(17, 24, 39);
   doc.text(
-    'Janghai Station Road, Jaunpur (U.P.) - 222201  |  Helpline: +91 81828 38680  |  www.niict.in',
+    'Janghai, Prayagraj (U.P.) - 212401  |  Helpline: +91 81828 38680  |  www.niict.in',
     pageW / 2 + 5,
     topY + 14.3,
     { align: 'center' }
@@ -1003,7 +1003,7 @@ const renderPdfReceiptSlot = (doc, receipt = {}, studentFee = null, topY = 6) =>
   doc.setFontSize(6.2);
   doc.setTextColor(100, 116, 139);
   doc.text(
-    'Computer Generated Official Receipt  |  Fees once paid are non-refundable  |  NIICT Computer Institute, Janghai, Jaunpur (U.P.)',
+    'Computer Generated Official Receipt  |  Fees once paid are non-refundable  |  NIICT Computer Institute Janghai, Prayagraj (U.P.)',
     pageW / 2,
     topY + 134.8,
     { align: 'center' }
@@ -1087,7 +1087,7 @@ export const buildWhatsAppSummaryText = (receipt = {}) => {
     .join('\n');
 
   return [
-    `*NIICT Computer Institute - Official Fee Receipt*`,
+    `*NIICT Computer Institute Janghai - Official Fee Receipt*`,
     `Receipt No: *${receipt.receiptNumber}*`,
     `Roll No: *${receipt.rollNumber}*`,
     `Student: *${receipt.studentName}*${receipt.fatherName ? ` (S/O ${receipt.fatherName})` : ''}`,
@@ -1103,7 +1103,7 @@ export const buildWhatsAppSummaryText = (receipt = {}) => {
       : `Balance Status: *All Clear ✓*`,
     `Collected By: *${receipt.collectedBy || 'Admin Office'}*`,
     ``,
-    `Thank you! - NIICT Janghai (www.niict.in)`
+    `Thank you! - NIICT Janghai, Prayagraj (www.niict.in)`
   ].join('\n');
 };
 
@@ -1115,7 +1115,7 @@ export const buildMonthlyDueWhatsAppText = (studentRow = {}, targetMonth = '') =
     : '';
 
   const lines = [
-    `*NIICT Computer Institute - Monthly Fee Statement*`,
+    `*NIICT Computer Institute Janghai - Monthly Fee Statement*`,
     `Month: *${targetMonth}*`,
     `Student: *${studentRow.studentName}* (${studentRow.rollNumber})`,
     studentRow.fatherName ? `S/O: ${studentRow.fatherName}` : null,
@@ -1179,8 +1179,8 @@ export const openMonthlyDueRegisterPrintWindow = (report = {}, filteredRows = nu
     <div class="hdr-left">
       <img src="${NIICT_LOGO_DATA_URI}" alt="NIICT" />
       <div>
-        <div class="inst">NIICT COMPUTER INSTITUTE — STUDENT-WISE MONTHLY FEE DUE REGISTER</div>
-        <div class="sub">Janghai Station Road, Jaunpur (U.P.) &bull; Official Monthly Fee &amp; Arrears Ledger</div>
+        <div class="inst">NIICT COMPUTER INSTITUTE JANGHAI — STUDENT-WISE MONTHLY FEE DUE REGISTER</div>
+        <div class="sub">Janghai, Prayagraj (U.P.) - 212401 &bull; Official Monthly Fee &amp; Arrears Ledger</div>
       </div>
     </div>
     <div class="hdr-right">

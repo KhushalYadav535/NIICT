@@ -491,7 +491,7 @@ const PendingStudent = () => {
           <select
             value={selectedSession}
             onChange={(e) => setSelectedSession(e.target.value)}
-            className="px-3 py-1.5 border border-gray-300 rounded text-sm bg-white"
+            className="pl-3.5 pr-9 py-2 border border-slate-300 rounded-xl text-sm bg-white"
           >
             <option value="">All Sessions</option>
             <option value="2024-25">2024-25</option>
@@ -515,7 +515,7 @@ const PendingStudent = () => {
         <div className="p-4 flex flex-wrap justify-between items-center gap-4">
           <div className="flex items-center gap-2 text-sm text-gray-700">
             <span>Show</span>
-            <select value={entriesLimit} onChange={(e) => setEntriesLimit(Number(e.target.value))} className="px-2 py-1.5 border border-gray-300 rounded text-sm focus:outline-none">
+            <select value={entriesLimit} onChange={(e) => setEntriesLimit(Number(e.target.value))} className="pl-3 pr-8 py-1.5 border border-slate-300 rounded-xl text-sm">
               <option value="10">10</option>
               <option value="25">25</option>
               <option value="50">50</option>
@@ -525,7 +525,7 @@ const PendingStudent = () => {
           </div>
           <div className="flex items-center gap-2 text-sm text-gray-700">
             <span>Search:</span>
-            <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Name, ID, mobile..." className="px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:border-blue-400" />
+            <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Name, ID, mobile..." className="px-3.5 py-1.5 border border-slate-300 rounded-xl text-sm" />
           </div>
         </div>
 
@@ -670,74 +670,74 @@ const PendingStudent = () => {
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Student Name</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Student Name</label>
                   <input 
                     type="text"
                     value={editingStudent.studentName}
                     onChange={(e) => setEditingStudent({...editingStudent, studentName: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Session</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Session</label>
                   <input 
                     type="text"
                     value={editingStudent.session}
                     onChange={(e) => setEditingStudent({...editingStudent, session: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Course</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Course</label>
                   <input 
                     type="text"
                     value={editingStudent.courseInterest || ''}
                     onChange={(e) => setEditingStudent({...editingStudent, courseInterest: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Mobile</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Mobile</label>
                   <input 
                     type="text"
                     value={editingStudent.mobile}
                     onChange={(e) => setEditingStudent({...editingStudent, mobile: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Email</label>
                   <input 
                     type="email"
                     value={editingStudent.email}
                     onChange={(e) => setEditingStudent({...editingStudent, email: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Father&rsquo;s Name</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Father&rsquo;s Name</label>
                   <input 
                     type="text"
                     value={editingStudent.fatherName || ''}
                     onChange={(e) => setEditingStudent({...editingStudent, fatherName: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Mother&rsquo;s Name</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Mother&rsquo;s Name</label>
                   <input 
                     type="text"
                     value={editingStudent.motherName || ''}
                     onChange={(e) => setEditingStudent({...editingStudent, motherName: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Address</label>
                   <textarea
                     value={editingStudent.address || ''}
                     onChange={(e) => setEditingStudent({...editingStudent, address: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
                     rows={2}
                   />
                 </div>

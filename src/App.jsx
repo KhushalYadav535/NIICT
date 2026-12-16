@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { ThemeProvider } from '@mui/material/styles';
+import muiTheme from './theme/muiTheme';
 import TopBar from './components/TopBar';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -34,6 +36,7 @@ import TestManagement from './components/admin/TestManagement';
 import ScheduleManagement from './components/admin/ScheduleManagement';
 import DoubtManagement from './components/admin/DoubtManagement';
 import FeeManagement from './components/admin/FeeManagement';
+import EnquiryManagement from './components/admin/EnquiryManagement';
 import PrintAdmission from './components/admin/PrintAdmission';
 import AdminLogin from './pages/AdminLogin';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -93,6 +96,7 @@ function AppContent() {
       <Route path="/admin/schedules" element={<ProtectedRoute><ScheduleManagement /></ProtectedRoute>} />
       <Route path="/admin/doubts" element={<ProtectedRoute><DoubtManagement /></ProtectedRoute>} />
       <Route path="/admin/fees" element={<ProtectedRoute><FeeManagement /></ProtectedRoute>} />
+      <Route path="/admin/enquiries" element={<ProtectedRoute><EnquiryManagement /></ProtectedRoute>} />
     </Routes>
   );
 
@@ -109,9 +113,11 @@ function AppContent() {
 
 function App() {
   return (
-    <Router>
-      <AppContent />
-    </Router>
+    <ThemeProvider theme={muiTheme}>
+      <Router>
+        <AppContent />
+      </Router>
+    </ThemeProvider>
   );
 }
 

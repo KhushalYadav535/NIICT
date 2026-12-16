@@ -321,78 +321,393 @@ const MonthlyDueList = ({
 
   return (
     <Box display="flex" flexDirection="column" gap={2}>
-      {/* Top Month & Start-of-Month Controls Card */}
+      {bannerMsg && (
+        <Alert severity="success" onClose={() => setBannerMsg('')} sx={{ borderRadius: '10px' }}>
+          {bannerMsg}
+        </Alert>
+      )}
+      {error && (
+        <Alert severity="error" onClose={() => setError('')} sx={{ borderRadius: '10px' }}>
+          {error}
+        </Alert>
+      )}
+
+      {/* TOP 4 EQUAL-SIZE KPI CARDS MATCHING FEE MANAGEMENT DASHBOARD */}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: '1fr',
+            sm: 'repeat(2, minmax(0, 1fr))',
+            md: 'repeat(4, minmax(185px, 230px))'
+          },
+          justifyContent: { xs: 'stretch', md: 'space-between' },
+          gap: { xs: 1.5, md: 2.5 }
+        }}
+      >
+        {/* 1. All Clear (Green) */}
+        <Card
+          elevation={0}
+          onClick={() => { setStatusFilter((p) => (p === 'clear' ? 'All' : 'clear')); setPage(1); }}
+          sx={{
+            height: '100%',
+            borderRadius: '12px',
+            border: statusFilter === 'clear' ? '2.5px solid #0F172A' : '2px solid #064E3B',
+            outline: '1.5px solid rgba(255,255,255,0.38)',
+            outlineOffset: '-5px',
+            background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+            boxShadow: '0 6px 14px -4px rgba(5, 150, 105, 0.35)',
+            cursor: 'pointer',
+            transition: 'transform 0.15s ease',
+            '&:hover': { transform: 'translateY(-2px)' }
+          }}
+        >
+          <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+            <Box display="flex" justifyContent="space-between" alignItems="center" gap={1}>
+              <Typography
+                variant="h5"
+                component="div"
+                sx={{ fontSize: { xs: '1.22rem', lg: '1.42rem' }, fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 }}
+              >
+                {summary.clearCount} / {summary.totalStudents}
+              </Typography>
+              <Chip
+                size="small"
+                label={`${summary.bothMonthsDueCount} both due`}
+                sx={{
+                  height: 21,
+                  fontWeight: 700,
+                  fontSize: '0.68rem',
+                  backgroundColor: 'rgba(255,255,255,0.22)',
+                  color: '#FFFFFF',
+                  border: '1px solid rgba(255,255,255,0.45)',
+                  flexShrink: 0
+                }}
+              />
+            </Box>
+            <Typography variant="subtitle2" component="div" sx={{ fontWeight: 700, fontSize: '0.84rem', color: '#FFFFFF', mt: 0.6 }}>
+              All Clear
+            </Typography>
+            <Typography variant="caption" component="div" sx={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.71rem', lineHeight: 1.3, mt: 0.25 }}>
+              Students with zero pending dues.
+            </Typography>
+          </CardContent>
+        </Card>
+
+        {/* 2. Grand Total Receivable (Blue) */}
+        <Card
+          elevation={0}
+          onClick={() => { setStatusFilter((p) => (p === 'due_only' ? 'All' : 'due_only')); setPage(1); }}
+          sx={{
+            height: '100%',
+            borderRadius: '12px',
+            border: statusFilter === 'due_only' ? '2.5px solid #0F172A' : '2px solid #1E3A8A',
+            outline: '1.5px solid rgba(255,255,255,0.38)',
+            outlineOffset: '-5px',
+            background: 'linear-gradient(135deg, #2563EB 0%, #1E40AF 100%)',
+            boxShadow: '0 6px 14px -4px rgba(37, 99, 235, 0.35)',
+            cursor: 'pointer',
+            transition: 'transform 0.15s ease',
+            '&:hover': { transform: 'translateY(-2px)' }
+          }}
+        >
+          <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+            <Box display="flex" justifyContent="space-between" alignItems="center" gap={1}>
+              <Typography
+                variant="h5"
+                component="div"
+                sx={{ fontSize: { xs: '1.22rem', lg: '1.42rem' }, fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 }}
+              >
+                {formatINR(summary.grandTotalDue)}
+              </Typography>
+              <Chip
+                size="small"
+                label={`${summary.studentsWithDue} due`}
+                sx={{
+                  height: 21,
+                  fontWeight: 700,
+                  fontSize: '0.68rem',
+                  backgroundColor: 'rgba(255,255,255,0.22)',
+                  color: '#FFFFFF',
+                  border: '1px solid rgba(255,255,255,0.45)',
+                  flexShrink: 0
+                }}
+              />
+            </Box>
+            <Typography variant="subtitle2" component="div" sx={{ fontWeight: 700, fontSize: '0.84rem', color: '#FFFFFF', mt: 0.6 }}>
+              Total Receivable
+            </Typography>
+            <Typography variant="caption" component="div" sx={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.71rem', lineHeight: 1.3, mt: 0.25 }}>
+              Previous arrears + current month due.
+            </Typography>
+          </CardContent>
+        </Card>
+
+        {/* 3. Current Month Due (Amber) */}
+        <Card
+          elevation={0}
+          onClick={() => { setStatusFilter((p) => (p === 'current_due' ? 'All' : 'current_due')); setPage(1); }}
+          sx={{
+            height: '100%',
+            borderRadius: '12px',
+            border: statusFilter === 'current_due' ? '2.5px solid #0F172A' : '2px solid #78350F',
+            outline: '1.5px solid rgba(255,255,255,0.38)',
+            outlineOffset: '-5px',
+            background: 'linear-gradient(135deg, #D97706 0%, #B45309 100%)',
+            boxShadow: '0 6px 14px -4px rgba(217, 119, 6, 0.35)',
+            cursor: 'pointer',
+            transition: 'transform 0.15s ease',
+            '&:hover': { transform: 'translateY(-2px)' }
+          }}
+        >
+          <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+            <Box display="flex" justifyContent="space-between" alignItems="center" gap={1}>
+              <Typography
+                variant="h5"
+                component="div"
+                sx={{ fontSize: { xs: '1.22rem', lg: '1.42rem' }, fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 }}
+              >
+                {formatINR(summary.totalCurrentMonthDue)}
+              </Typography>
+              <Chip
+                size="small"
+                label={`Paid: ${formatINR(summary.totalCurrentMonthCollected)}`}
+                sx={{
+                  height: 21,
+                  fontWeight: 700,
+                  fontSize: '0.68rem',
+                  backgroundColor: 'rgba(255,255,255,0.22)',
+                  color: '#FFFFFF',
+                  border: '1px solid rgba(255,255,255,0.45)',
+                  flexShrink: 0
+                }}
+              />
+            </Box>
+            <Typography variant="subtitle2" component="div" sx={{ fontWeight: 700, fontSize: '0.84rem', color: '#FFFFFF', mt: 0.6 }}>
+              Current ({billingMonthLabel})
+            </Typography>
+            <Typography variant="caption" component="div" sx={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.71rem', lineHeight: 1.3, mt: 0.25 }}>
+              Billed: {formatINR(summary.totalCurrentMonthBilled)} for month.
+            </Typography>
+          </CardContent>
+        </Card>
+
+        {/* 4. Previous Months Arrears (Red) */}
+        <Card
+          elevation={0}
+          onClick={() => { setStatusFilter((p) => (p === 'defaulter' ? 'All' : 'defaulter')); setPage(1); }}
+          sx={{
+            height: '100%',
+            borderRadius: '12px',
+            border: statusFilter === 'defaulter' ? '2.5px solid #0F172A' : '2px solid #7F1D1D',
+            outline: '1.5px solid rgba(255,255,255,0.38)',
+            outlineOffset: '-5px',
+            background: 'linear-gradient(135deg, #DC2626 0%, #991B1B 100%)',
+            boxShadow: '0 6px 14px -4px rgba(220, 38, 38, 0.35)',
+            cursor: 'pointer',
+            transition: 'transform 0.15s ease',
+            '&:hover': { transform: 'translateY(-2px)' }
+          }}
+        >
+          <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+            <Box display="flex" justifyContent="space-between" alignItems="center" gap={1}>
+              <Typography
+                variant="h5"
+                component="div"
+                sx={{ fontSize: { xs: '1.22rem', lg: '1.42rem' }, fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 }}
+              >
+                {formatINR(summary.totalPreviousDue)}
+              </Typography>
+              <Chip
+                size="small"
+                label={`${summary.defaulterCount} students`}
+                sx={{
+                  height: 21,
+                  fontWeight: 700,
+                  fontSize: '0.68rem',
+                  backgroundColor: 'rgba(255,255,255,0.22)',
+                  color: '#FFFFFF',
+                  border: '1px solid rgba(255,255,255,0.45)',
+                  flexShrink: 0
+                }}
+              />
+            </Box>
+            <Typography variant="subtitle2" component="div" sx={{ fontWeight: 700, fontSize: '0.84rem', color: '#FFFFFF', mt: 0.6 }}>
+              Previous Arrears
+            </Typography>
+            <Typography variant="caption" component="div" sx={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.71rem', lineHeight: 1.3, mt: 0.25 }}>
+              Unpaid balance from prior months.
+            </Typography>
+          </CardContent>
+        </Card>
+      </Box>
+
+      {/* Compact Control & Filter Bar (Below KPI Cards) */}
       <Paper
         elevation={0}
         sx={{
-          p: 2,
-          borderRadius: '14px',
-          border: '1px solid #CBD5E1',
+          p: 1.4,
+          borderRadius: '12px',
+          border: '1px solid #E2E8F0',
           backgroundColor: '#FFFFFF',
           display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 2
+          flexDirection: 'column',
+          gap: 1.1
         }}
       >
-        <Box display="flex" flexWrap="wrap" alignItems="center" gap={1.5}>
-          <Box>
-            <Typography variant="subtitle1" fontWeight={800} color="#0F172A">
-              Student-Wise Monthly Due Register ({billingMonthLabel})
-            </Typography>
-            <Typography variant="caption" color="#64748B">
-              हर महीने के स्टार्टिंग में पिछले बकाया + करंट महीने की फीस और कुल बाकी राशि की पूरी छात्र-वार लिस्ट।
-            </Typography>
-          </Box>
+        <Box display="flex" flexWrap="wrap" gap={1} alignItems="center">
+          <TextField
+            size="small"
+            placeholder="Search roll no, student, father, phone..."
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon sx={{ color: '#94A3B8', fontSize: 18 }} />
+                </InputAdornment>
+              )
+            }}
+            sx={{ flex: '1 1 220px', ...adminTheme.inputSx }}
+          />
 
-          <Box display="flex" gap={1} alignItems="center" ml={{ md: 1 }}>
-            <FormControl size="small" sx={{ minWidth: 92, ...adminTheme.inputSx }}>
-              <Select
-                value={selectedMonth}
-                onChange={(e) => {
-                  setSelectedMonth(e.target.value);
-                  setPage(1);
-                }}
-              >
-                {MONTHS.map((m) => <MenuItem key={m} value={m}>{m}</MenuItem>)}
-              </Select>
-            </FormControl>
+          <FormControl size="small" sx={{ minWidth: 84, ...adminTheme.inputSx }}>
+            <Select
+              value={selectedMonth}
+              onChange={(e) => {
+                setSelectedMonth(e.target.value);
+                setPage(1);
+              }}
+            >
+              {MONTHS.map((m) => <MenuItem key={m} value={m}>{m}</MenuItem>)}
+            </Select>
+          </FormControl>
 
-            <FormControl size="small" sx={{ minWidth: 88, ...adminTheme.inputSx }}>
-              <Select
-                value={selectedYear}
-                onChange={(e) => {
-                  setSelectedYear(Number(e.target.value));
-                  setPage(1);
-                }}
-              >
-                {YEARS.map((y) => <MenuItem key={y} value={y}>{y}</MenuItem>)}
-              </Select>
-            </FormControl>
+          <FormControl size="small" sx={{ minWidth: 84, ...adminTheme.inputSx }}>
+            <Select
+              value={selectedYear}
+              onChange={(e) => {
+                setSelectedYear(Number(e.target.value));
+                setPage(1);
+              }}
+            >
+              {YEARS.map((y) => <MenuItem key={y} value={y}>{y}</MenuItem>)}
+            </Select>
+          </FormControl>
 
-            <Tooltip title="Refresh List">
-              <IconButton size="small" onClick={loadReport} sx={{ border: '1px solid #CBD5E1' }}>
-                <RefreshIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          </Box>
-        </Box>
+          <FormControl size="small" sx={{ minWidth: 155, ...adminTheme.inputSx }}>
+            <Select value={courseFilter} onChange={(e) => { setCourseFilter(e.target.value); setPage(1); }}>
+              <MenuItem value="All">All Courses</MenuItem>
+              {(report?.distinctCourses || []).map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+            </Select>
+          </FormControl>
 
-        <Box display="flex" flexWrap="wrap" alignItems="center" gap={1.2}>
-          <Paper
-            elevation={0}
+          <FormControl size="small" sx={{ minWidth: 175, ...adminTheme.inputSx }}>
+            <Select value={sortBy} onChange={(e) => { setSortBy(e.target.value); setPage(1); }}>
+              <MenuItem value="priority">Sort: Defaulters First</MenuItem>
+              <MenuItem value="total_desc">Highest Total Due</MenuItem>
+              <MenuItem value="prev_desc">Highest Prev Arrears</MenuItem>
+              <MenuItem value="name_asc">Student Name (A–Z)</MenuItem>
+              <MenuItem value="roll_asc">Roll Number</MenuItem>
+            </Select>
+          </FormControl>
+
+          <Button
+            size="small"
+            variant="contained"
+            disabled={generating}
+            startIcon={generating ? <CircularProgress size={14} color="inherit" /> : <AutoAwesomeMotionIcon />}
+            onClick={() => handleGenerateMonthBills(null)}
             sx={{
-              px: 1.3,
-              py: 0.4,
-              borderRadius: '10px',
-              border: '1px solid #E2E8F0',
-              backgroundColor: '#F8FAFC',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1
+              textTransform: 'none',
+              fontWeight: 700,
+              borderRadius: '8px',
+              backgroundColor: summary.pendingBillingCount > 0 ? '#D97706' : '#2563EB',
+              '&:hover': { backgroundColor: summary.pendingBillingCount > 0 ? '#B45309' : '#1D4ED8' }
             }}
           >
+            {summary.pendingBillingCount > 0
+              ? `Generate Bills (${summary.pendingBillingCount})`
+              : 'Sync Month Bills'}
+          </Button>
+
+          <Tooltip title="Print A4 Due Register">
+            <span>
+              <IconButton
+                size="small"
+                onClick={() => openMonthlyDueRegisterPrintWindow(report, filteredStudents)}
+                disabled={filteredStudents.length === 0}
+                sx={{ border: '1px solid #CBD5E1', borderRadius: '8px' }}
+              >
+                <PrintIcon fontSize="small" />
+              </IconButton>
+            </span>
+          </Tooltip>
+
+          <Tooltip title="Copy Due Summary">
+            <span>
+              <IconButton
+                size="small"
+                onClick={handleCopyDueSummary}
+                disabled={filteredStudents.length === 0}
+                sx={{ border: '1px solid #CBD5E1', borderRadius: '8px' }}
+              >
+                <ContentCopyIcon fontSize="small" />
+              </IconButton>
+            </span>
+          </Tooltip>
+
+          <Tooltip title="Export CSV (Excel)">
+            <span>
+              <IconButton
+                size="small"
+                onClick={handleExportCsv}
+                disabled={filteredStudents.length === 0}
+                sx={{ border: '1px solid #CBD5E1', borderRadius: '8px' }}
+              >
+                <FileDownloadIcon fontSize="small" />
+              </IconButton>
+            </span>
+          </Tooltip>
+
+          <Tooltip title="Refresh List">
+            <IconButton size="small" onClick={loadReport} sx={{ border: '1px solid #CBD5E1', borderRadius: '8px' }}>
+              <RefreshIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        </Box>
+
+        <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
+          <Box display="flex" gap={0.7} flexWrap="wrap" alignItems="center">
+            {[
+              { key: 'All', label: `All (${summary.totalStudents})` },
+              { key: 'due_only', label: `Pending Only (${summary.studentsWithDue})` },
+              { key: 'both_due', label: `Prev + Curr (${summary.bothMonthsDueCount})` },
+              { key: 'defaulter', label: `Has Arrears (${summary.defaulterCount})` },
+              { key: 'current_due', label: `Current Only (${summary.currentOnlyCount})` },
+              { key: 'not_billed', label: `Not Billed (${summary.pendingBillingCount})` },
+              { key: 'clear', label: `All Clear (${summary.clearCount})` }
+            ].map((pill) => {
+              const active = statusFilter === pill.key;
+              return (
+                <Chip
+                  key={pill.key}
+                  label={pill.label}
+                  size="small"
+                  onClick={() => { setStatusFilter(pill.key); setPage(1); }}
+                  sx={{
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    backgroundColor: active ? '#0F2B6B' : '#F1F5F9',
+                    color: active ? '#FFFFFF' : '#334155',
+                    '&:hover': { backgroundColor: active ? '#1E3A8A' : '#E2E8F0' }
+                  }}
+                />
+              );
+            })}
+          </Box>
+
+          <Box display="flex" alignItems="center" gap={1}>
             <FormControlLabel
               sx={{ m: 0 }}
               control={
@@ -406,296 +721,25 @@ const MonthlyDueList = ({
               }
               label={
                 <Typography variant="caption" fontWeight={700} color="#334155">
-                  Auto-Bill 1st of Month
+                  Auto-Bill 1st
                 </Typography>
               }
             />
-            <FormControl size="small" sx={{ minWidth: 86 }}>
+            <FormControl size="small" sx={{ minWidth: 88 }}>
               <Select
                 value={settings.monthlyDueDay || 10}
                 disabled={savingSettings}
                 onChange={(e) => handleDueDayChange(e.target.value)}
-                sx={{ fontSize: '0.75rem', height: 28, backgroundColor: '#FFFFFF' }}
+                sx={{ fontSize: '0.73rem', height: 26, backgroundColor: '#F8FAFC' }}
               >
                 {[1, 5, 7, 10, 15, 20, 25].map((d) => (
-                  <MenuItem key={d} value={d} sx={{ fontSize: '0.8rem' }}>
+                  <MenuItem key={d} value={d} sx={{ fontSize: '0.78rem' }}>
                     Due: {d}th
                   </MenuItem>
                 ))}
               </Select>
             </FormControl>
-          </Paper>
-
-          <Button
-            size="small"
-            variant="contained"
-            disabled={generating}
-            startIcon={generating ? <CircularProgress size={14} color="inherit" /> : <AutoAwesomeMotionIcon />}
-            onClick={() => handleGenerateMonthBills(null)}
-            sx={{
-              textTransform: 'none',
-              fontWeight: 800,
-              borderRadius: '9px',
-              backgroundColor: summary.pendingBillingCount > 0 ? '#D97706' : '#2563EB',
-              '&:hover': { backgroundColor: summary.pendingBillingCount > 0 ? '#B45309' : '#1D4ED8' }
-            }}
-          >
-            {summary.pendingBillingCount > 0
-              ? `Generate Month Bills (${summary.pendingBillingCount})`
-              : 'Sync Month Bills'}
-          </Button>
-
-          <Button
-            size="small"
-            variant="outlined"
-            startIcon={<PrintIcon />}
-            onClick={() => openMonthlyDueRegisterPrintWindow(report, filteredStudents)}
-            disabled={filteredStudents.length === 0}
-            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '9px' }}
-          >
-            Print Register
-          </Button>
-
-          <Button
-            size="small"
-            variant="outlined"
-            startIcon={<ContentCopyIcon />}
-            onClick={handleCopyDueSummary}
-            disabled={filteredStudents.length === 0}
-            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '9px' }}
-          >
-            Copy Summary
-          </Button>
-
-          <Button
-            size="small"
-            variant="outlined"
-            startIcon={<FileDownloadIcon />}
-            onClick={handleExportCsv}
-            disabled={filteredStudents.length === 0}
-            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '9px' }}
-          >
-            CSV
-          </Button>
-        </Box>
-      </Paper>
-
-      {bannerMsg && (
-        <Alert severity="success" onClose={() => setBannerMsg('')} sx={{ borderRadius: '10px' }}>
-          {bannerMsg}
-        </Alert>
-      )}
-      {error && (
-        <Alert severity="error" onClose={() => setError('')} sx={{ borderRadius: '10px' }}>
-          {error}
-        </Alert>
-      )}
-
-      {/* 4 Summary KPI Cards */}
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' },
-          gap: 1.8
-        }}
-      >
-        <Card
-          elevation={0}
-          onClick={() => { setStatusFilter((p) => (p === 'defaulter' ? 'All' : 'defaulter')); setPage(1); }}
-          sx={{
-            borderRadius: '12px',
-            border: statusFilter === 'defaulter' ? '2.5px solid #0F172A' : '2px solid #991B1B',
-            background: 'linear-gradient(135deg, #DC2626 0%, #991B1B 100%)',
-            cursor: 'pointer'
-          }}
-        >
-          <CardContent sx={{ p: 1.6, '&:last-child': { pb: 1.6 } }}>
-            <Box display="flex" justifyContent="space-between" alignItems="center">
-              <Typography variant="h5" fontWeight={900} color="#FFFFFF">
-                {formatINR(summary.totalPreviousDue)}
-              </Typography>
-              <Chip
-                size="small"
-                label={`${summary.defaulterCount} students`}
-                sx={{ height: 21, fontWeight: 700, fontSize: '0.68rem', bgcolor: 'rgba(255,255,255,0.22)', color: '#fff' }}
-              />
-            </Box>
-            <Typography variant="subtitle2" fontWeight={700} color="#FFFFFF" mt={0.5}>
-              Previous Months Arrears
-            </Typography>
-            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.9)' }}>
-              पिछले महीनों का कुल बकाया (Click to filter)
-            </Typography>
-          </CardContent>
-        </Card>
-
-        <Card
-          elevation={0}
-          onClick={() => { setStatusFilter((p) => (p === 'current_due' ? 'All' : 'current_due')); setPage(1); }}
-          sx={{
-            borderRadius: '12px',
-            border: statusFilter === 'current_due' ? '2.5px solid #0F172A' : '2px solid #92400E',
-            background: 'linear-gradient(135deg, #D97706 0%, #B45309 100%)',
-            cursor: 'pointer'
-          }}
-        >
-          <CardContent sx={{ p: 1.6, '&:last-child': { pb: 1.6 } }}>
-            <Box display="flex" justifyContent="space-between" alignItems="center">
-              <Typography variant="h5" fontWeight={900} color="#FFFFFF">
-                {formatINR(summary.totalCurrentMonthDue)}
-              </Typography>
-              <Chip
-                size="small"
-                label={`Paid: ${formatINR(summary.totalCurrentMonthCollected)}`}
-                sx={{ height: 21, fontWeight: 700, fontSize: '0.68rem', bgcolor: 'rgba(255,255,255,0.22)', color: '#fff' }}
-              />
-            </Box>
-            <Typography variant="subtitle2" fontWeight={700} color="#FFFFFF" mt={0.5}>
-              Current Month Due ({billingMonthLabel})
-            </Typography>
-            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.9)' }}>
-              Billed: {formatINR(summary.totalCurrentMonthBilled)} &bull; अभी बाकी
-            </Typography>
-          </CardContent>
-        </Card>
-
-        <Card
-          elevation={0}
-          onClick={() => { setStatusFilter((p) => (p === 'due_only' ? 'All' : 'due_only')); setPage(1); }}
-          sx={{
-            borderRadius: '12px',
-            border: statusFilter === 'due_only' ? '2.5px solid #0F172A' : '2px solid #1E3A8A',
-            background: 'linear-gradient(135deg, #2563EB 0%, #0F2B6B 100%)',
-            cursor: 'pointer'
-          }}
-        >
-          <CardContent sx={{ p: 1.6, '&:last-child': { pb: 1.6 } }}>
-            <Box display="flex" justifyContent="space-between" alignItems="center">
-              <Typography variant="h5" fontWeight={900} color="#FFFFFF">
-                {formatINR(summary.grandTotalDue)}
-              </Typography>
-              <Chip
-                size="small"
-                label={`${summary.studentsWithDue} due`}
-                sx={{ height: 21, fontWeight: 700, fontSize: '0.68rem', bgcolor: 'rgba(255,255,255,0.22)', color: '#fff' }}
-              />
-            </Box>
-            <Typography variant="subtitle2" fontWeight={700} color="#FFFFFF" mt={0.5}>
-              Grand Total Receivable
-            </Typography>
-            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.9)' }}>
-              पिछला + करंट कुल वसूली योग्य राशि
-            </Typography>
-          </CardContent>
-        </Card>
-
-        <Card
-          elevation={0}
-          onClick={() => { setStatusFilter((p) => (p === 'clear' ? 'All' : 'clear')); setPage(1); }}
-          sx={{
-            borderRadius: '12px',
-            border: statusFilter === 'clear' ? '2.5px solid #0F172A' : '2px solid #064E3B',
-            background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
-            cursor: 'pointer'
-          }}
-        >
-          <CardContent sx={{ p: 1.6, '&:last-child': { pb: 1.6 } }}>
-            <Box display="flex" justifyContent="space-between" alignItems="center">
-              <Typography variant="h5" fontWeight={900} color="#FFFFFF">
-                {summary.clearCount} / {summary.totalStudents}
-              </Typography>
-              <Chip
-                size="small"
-                label={`${summary.bothMonthsDueCount} prev+curr`}
-                sx={{ height: 21, fontWeight: 700, fontSize: '0.68rem', bgcolor: 'rgba(255,255,255,0.22)', color: '#fff' }}
-              />
-            </Box>
-            <Typography variant="subtitle2" fontWeight={700} color="#FFFFFF" mt={0.5}>
-              Students All Clear
-            </Typography>
-            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.9)' }}>
-              {summary.pendingBillingCount > 0
-                ? `${summary.pendingBillingCount} active not billed yet`
-                : 'All active students billed for month'}
-            </Typography>
-          </CardContent>
-        </Card>
-      </Box>
-
-      {/* Filter Pills + Search */}
-      <Paper
-        elevation={0}
-        sx={{
-          p: 1.5,
-          borderRadius: '12px',
-          border: '1px solid #E2E8F0',
-          backgroundColor: '#FFFFFF',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 1.2
-        }}
-      >
-        <Box display="flex" flexWrap="wrap" gap={1.2} alignItems="center">
-          <TextField
-            size="small"
-            placeholder="Search roll no, student, father, phone..."
-            value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon sx={{ color: '#94A3B8', fontSize: 19 }} />
-                </InputAdornment>
-              )
-            }}
-            sx={{ flex: '1 1 250px', ...adminTheme.inputSx }}
-          />
-
-          <FormControl size="small" sx={{ minWidth: 185, ...adminTheme.inputSx }}>
-            <Select value={courseFilter} onChange={(e) => { setCourseFilter(e.target.value); setPage(1); }}>
-              <MenuItem value="All">All Courses</MenuItem>
-              {(report?.distinctCourses || []).map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
-            </Select>
-          </FormControl>
-
-          <FormControl size="small" sx={{ minWidth: 195, ...adminTheme.inputSx }}>
-            <Select value={sortBy} onChange={(e) => { setSortBy(e.target.value); setPage(1); }}>
-              <MenuItem value="priority">Sort: Priority (Defaulters)</MenuItem>
-              <MenuItem value="total_desc">Sort: Highest Total Due</MenuItem>
-              <MenuItem value="prev_desc">Sort: Highest Prev Arrears</MenuItem>
-              <MenuItem value="name_asc">Sort: Student Name (A–Z)</MenuItem>
-              <MenuItem value="roll_asc">Sort: Roll Number</MenuItem>
-            </Select>
-          </FormControl>
-        </Box>
-
-        <Box display="flex" gap={0.8} flexWrap="wrap" alignItems="center">
-          {[
-            { key: 'All', label: `All (${summary.totalStudents})` },
-            { key: 'due_only', label: `Pending Only (${summary.studentsWithDue})` },
-            { key: 'both_due', label: `Prev + Curr Both (${summary.bothMonthsDueCount})` },
-            { key: 'defaulter', label: `Has Arrears (${summary.defaulterCount})` },
-            { key: 'current_due', label: `Current Month Only (${summary.currentOnlyCount})` },
-            { key: 'not_billed', label: `Not Billed (${summary.pendingBillingCount})` },
-            { key: 'clear', label: `All Clear (${summary.clearCount})` }
-          ].map((pill) => {
-            const active = statusFilter === pill.key;
-            return (
-              <Chip
-                key={pill.key}
-                label={pill.label}
-                size="small"
-                onClick={() => { setStatusFilter(pill.key); setPage(1); }}
-                sx={{
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  backgroundColor: active ? '#0F2B6B' : '#F1F5F9',
-                  color: active ? '#FFFFFF' : '#334155',
-                  '&:hover': { backgroundColor: active ? '#1E3A8A' : '#E2E8F0' }
-                }}
-              />
-            );
-          })}
+          </Box>
         </Box>
       </Paper>
 
@@ -714,9 +758,9 @@ const MonthlyDueList = ({
                   <TableRow>
                     <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Roll No &amp; Student</TableCell>
                     <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Course &amp; Status</TableCell>
-                    <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Previous Months Due (पिछला बकाया)</TableCell>
+                    <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Previous Arrears</TableCell>
                     <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Current ({billingMonthLabel})</TableCell>
-                    <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Total Due (कुल बाकी)</TableCell>
+                    <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Total Due</TableCell>
                     <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Actions</TableCell>
                   </TableRow>
                 </TableHead>
@@ -901,7 +945,7 @@ const MonthlyDueList = ({
                               )}
 
                               {row.totalDue > 0 && (
-                                <Tooltip title="Send WhatsApp Due Notice (Prev + Current Breakup)">
+                                <Tooltip title="Send WhatsApp Due Notice">
                                   <IconButton
                                     size="small"
                                     onClick={() => handleWhatsAppDueNotice(row)}
@@ -912,7 +956,7 @@ const MonthlyDueList = ({
                                 </Tooltip>
                               )}
 
-                              <Tooltip title="View Student Fee History & Ledger">
+                              <Tooltip title="View Student Fee History">
                                 <IconButton
                                   size="small"
                                   onClick={() => onOpenLedger && onOpenLedger(row.studentFeeId)}
@@ -931,7 +975,7 @@ const MonthlyDueList = ({
                   {filteredStudents.length > 0 && (
                     <TableRow sx={{ backgroundColor: '#EFF6FF' }}>
                       <TableCell colSpan={2} sx={{ fontWeight: 800, color: '#0F2B6B' }}>
-                        FILTERED TOTAL ({filteredStudents.length} Students)
+                        TOTAL ({filteredStudents.length} Students)
                       </TableCell>
                       <TableCell sx={{ fontWeight: 900, color: '#DC2626' }}>
                         {formatINR(filteredTotals.prev)}

@@ -148,8 +148,8 @@ export const generateAttendanceSheetHtml = (candidates = [], userOptions = {}) =
             <img src="${NIICT_LOGO_DATA_URI}" alt="NIICT Logo" />
           </div>
           <div class="header-text">
-            <div class="inst-hindi">राष्ट्रीय सूचना प्रौद्योगिकी एवं कम्प्यूटर संस्थान</div>
-            <div class="inst-name">NATIONAL INSTITUTE OF INFORMATION &amp; COMPUTER TECHNOLOGY</div>
+            <div class="inst-hindi">एनआईआईसीटी कंप्यूटर इंस्टीट्यूट जंघई</div>
+            <div class="inst-name">NIICT COMPUTER INSTITUTE JANGHAI</div>
             <div class="exam-title">OFFICIAL EXAMINATION ATTENDANCE &amp; DESK VERIFICATION REGISTER</div>
             <div class="exam-sub">${opt.subject.toUpperCase()} &bull; SESSION ${opt.session}</div>
           </div>
@@ -703,7 +703,7 @@ export const downloadAttendanceSheetPdf = async (candidates = [], userOptions = 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
     doc.setTextColor(185, 28, 28);
-    doc.text('NATIONAL INSTITUTE OF INFORMATION & COMPUTER TECHNOLOGY (NIICT)', 105, 12, { align: 'center' });
+    doc.text('NIICT COMPUTER INSTITUTE JANGHAI', 105, 12, { align: 'center' });
 
     doc.setFontSize(12);
     doc.setTextColor(15, 23, 42);

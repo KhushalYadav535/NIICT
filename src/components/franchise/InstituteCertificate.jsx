@@ -55,7 +55,7 @@ const InstituteCertificate = () => {
             <h1 className="text-5xl font-black text-indigo-900 tracking-wider uppercase mb-2">
               Certificate of Affiliation
             </h1>
-            <p className="text-xl text-slate-600 tracking-widest uppercase mb-6">Nihanshi Institute of Information &amp; Computer Technology</p>
+            <p className="text-xl text-slate-600 tracking-widest uppercase mb-6">NIICT Computer Institute Janghai</p>
             {profile.centerCode && (
               <div className="inline-block mx-auto mb-8 px-6 py-1.5 rounded-full bg-indigo-50 border-2 border-indigo-900 text-indigo-900 font-black tracking-widest text-sm">
                 CENTER CODE: {profile.centerCode}

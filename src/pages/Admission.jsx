@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   User,
   Phone,
-  Mail,
   Calendar,
   BookOpen,
   GraduationCap,
@@ -22,6 +21,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { openAdmissionFormPrintWindow } from '../utils/admissionFormGenerator';
+import './Admission.css';
 
 function Admission() {
   const [formData, setFormData] = useState({
@@ -461,7 +461,7 @@ function Admission() {
             variants={itemVariants}
           >
             <p style={{ fontWeight: 800, color: '#1f3d6e', letterSpacing: '0.5px', marginBottom: 4 }}>
-              NIICT &bull; COMPUTER INSTITUTE OF IT MANAGEMENT
+              NIICT COMPUTER INSTITUTE JANGHAI
             </p>
             <p style={{ fontSize: '0.82rem', color: '#475569', marginBottom: 8 }}>
               Udyam Registration No.: UP-03-0008358 &nbsp;|&nbsp; ISO 9001:2015 Certified Institute
@@ -546,7 +546,7 @@ function Admission() {
                   <div className="form-group">
                     <label htmlFor="fathersName">
                       <User size={16} />
-                      Father's Name *
+                      Father&rsquo;s Name *
                     </label>
                     <input
                       type="text"
@@ -575,7 +575,7 @@ function Admission() {
                   <div className="form-group">
                     <label htmlFor="mothersName">
                       <User size={16} />
-                      Mother's Name *
+                      Mother&rsquo;s Name *
                     </label>
                     <input
                       type="text"
@@ -920,7 +920,7 @@ function Admission() {
                 DECLARATION
               </div>
               <p style={{ fontSize: '0.82rem', color: '#334155', lineHeight: 1.5, marginBottom: 8 }}>
-                I hereby declare that the details furnished above are true and correct to the best of my knowledge and belief and undertake to inform you of any changes therein, immediately. In case any of the above information is found to be false or misleading or misrepresenting, I am aware that I may be held liable for it. I hereby authorize sharing of the information furnished on this form with the NIICT Computer Institute, Janghai.
+                I hereby declare that the details furnished above are true and correct to the best of my knowledge and belief and undertake to inform you of any changes therein, immediately. In case any of the above information is found to be false or misleading or misrepresenting, I am aware that I may be held liable for it. I hereby authorize sharing of the information furnished on this form with NIICT Computer Institute Janghai.
               </p>
               <p style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1e3a8a', marginBottom: 10 }}>
                 नोट: एडमिशन लेने के बाद किसी भी प्रकार का शुल्क वापस नहीं किया जायेगा। &bull; हर महीने की फीस १० तारीख को जमा करें और पेनल्टी से बचें।

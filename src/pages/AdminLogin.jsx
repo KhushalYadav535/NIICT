@@ -1,16 +1,19 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import { Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 
 const AdminLogin = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    
+    setError('');
+
     // Check credentials
     if (email === 'infoniict3@gmail.com' && password === 'Niict1234#') {
       localStorage.setItem('adminToken', 'admin-token');
@@ -21,99 +24,71 @@ const AdminLogin = () => {
   };
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      background: 'linear-gradient(135deg, #e0e7ff 0%, #f0f9ff 100%)',
-    }}>
-      <div style={{
-        background: 'white',
-        padding: '2.5rem 2rem',
-        borderRadius: '18px',
-        boxShadow: '0 8px 32px rgba(80, 112, 255, 0.15)',
-        width: '100%',
-        maxWidth: 400,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-      }}>
-        <div style={{
-          background: 'linear-gradient(135deg, #4a90e2 60%, #2563eb 100%)',
-          borderRadius: '50%',
-          width: 64,
-          height: 64,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginBottom: 18,
-        }}>
-          <LockOutlinedIcon style={{ color: 'white', fontSize: 36 }} />
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-100 via-blue-50 to-slate-100 px-4 py-12">
+      <div className="bg-white/95 backdrop-blur-md p-8 sm:p-10 rounded-3xl shadow-2xl border border-slate-200/80 w-full max-w-md flex flex-col items-center">
+        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center mb-4 shadow-lg shadow-blue-500/25">
+          <LockOutlinedIcon style={{ color: 'white', fontSize: 32 }} />
         </div>
-        <h2 style={{ fontWeight: 700, fontSize: '2rem', marginBottom: 8, color: '#222' }}>Admin Login</h2>
-        <p style={{ color: '#666', marginBottom: 24, fontSize: '1rem' }}>Sign in to access the admin dashboard</p>
-        {error && <p style={{ color: '#e53e3e', marginBottom: 16, textAlign: 'center' }}>{error}</p>}
-        <form onSubmit={handleSubmit} style={{ width: '100%' }}>
-          <div style={{ marginBottom: 18 }}>
-            <label htmlFor="email" style={{ display: 'block', marginBottom: 6, color: '#333', fontWeight: 500 }}>Email</label>
-            <input
-              type="email"
-              id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '0.75rem',
-                border: '1px solid #cbd5e1',
-                borderRadius: 8,
-                fontSize: '1rem',
-                outline: 'none',
-                background: '#f8fafc',
-                color: '#222',
-                transition: 'border 0.2s',
-              }}
-              required
-            />
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-1">Admin Login</h2>
+        <p className="text-slate-500 text-sm mb-6">Sign in to access the NIICT admin dashboard</p>
+
+        {error && (
+          <div className="w-full mb-5 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium flex items-center gap-2">
+            <AlertCircle size={17} className="flex-shrink-0" />
+            <span>{error}</span>
           </div>
-          <div style={{ marginBottom: 24 }}>
-            <label htmlFor="password" style={{ display: 'block', marginBottom: 6, color: '#333', fontWeight: 500 }}>Password</label>
-            <input
-              type="password"
-              id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '0.75rem',
-                border: '1px solid #cbd5e1',
-                borderRadius: 8,
-                fontSize: '1rem',
-                outline: 'none',
-                background: '#f8fafc',
-                color: '#222',
-                transition: 'border 0.2s',
-              }}
-              required
-            />
+        )}
+
+        <form onSubmit={handleSubmit} className="w-full space-y-5">
+          <div>
+            <label htmlFor="email" className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              Admin Email
+            </label>
+            <div className="relative">
+              <Mail size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              <input
+                type="email"
+                id="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin@niict.com"
+                className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-sm font-medium focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 outline-none transition-all"
+                required
+              />
+            </div>
           </div>
+
+          <div>
+            <label htmlFor="password" className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              Password
+            </label>
+            <div className="relative">
+              <Lock size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              <input
+                type={showPassword ? 'text' : 'password'}
+                id="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter admin password"
+                className="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-sm font-medium focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 outline-none transition-all"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 rounded-lg transition-colors"
+              >
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
+          </div>
+
           <button
             type="submit"
-            style={{
-              width: '100%',
-              background: 'linear-gradient(90deg, #4a90e2 60%, #2563eb 100%)',
-              color: 'white',
-              padding: '0.75rem',
-              border: 'none',
-              borderRadius: 8,
-              fontWeight: 600,
-              fontSize: '1.1rem',
-              cursor: 'pointer',
-              boxShadow: '0 2px 8px rgba(80, 112, 255, 0.10)',
-              transition: 'background 0.2s',
-            }}
+            className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold text-base shadow-lg shadow-blue-600/25 transition-all"
           >
-            Login
+            Login to Dashboard
           </button>
         </form>
       </div>
@@ -121,4 +96,4 @@ const AdminLogin = () => {
   );
 };
 
-export default AdminLogin; 
+export default AdminLogin;

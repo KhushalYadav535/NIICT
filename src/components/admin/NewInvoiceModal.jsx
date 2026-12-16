@@ -115,6 +115,7 @@ const ONLINE_CHANNELS = ['Online', 'UPI', 'Bank Transfer', 'Card', 'Cheque'];
 
 const buildDefaultNewStudent = (defaultPlan, admDateIso, rollVal = '') => ({
   rollNumber: rollVal || '',
+  enquiryId: '',
   studentName: '',
   fatherName: '',
   motherName: '',
@@ -141,6 +142,7 @@ const NewInvoiceModal = ({
   onClose,
   coursePlans = [],
   students = [],
+  pendingEnquiries = [],
   preselectStudent = null,
   editInvoice = null,
   prefillRoll = '',
@@ -153,6 +155,7 @@ const NewInvoiceModal = ({
 
   const [studentMode, setStudentMode] = useState('existing'); // 'existing' | 'new'
   const [selectedStudent, setSelectedStudent] = useState(null);
+  const [selectedEnquiry, setSelectedEnquiry] = useState(null);
   const [newStudent, setNewStudent] = useState(() => buildDefaultNewStudent(null, todayIso, ''));
 
   const [selectedMonth, setSelectedMonth] = useState(MONTHS[now.getMonth()]);
@@ -205,6 +208,7 @@ const NewInvoiceModal = ({
   useEffect(() => {
     if (!open) return;
     setError('');
+    setSelectedEnquiry(null);
     setPayAmountTouched(false);
     const cur = new Date();
     const curIso = cur.toISOString().split('T')[0];
@@ -334,6 +338,38 @@ const NewInvoiceModal = ({
     if (student && items.length === 1 && items[0].category === 'monthly') {
       const amt = student.monthlyFeeAmount || activeCoursePlan?.monthlyFee || Number(items[0].amount) || 500;
       setItems((prev) => prev.map((it, idx) => (idx === 0 ? { ...it, amount: String(amt) } : it)));
+    }
+  };
+
+  const handleSelectWalkinEnquiry = (enq) => {
+    setSelectedEnquiry(enq || null);
+    if (!enq) return;
+    const q = (enq.courseName || '').trim().toLowerCase();
+    const matched =
+      coursePlans.find((c) => c.courseName.toLowerCase() === q) ||
+      coursePlans.find((c) => c.courseName.toLowerCase().includes(q) || q.includes((c.shortCode || '').toLowerCase())) ||
+      null;
+
+    setNewStudent((prev) => ({
+      ...prev,
+      enquiryId: enq._id || '',
+      studentName: enq.name || prev.studentName,
+      fatherName: enq.fatherName || prev.fatherName,
+      phone: enq.phone || prev.phone,
+      address: enq.address || prev.address,
+      coursePlanId: matched?._id || prev.coursePlanId,
+      courseName: matched ? matched.courseName : (enq.courseName || prev.courseName),
+      shortCode: matched?.shortCode || prev.shortCode,
+      monthlyFeeAmount: matched?.monthlyFee ?? prev.monthlyFeeAmount
+    }));
+
+    if (matched) {
+      setItems((prev) => {
+        if (prev.length === 1 && prev[0].category === 'admission') {
+          return [{ ...prev[0], amount: String(matched.admissionFee || 500) }];
+        }
+        return prev;
+      });
     }
   };
 
@@ -613,7 +649,7 @@ const NewInvoiceModal = ({
               variant="caption"
               sx={{ color: '#475569', fontWeight: 600, fontSize: '0.76rem', mt: 0.2 }}
             >
-              National Institute of Information &amp; Computer Technology &bull; प्रवेश पंजीकरण एवं शुल्क निर्धारण प्रपत्र
+              NIICT Computer Institute Janghai &bull; प्रवेश पंजीकरण एवं शुल्क निर्धारण प्रपत्र
             </Typography>
           </Box>
         </Box>
@@ -780,6 +816,40 @@ const NewInvoiceModal = ({
               ) : (
                 <Box>
                   {/* Official Sub-Banner matching Printed Admission Dossier */}
+                  {pendingEnquiries.length > 0 && (
+                    <Box
+                      sx={{
+                        mb: 2,
+                        p: 1.4,
+                        borderRadius: '6px',
+                        border: '1.5px solid #93C5FD',
+                        backgroundColor: '#EFF6FF'
+                      }}
+                    >
+                      <Typography variant="caption" fontWeight={800} color="#1E3A8A" display="block" mb={0.8}>
+                        AUTO-FILL FROM WALK-IN ENQUIRY ({pendingEnquiries.length} Pending)
+                      </Typography>
+                      <Autocomplete
+                        options={pendingEnquiries}
+                        value={selectedEnquiry}
+                        onChange={(e, val) => handleSelectWalkinEnquiry(val)}
+                        getOptionLabel={(opt) =>
+                          opt ? `${opt.name} — ${opt.phone} • ${opt.courseName}${opt.address ? ` (${opt.address})` : ''}` : ''
+                        }
+                        isOptionEqualToValue={(opt, val) => opt?._id === val?._id}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            size="small"
+                            label="Load Student from Walk-in Enquiry..."
+                            placeholder="Search enquiry name, phone, course..."
+                            sx={govtFieldSx}
+                          />
+                        )}
+                      />
+                    </Box>
+                  )}
+
                   <Box
                     sx={{
                       mb: 2.2,
@@ -1127,7 +1197,7 @@ const NewInvoiceModal = ({
                     }}
                   >
                     <Typography component="div" variant="caption" sx={{ color: '#334155', display: 'block', lineHeight: 1.5 }}>
-                      <strong style={{ color: '#0F172A' }}>DECLARATION BY CANDIDATE:</strong> I hereby declare that the details furnished above are true and correct to the best of my knowledge and belief. I authorize sharing of the information furnished on this form with the NIICT Computer Institute, Janghai.
+                      <strong style={{ color: '#0F172A' }}>DECLARATION BY CANDIDATE:</strong> I hereby declare that the details furnished above are true and correct to the best of my knowledge and belief. I authorize sharing of the information furnished on this form with NIICT Computer Institute Janghai.
                     </Typography>
                     <Typography component="div" variant="caption" sx={{ color: '#0F172A', fontWeight: 800, display: 'block', mt: 0.6 }}>
                       नोट: एडमिशन लेने के बाद किसी भी प्रकार का शुल्क वापस नहीं किया जायेगा। &bull; हर महीने की फीस १० तारीख को जमा करें और पेनल्टी से बचें।

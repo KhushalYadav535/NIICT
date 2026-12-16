@@ -620,7 +620,7 @@ const AdmitCardLookup = () => {
                         <Grid item xs={12} sm={5}>
                           <Typography variant="caption" sx={{ color: '#94A3B8', fontWeight: 700, textTransform: 'uppercase' }}>🏢 Institute Office</Typography>
                           <Typography variant="body2" sx={{ color: '#FFFFFF', mt: 0.5, lineHeight: 1.5, fontWeight: 600 }}>
-                            NIICT Computer Institute,<br />
+                            NIICT Computer Institute Janghai,<br />
                             Janghai Station Road, Besides Nagrik Degree College,<br />
                             Janghai, Jaunpur (U.P.)
                           </Typography>

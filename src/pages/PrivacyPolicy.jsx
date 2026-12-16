@@ -34,7 +34,7 @@ function PrivacyPolicy() {
     {
       icon: <FileText size={24} />,
       title: '1. Introduction',
-      content: `Welcome to NIICT (Nihanshi Institute of Information and Computer Technology). 
+      content: `Welcome to NIICT Computer Institute Janghai. 
       We are committed to protecting your privacy and ensuring the security of your personal information. 
       This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you 
       visit our website or use our services. By using our services, you consent to the practices described 
@@ -156,7 +156,7 @@ Your continued use of our services after such changes constitutes acceptance of 
       title: '12. Contact Us',
       content: `If you have any questions, concerns, or requests regarding this Privacy Policy or our data practices, please contact us:
 
-NIICT (Nihanshi Institute of Information and Computer Technology)
+NIICT Computer Institute Janghai
 Address: Janghai Station Road, Besides Nagrik Degree College, Janghai Jaunpur (U.P)
 Email: niict01@gmail.com
 Phone: +91 8182838680

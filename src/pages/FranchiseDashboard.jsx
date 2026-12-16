@@ -475,7 +475,7 @@ const FranchiseDashboard = () => {
           {/* Footer */}
           <div className="mt-10 pt-6 border-t border-gray-200 print:hidden">
             <div className="flex flex-wrap justify-between items-center text-sm text-gray-500 gap-2">
-              <p>&copy; {new Date().getFullYear()} NIICT — Nihanshi Institute of Information &amp; Computer Technology. All rights reserved.</p>
+              <p>&copy; {new Date().getFullYear()} NIICT Computer Institute Janghai. All rights reserved.</p>
               <p>Franchise ERP Portal</p>
             </div>
           </div>

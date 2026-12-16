@@ -17,11 +17,11 @@ const Footer = () => {
                 </div>
                 <div>
                   <div className="font-bold text-xl">NIICT</div>
-                  <div className="text-[10px] text-blue-200 uppercase tracking-widest">Nihanshi Institute</div>
+                  <div className="text-[10px] text-blue-200 uppercase tracking-widest">NIICT Computer Institute Janghai</div>
                 </div>
               </div>
               <p className="text-blue-200 text-sm leading-relaxed text-justify">
-                NIICT A Unit of <strong className="text-white">NIHANSHI DIGITAL EDUCATION INSTITUTE.</strong> Registered Under Ministry of Corporate Affairs Govt. of India. We are An ISO 9001:2015 Certified Educational Organization.
+                <strong className="text-white">NIICT Computer Institute Janghai</strong> is Registered Under Ministry of MSME, Govt. of India (Udyam: UP-03-0008358). We are An ISO 9001:2015 Certified Educational Organization.
               </p>
             </div>
 

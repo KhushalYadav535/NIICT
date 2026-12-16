@@ -228,7 +228,7 @@ const StudentVerification = () => {
                     <img src={niictLogo} alt="NIICT" className="w-16 h-16 rounded-xl object-cover border border-slate-200" />
                     <div>
                       <h3 className="text-lg font-black text-slate-900">
-                        Nihanshi Institute of Information &amp; Computer Technology
+                        NIICT Computer Institute Janghai
                       </h3>
                       <p className="text-xs text-slate-500 font-semibold">
                         ISO 9001:2015 Certified Educational Organization &bull; Regd. Under MCA Govt. of India

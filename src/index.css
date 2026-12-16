@@ -2,6 +2,125 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]):not(.MuiInputBase-input):not([class*="Mui"]),
+  textarea:not(.MuiInputBase-input):not([class*="Mui"]),
+  select:not(.MuiSelect-nativeInput):not([class*="Mui"]) {
+    font-family: inherit;
+    color: #0f172a;
+    background-color: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 0.75rem;
+    padding: 0.65rem 0.95rem;
+    font-size: 0.925rem;
+    font-weight: 500;
+    line-height: 1.45;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]):not(.MuiInputBase-input):not([class*="Mui"])::placeholder,
+  textarea:not(.MuiInputBase-input):not([class*="Mui"])::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+    font-weight: 400;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]):not(.MuiInputBase-input):not([class*="Mui"]):hover:not(:disabled):not(:focus):not([readonly]),
+  textarea:not(.MuiInputBase-input):not([class*="Mui"]):hover:not(:disabled):not(:focus):not([readonly]),
+  select:not(.MuiSelect-nativeInput):not([class*="Mui"]):hover:not(:disabled):not(:focus) {
+    border-color: #94a3b8;
+    background-color: #ffffff;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]):not(.MuiInputBase-input):not([class*="Mui"]):focus,
+  textarea:not(.MuiInputBase-input):not([class*="Mui"]):focus,
+  select:not(.MuiSelect-nativeInput):not([class*="Mui"]):focus {
+    outline: none;
+    border-color: #2563eb;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14), 0 2px 6px rgba(15, 23, 42, 0.05);
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not(.MuiInputBase-input):not([class*="Mui"]):disabled,
+  textarea:not(.MuiInputBase-input):not([class*="Mui"]):disabled,
+  select:not(.MuiSelect-nativeInput):not([class*="Mui"]):disabled {
+    background-color: #f1f5f9;
+    color: #64748b;
+    border-color: #e2e8f0;
+    cursor: not-allowed;
+    opacity: 0.85;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not(.MuiInputBase-input):not([class*="Mui"])[readonly],
+  textarea:not(.MuiInputBase-input):not([class*="Mui"])[readonly] {
+    background-color: #f8fafc;
+    color: #475569;
+  }
+
+  select:not([multiple]):not([size]):not(.MuiSelect-nativeInput):not([class*="Mui"]) {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    background-size: 1rem 1rem;
+  }
+
+  input[type="checkbox"]:not([class*="Mui"]),
+  input[type="radio"]:not([class*="Mui"]) {
+    accent-color: #2563eb;
+    cursor: pointer;
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  input[type="date"]:not([class*="Mui"]),
+  input[type="time"]:not([class*="Mui"]),
+  input[type="month"]:not([class*="Mui"]) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="date"]:not([class*="Mui"])::-webkit-calendar-picker-indicator,
+  input[type="time"]:not([class*="Mui"])::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.65;
+    transition: opacity 0.15s ease;
+  }
+
+  input[type="date"]:not([class*="Mui"])::-webkit-calendar-picker-indicator:hover,
+  input[type="time"]:not([class*="Mui"])::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+
+  input[type="file"]:not([class*="Mui"]) {
+    font-size: 0.875rem;
+    color: #475569;
+    cursor: pointer;
+  }
+
+  input[type="file"]:not([class*="Mui"])::file-selector-button {
+    margin-right: 0.75rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 0.6rem;
+    border: 1.5px solid #cbd5e1;
+    background-color: #f8fafc;
+    color: #1e293b;
+    font-weight: 600;
+    font-size: 0.825rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  input[type="file"]:not([class*="Mui"])::file-selector-button:hover {
+    background-color: #eff6ff;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+  }
+}
+
 :root {
   --primary: #1a237e;
   --primary-light: #283593;

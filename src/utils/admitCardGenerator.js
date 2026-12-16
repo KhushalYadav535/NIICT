@@ -79,7 +79,7 @@ export const formatAdmitCardDob = (dateVal) => {
   return `${d}/${m}/${y}`;
 };
 
-export const AGE_RESTRICTION_MESSAGE = 'Contact to NIICT Computer Institute Office - NIICT Computer Institute Janghai';
+export const AGE_RESTRICTION_MESSAGE = 'Contact to NIICT Computer Institute Janghai Office';
 
 // Checks if a candidate is older than 20 years (>20 years + 1 day)
 // Cutoff reference: 5 September 2026 or application date
@@ -685,8 +685,8 @@ export const generateAdmitCardHtml = (application = {}) => {
               <img src="${NIICT_LOGO_DATA_URI}" alt="NIICT Logo" onerror="this.src='/logo.jpg'" />
             </td>
             <td class="title-cell">
-              <div class="hindi-title">NIICT सूचना प्रौद्योगिकी एवं कम्प्यूटर प्रबंधन संस्थान</div>
-              <div class="institute-title">NIICT Institute of Information & Computer Technology</div>
+              <div class="hindi-title">एनआईआईसीटी कंप्यूटर इंस्टीट्यूट जंघई</div>
+              <div class="institute-title">NIICT Computer Institute Janghai</div>
               <div class="institute-tagline">Autonomous Examination & Skill Certification Authority &bull; Regd. Govt. of India &bull; ISO 9001:2015 &bull; Official Website: www.niict.in</div>
               <div class="exam-title-badge">
                 All India Talent Search & GK Computer Scholarship Exam — 2026-27
@@ -1373,8 +1373,8 @@ export const generateApplicationFormHtml = (application = {}) => {
               <img src="${NIICT_LOGO_DATA_URI}" alt="NIICT Logo" onerror="this.src='/logo.jpg'" />
             </td>
             <td class="title-cell">
-              <div class="hindi-title">NIICT सूचना प्रौद्योगिकी एवं कम्प्यूटर प्रबंधन संस्थान</div>
-              <div class="institute-title">NIICT Institute of Information & Computer Technology</div>
+              <div class="hindi-title">एनआईआईसीटी कंप्यूटर इंस्टीट्यूट जंघई</div>
+              <div class="institute-title">NIICT Computer Institute Janghai</div>
               <div class="institute-tagline">Autonomous Examination & Skill Certification Authority &bull; Regd. Govt. of India &bull; ISO 9001:2015 &bull; Official Website: www.niict.in</div>
               <div class="exam-title-badge">
                 All India Talent Search & GK Computer Scholarship Exam — 2026-27
@@ -1534,7 +1534,7 @@ export const generateApplicationFormHtml = (application = {}) => {
 
         <!-- FOOTER BAR -->
         <div class="footer-note">
-          Official Confirmation Page & Fee Receipt &bull; Official Portal: www.niict.in &bull; NIICT Institute of Information & Computer Technology &bull; Page 1 of 1
+          Official Confirmation Page & Fee Receipt &bull; Official Portal: www.niict.in &bull; NIICT Computer Institute Janghai &bull; Page 1 of 1
         </div>
 
       </div>
@@ -1551,7 +1551,7 @@ export const generateApplicationFormHtml = (application = {}) => {
 // Open E-Admit Card in print window
 export const openAdmitCardPrintWindow = (application) => {
   if (application && isCandidateOverAge(application.dateOfBirth, application.createdAt)) {
-    alert(`Contact to NIICT Computer Institute Office - NIICT Computer Institute Janghai\n\nAdmit card cannot be downloaded or printed: Candidate exceeds the maximum age limit of 20 years.`);
+    alert(`Contact to NIICT Computer Institute Janghai Office\n\nAdmit card cannot be downloaded or printed: Candidate exceeds the maximum age limit of 20 years.`);
     return;
   }
   const htmlContent = generateAdmitCardHtml(application);

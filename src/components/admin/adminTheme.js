@@ -62,21 +62,37 @@ export const adminTheme = {
 
   // MUI TextField / Select Standard Sx
   inputSx: {
-    input: { color: '#0F172A' },
-    label: { color: '#64748B' },
-    '& label.Mui-focused': { color: '#2563EB', fontWeight: 600 },
-    '& .MuiOutlinedInput-root': {
+    input: { color: '#0F172A', fontWeight: 500, fontSize: '0.915rem' },
+    label: { color: '#64748B', fontWeight: 500 },
+    '& label.MuiInputLabel-shrink': {
       backgroundColor: '#FFFFFF',
-      '& fieldset': { borderColor: '#CBD5E1' },
-      '&:hover fieldset': { borderColor: '#94A3B8' },
+      paddingLeft: '5px',
+      paddingRight: '5px',
+      borderRadius: '4px',
+      fontWeight: 600
+    },
+    '& label.Mui-focused': { color: '#2563EB', fontWeight: 700 },
+    '& .MuiOutlinedInput-root': {
+      borderRadius: '12px',
+      backgroundColor: '#F8FAFC',
+      boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
+      transition: 'border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease',
+      '& fieldset': { borderColor: '#CBD5E1', borderWidth: '1.25px' },
+      '&:hover': {
+        backgroundColor: '#FFFFFF',
+        '& fieldset': { borderColor: '#94A3B8' }
+      },
+      '&.Mui-focused': {
+        backgroundColor: '#FFFFFF',
+        boxShadow: '0 0 0 4px rgba(37, 99, 235, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05)'
+      },
       '&.Mui-focused fieldset': {
         borderColor: '#2563EB',
-        borderWidth: '2px',
-        boxShadow: '0 0 0 4px rgba(37, 99, 235, 0.1)'
+        borderWidth: '2px'
       },
     },
     '& .MuiInputBase-inputMultiline': { color: '#0F172A' },
-    '& .MuiSelect-select': { color: '#0F172A' },
+    '& .MuiSelect-select': { color: '#0F172A', fontWeight: 500 },
     '& .MuiFormHelperText-root': { color: '#64748B' }
   }
 };

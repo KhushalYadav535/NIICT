@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Home, ChevronRight, Filter, Edit, Printer, CheckCircle, X, Download, CreditCard } from 'lucide-react';
+import { Home, ChevronRight, Filter, Edit, Printer, CheckCircle, X, Download, CreditCard, Trash2, UserPlus } from 'lucide-react';
 import html2canvas from 'html2canvas';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || (import.meta.env.MODE === 'production' ? 'https://niictbackend.onrender.com' : 'http://localhost:5000');
@@ -116,6 +116,28 @@ const PaidStudent = () => {
       }
     } catch (err) {
       console.error('Failed to update student:', err);
+    }
+  };
+
+  const handleDeleteStudent = async (student) => {
+    if (!window.confirm(`Are you sure you want to delete ${student.studentName} (${student.studentId || 'Student'})?`)) return;
+    try {
+      const token = localStorage.getItem('franchiseToken') || '';
+      const res = await fetch(`${API_BASE_URL}/api/students/${student._id}`, {
+        method: 'DELETE',
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
+      if (res.ok) {
+        setStudents((prev) => prev.filter((s) => s._id !== student._id));
+        setSelectedIds((prev) => prev.filter((id) => id !== student._id));
+        window.dispatchEvent(new Event('franchise-data-updated'));
+      } else {
+        const errData = await res.json().catch(() => ({}));
+        alert(errData.message || 'Failed to delete student');
+      }
+    } catch (err) {
+      console.error('Failed to delete student:', err);
+      alert('Failed to delete student');
     }
   };
 
@@ -344,13 +366,21 @@ const PaidStudent = () => {
           </div>
         );
       })()}
-      {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-sm text-gray-600">
-        <Link to="/franchise-dashboard" className="text-blue-600 flex items-center gap-1 hover:underline">
-          <Home size={14} /> Dashboard
+      {/* Breadcrumb + Quick Add */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-sm text-gray-600">
+          <Link to="/franchise-dashboard" className="text-blue-600 flex items-center gap-1 hover:underline">
+            <Home size={14} /> Dashboard
+          </Link>
+          <ChevronRight size={14} />
+          <span className="text-gray-800 font-medium">All Paid Student</span>
+        </div>
+        <Link
+          to="/franchise-dashboard/add-student"
+          className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm transition-colors"
+        >
+          <UserPlus size={15} /> Add New Student
         </Link>
-        <ChevronRight size={14} />
-        <span className="text-gray-800 font-medium">All Paid Student</span>
       </div>
 
       {/* Filters */}
@@ -361,7 +391,7 @@ const PaidStudent = () => {
           </div>
 
           <select
-            className="px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 flex-1 md:max-w-xs"
+            className="pl-3.5 pr-9 py-2 border border-slate-300 rounded-xl text-sm flex-1 md:max-w-xs"
             value={selectedSession}
             onChange={(e) => setSelectedSession(e.target.value)}
           >
@@ -377,30 +407,30 @@ const PaidStudent = () => {
         {/* Exam Info (optional) */}
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Exam For (Final Exam)</label>
-            <select value={examDetails.examFor} onChange={(e) => setExamDetails({ ...examDetails, examFor: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded text-sm">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Exam For (Final Exam)</label>
+            <select value={examDetails.examFor} onChange={(e) => setExamDetails({ ...examDetails, examFor: e.target.value })} className="w-full pl-3.5 pr-9 py-2 border border-slate-300 rounded-xl text-sm">
               <option value="NIICT">NIICT</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Exam Date</label>
-            <input type="date" value={examDetails.examDate} onChange={(e) => setExamDetails({ ...examDetails, examDate: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded text-sm" />
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Exam Date</label>
+            <input type="date" value={examDetails.examDate} onChange={(e) => setExamDetails({ ...examDetails, examDate: e.target.value })} className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Exam Start Time</label>
-            <input type="time" value={examDetails.startTime} onChange={(e) => setExamDetails({ ...examDetails, startTime: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded text-sm" />
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Exam Start Time</label>
+            <input type="time" value={examDetails.startTime} onChange={(e) => setExamDetails({ ...examDetails, startTime: e.target.value })} className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Exam End Time</label>
-            <input type="time" value={examDetails.endTime} onChange={(e) => setExamDetails({ ...examDetails, endTime: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded text-sm" />
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Exam End Time</label>
+            <input type="time" value={examDetails.endTime} onChange={(e) => setExamDetails({ ...examDetails, endTime: e.target.value })} className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Reporting Time</label>
-            <input type="time" value={examDetails.reportingTime} onChange={(e) => setExamDetails({ ...examDetails, reportingTime: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded text-sm" />
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Reporting Time</label>
+            <input type="time" value={examDetails.reportingTime} onChange={(e) => setExamDetails({ ...examDetails, reportingTime: e.target.value })} className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Gate Close Time</label>
-            <input type="time" value={examDetails.gateCloseTime} onChange={(e) => setExamDetails({ ...examDetails, gateCloseTime: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded text-sm" />
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Gate Close Time</label>
+            <input type="time" value={examDetails.gateCloseTime} onChange={(e) => setExamDetails({ ...examDetails, gateCloseTime: e.target.value })} className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm" />
           </div>
         </div>
 
@@ -421,7 +451,7 @@ const PaidStudent = () => {
           <div className="flex flex-wrap justify-between items-center gap-4 mb-4">
             <div className="flex items-center gap-2 text-sm text-gray-700">
               <span>Show</span>
-              <select value={entriesLimit} onChange={(e) => setEntriesLimit(Number(e.target.value))} className="px-2 py-1 border border-gray-300 rounded text-sm">
+              <select value={entriesLimit} onChange={(e) => setEntriesLimit(Number(e.target.value))} className="pl-3 pr-8 py-1.5 border border-slate-300 rounded-xl text-sm">
                 <option value="10">10</option>
                 <option value="25">25</option>
                 <option value="50">50</option>
@@ -431,7 +461,7 @@ const PaidStudent = () => {
             </div>
             <div className="flex items-center gap-2 text-sm text-gray-700">
               <span>Search:</span>
-              <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Name, ID, mobile..." className="px-2 py-1 border border-gray-300 rounded text-sm" />
+              <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Name, ID, mobile..." className="px-3.5 py-1.5 border border-slate-300 rounded-xl text-sm" />
             </div>
           </div>
 
@@ -523,6 +553,9 @@ const PaidStudent = () => {
                           <button onClick={() => handlePrintForm(student)} className="flex items-center gap-1 text-blue-600 hover:underline text-xs">
                             <Printer size={12} /> Print Form
                           </button>
+                          <button onClick={() => handleDeleteStudent(student)} className="flex items-center gap-1 text-red-600 hover:underline text-xs">
+                            <Trash2 size={12} /> Delete
+                          </button>
                         </div>
                       </td>
                       <td className="p-2">
@@ -553,74 +586,74 @@ const PaidStudent = () => {
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Student Name</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Student Name</label>
                   <input
                     type="text"
                     value={editingStudent.studentName}
                     onChange={(e) => setEditingStudent({ ...editingStudent, studentName: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Session</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Session</label>
                   <input
                     type="text"
                     value={editingStudent.session}
                     onChange={(e) => setEditingStudent({ ...editingStudent, session: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Course</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Course</label>
                   <input
                     type="text"
                     value={editingStudent.courseInterest || ''}
                     onChange={(e) => setEditingStudent({ ...editingStudent, courseInterest: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Mobile</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Mobile</label>
                   <input
                     type="text"
                     value={editingStudent.mobile}
                     onChange={(e) => setEditingStudent({ ...editingStudent, mobile: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Email</label>
                   <input
                     type="email"
                     value={editingStudent.email}
                     onChange={(e) => setEditingStudent({ ...editingStudent, email: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Father&rsquo;s Name</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Father&rsquo;s Name</label>
                   <input
                     type="text"
                     value={editingStudent.fatherName || ''}
                     onChange={(e) => setEditingStudent({ ...editingStudent, fatherName: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Mother&rsquo;s Name</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Mother&rsquo;s Name</label>
                   <input
                     type="text"
                     value={editingStudent.motherName || ''}
                     onChange={(e) => setEditingStudent({ ...editingStudent, motherName: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Address</label>
                   <textarea
                     value={editingStudent.address || ''}
                     onChange={(e) => setEditingStudent({ ...editingStudent, address: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
                     rows={2}
                   />
                 </div>

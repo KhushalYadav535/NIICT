@@ -61,8 +61,7 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import ViewAgendaIcon from '@mui/icons-material/ViewAgenda';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
-import AutoAwesomeMotionIcon from '@mui/icons-material/AutoAwesomeMotion';
+import CakeIcon from '@mui/icons-material/Cake';
 
 import adminTheme from './adminTheme';
 import { feeApi } from '../../utils/feeApi';
@@ -73,6 +72,8 @@ import {
   buildWhatsAppSummaryText
 } from '../../utils/feeReceiptGenerator';
 import { openAdmissionFormPrintWindow } from '../../utils/admissionFormGenerator';
+import { isBirthdayToday, buildBirthdayWhatsAppUrl, normalizeBirthdayRecord } from '../../utils/studentBirthdayUtils';
+import StudentBirthdayBanner from './StudentBirthdayBanner';
 import NewInvoiceModal from './NewInvoiceModal';
 import GenerateInvoicesModal from './GenerateInvoicesModal';
 import CollectInvoicePaymentModal from './CollectInvoicePaymentModal';
@@ -82,6 +83,7 @@ import StudentFeeLedgerModal from './StudentFeeLedgerModal';
 import FeeReceiptModal from './FeeReceiptModal';
 import MonthlyDueList from './MonthlyDueList';
 import CollectCombinedDueModal from './CollectCombinedDueModal';
+import FeeLedgerQuickView from './FeeLedgerQuickView';
 
 const formatDueShort = (dtVal) => {
   if (!dtVal) return '—';
@@ -122,6 +124,7 @@ const FeeManagement = () => {
   const [students, setStudents] = useState([]);
   const [receipts, setReceipts] = useState([]);
   const [unlinkedAdmissions, setUnlinkedAdmissions] = useState([]);
+  const [pendingEnquiries, setPendingEnquiries] = useState([]);
 
   // Invoice filters & pagination (screenshot filter bar)
   const [invSearch, setInvSearch] = useState('');
@@ -161,6 +164,7 @@ const FeeManagement = () => {
   const [enrollModalOpen, setEnrollModalOpen] = useState(false);
   const [editStudent, setEditStudent] = useState(null);
   const [prefillAdmission, setPrefillAdmission] = useState(null);
+  const [prefillEnquiry, setPrefillEnquiry] = useState(null);
 
   const [collectLegacyModalOpen, setCollectLegacyModalOpen] = useState(false);
   const [collectLegacyStudent, setCollectLegacyStudent] = useState(null);
@@ -197,32 +201,51 @@ const FeeManagement = () => {
     setLoading(true);
     setError('');
     try {
-      const [invResp, sumData, plansData, studentsData, receiptsData, unlinkedData] = await Promise.all([
+      const results = await Promise.allSettled([
         feeApi.getInvoices(),
         feeApi.getSummary(),
         feeApi.getCourses(),
         feeApi.getStudents(),
         feeApi.getReceipts(),
-        feeApi.getUnlinkedAdmissions()
+        feeApi.getUnlinkedAdmissions(),
+        feeApi.getEnquiries({ status: 'pending' })
       ]);
 
-      const invList = Array.isArray(invResp?.invoices) ? invResp.invoices : [];
-      setInvoicesData({
-        invoices: invList,
-        kpis: invResp?.kpis || null,
-        distinctCourses: invResp?.distinctCourses || [],
-        distinctMonths: invResp?.distinctMonths || []
-      });
-      setSelectedInvoiceIds((prev) => prev.filter((id) => invList.some((x) => x._id === id)));
+      const [invRes, sumRes, plansRes, stuRes, rcpRes, unlinkedRes, enqRes] = results;
 
-      setSummary(sumData);
-      setCoursePlans(Array.isArray(plansData) ? plansData : []);
-      const sList = Array.isArray(studentsData) ? studentsData : [];
-      setStudents(sList);
-      const rList = Array.isArray(receiptsData) ? receiptsData : [];
-      setReceipts(rList);
-      setSelectedReceiptIds((prev) => prev.filter((id) => rList.some((r) => r._id === id)));
-      setUnlinkedAdmissions(Array.isArray(unlinkedData) ? unlinkedData : []);
+      if (invRes.status === 'fulfilled') {
+        const invResp = invRes.value;
+        const invList = Array.isArray(invResp?.invoices) ? invResp.invoices : [];
+        setInvoicesData({
+          invoices: invList,
+          kpis: invResp?.kpis || null,
+          distinctCourses: invResp?.distinctCourses || [],
+          distinctMonths: invResp?.distinctMonths || []
+        });
+        setSelectedInvoiceIds((prev) => prev.filter((id) => invList.some((x) => x._id === id)));
+      }
+      if (sumRes.status === 'fulfilled') setSummary(sumRes.value);
+      if (plansRes.status === 'fulfilled') setCoursePlans(Array.isArray(plansRes.value) ? plansRes.value : []);
+      if (stuRes.status === 'fulfilled') setStudents(Array.isArray(stuRes.value) ? stuRes.value : []);
+      if (rcpRes.status === 'fulfilled') {
+        const rList = Array.isArray(rcpRes.value) ? rcpRes.value : [];
+        setReceipts(rList);
+        setSelectedReceiptIds((prev) => prev.filter((id) => rList.some((r) => r._id === id)));
+      }
+      if (unlinkedRes.status === 'fulfilled') {
+        setUnlinkedAdmissions(Array.isArray(unlinkedRes.value) ? unlinkedRes.value : []);
+      }
+      if (enqRes.status === 'fulfilled') {
+        setPendingEnquiries(Array.isArray(enqRes.value) ? enqRes.value : []);
+      }
+
+      const failedMsgs = results
+        .filter((r) => r.status === 'rejected')
+        .map((r) => r.reason?.message)
+        .filter(Boolean);
+      if (failedMsgs.length > 0 && results.every((r) => r.status === 'rejected')) {
+        setError(failedMsgs[0] || 'Failed to load Fee Management data.');
+      }
     } catch (err) {
       console.error('Error loading fee data:', err);
       setError(err.message || 'Failed to load Fee Management data.');
@@ -261,7 +284,7 @@ const FeeManagement = () => {
   // Sync sidebar & global search URL parameters (?view=, ?status=, ?search=, ?roll=)
   useEffect(() => {
     const viewParam = searchParams.get('view');
-    if (viewParam && ['dues', 'invoices', 'students', 'receipts', 'courses', 'reports'].includes(viewParam)) {
+    if (viewParam && ['dues', 'ledger', 'invoices', 'students', 'receipts', 'courses', 'reports'].includes(viewParam)) {
       setActiveSection(viewParam);
     } else if (!viewParam) {
       setActiveSection('invoices');
@@ -295,8 +318,38 @@ const FeeManagement = () => {
     }
   }, [searchParams, students, setSearchParams, runFeeAction]);
 
-  // Handle ?admissionId= from AdminDashboard
+  // Handle ?admissionId= or ?enquiryId=
   useEffect(() => {
+    const enquiryIdParam = searchParams.get('enquiryId');
+    if (enquiryIdParam && !loading) {
+      const matched = pendingEnquiries.find((e) => String(e._id) === String(enquiryIdParam));
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('enquiryId');
+      if (matched) {
+        setEditStudent(null);
+        setPrefillAdmission(null);
+        setPrefillEnquiry(matched);
+        setEnrollModalOpen(true);
+        setSearchParams(nextParams, { replace: true });
+      } else {
+        feeApi
+          .getEnquiryById(enquiryIdParam)
+          .then((enq) => {
+            if (enq && enq._id) {
+              setEditStudent(null);
+              setPrefillAdmission(null);
+              setPrefillEnquiry(enq);
+              setEnrollModalOpen(true);
+            }
+          })
+          .catch(() => {})
+          .finally(() => {
+            setSearchParams(nextParams, { replace: true });
+          });
+      }
+      return;
+    }
+
     const admissionIdParam = searchParams.get('admissionId');
     if (!admissionIdParam || loading) return;
 
@@ -312,11 +365,12 @@ const FeeManagement = () => {
     const unlinked = unlinkedAdmissions.find((a) => String(a._id) === String(admissionIdParam));
     if (unlinked) {
       setEditStudent(null);
+      setPrefillEnquiry(null);
       setPrefillAdmission(unlinked);
       setEnrollModalOpen(true);
       setSearchParams({}, { replace: true });
     }
-  }, [searchParams, loading, students, unlinkedAdmissions, setSearchParams]);
+  }, [searchParams, loading, students, unlinkedAdmissions, pendingEnquiries, setSearchParams]);
 
   // Filtered invoices
   const filteredInvoices = useMemo(() => {
@@ -456,15 +510,6 @@ const FeeManagement = () => {
     }
   };
 
-  const switchFeeSection = (sec) => {
-    setActiveSection(sec);
-    const next = new URLSearchParams(searchParams);
-    if (sec === 'invoices') next.delete('view');
-    else next.set('view', sec);
-    next.delete('status');
-    setSearchParams(next, { replace: true });
-  };
-
   const handlePrintInvoiceReceipt = async (inv) => {
     const lastPay = (inv.payments || [])[inv.payments.length - 1];
     if (!lastPay?.receiptId) {
@@ -512,7 +557,7 @@ const FeeManagement = () => {
         .map((it) => `• ${it.label}: ₹${(Number(it.amount) || 0).toLocaleString('en-IN')}`)
         .join('\n');
       msgText = [
-        `*NIICT Computer Institute - Fee Invoice Notice*`,
+        `*NIICT Computer Institute Janghai - Fee Invoice Notice*`,
         `Invoice: *${inv.invoiceNumber}*`,
         `Student: *${inv.studentName}* (${inv.rollNumber})`,
         `Course: ${inv.courseName} • Period: *${inv.billingMonth}*`,
@@ -653,86 +698,23 @@ const FeeManagement = () => {
 
   return (
     <Box sx={{ minHeight: '100vh', backgroundColor: '#F8FAFC', pb: 8 }}>
-      <Container maxWidth="xl" sx={{ pt: 2.2 }}>
+      <Container maxWidth="xl" sx={{ pt: 1.5 }}>
         {error && (
-          <Alert severity="error" sx={{ mb: 2, borderRadius: '12px' }}>
+          <Alert
+            severity="error"
+            action={
+              <Button color="inherit" size="small" onClick={loadAllData} sx={{ fontWeight: 700, textTransform: 'none' }}>
+                Retry
+              </Button>
+            }
+            sx={{ mb: 2, borderRadius: '12px' }}
+          >
             {error}
           </Alert>
         )}
 
-        {/* Slim Navigation Switcher + Quick Actions */}
-        <Box
-          sx={{
-            mb: 2,
-            p: 1,
-            borderRadius: '12px',
-            border: '1px solid #E2E8F0',
-            backgroundColor: '#FFFFFF',
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 1.2
-          }}
-        >
-          <Box display="flex" gap={0.8} flexWrap="wrap" alignItems="center">
-            {[
-              { id: 'invoices', label: 'Invoices' },
-              { id: 'dues', label: 'Monthly Due List (Prev + Curr)', icon: <CalendarMonthIcon sx={{ fontSize: 15 }} /> },
-              { id: 'students', label: 'Students' },
-              { id: 'receipts', label: 'Receipts (2/A4)' },
-              { id: 'courses', label: 'Course Plans' },
-              { id: 'reports', label: 'Reports' }
-            ].map((tab) => {
-              const active = activeSection === tab.id;
-              return (
-                <Button
-                  key={tab.id}
-                  size="small"
-                  startIcon={tab.icon || null}
-                  variant={active ? 'contained' : 'text'}
-                  onClick={() => switchFeeSection(tab.id)}
-                  sx={{
-                    textTransform: 'none',
-                    fontWeight: 700,
-                    borderRadius: '8px',
-                    fontSize: '0.8rem',
-                    px: 1.4,
-                    backgroundColor: active ? '#0F2B6B' : 'transparent',
-                    color: active ? '#FFFFFF' : '#334155',
-                    '&:hover': { backgroundColor: active ? '#1E3A8A' : '#F1F5F9' }
-                  }}
-                >
-                  {tab.label}
-                </Button>
-              );
-            })}
-          </Box>
-
-          <Box display="flex" gap={1} flexWrap="wrap">
-            <Button
-              size="small"
-              variant="outlined"
-              startIcon={<AutoAwesomeMotionIcon />}
-              onClick={() => setGenerateModalOpen(true)}
-              sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px' }}
-            >
-              Generate Month
-            </Button>
-            <Button
-              size="small"
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={() => openNewInvoiceModal(null, '')}
-              sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px', backgroundColor: '#2563EB' }}
-            >
-              + New Invoice
-            </Button>
-          </Box>
-        </Box>
-
         {/* FOUR SCREENSHOT KPI CARDS IN ONE ROW (BILLED / COLLECTED / OUTSTANDING / OVERDUE) */}
-        {activeSection !== 'dues' && (
+        {activeSection !== 'dues' && activeSection !== 'ledger' && (
         <Box
           sx={{
             display: 'grid',
@@ -960,6 +942,29 @@ const FeeManagement = () => {
               setLedgerModalOpen(true);
             }}
             onDataChanged={() => loadAllData()}
+          />
+        )}
+
+        {/* FEE LEDGER QUICK COLLECTION VIEW */}
+        {activeSection === 'ledger' && (
+          <FeeLedgerQuickView
+            students={students}
+            recentReceipts={receipts}
+            onPaymentSuccess={async ({ studentFee, receipt }) => {
+              await loadAllData();
+              setDueListRefreshKey((k) => k + 1);
+              if (receipt) {
+                setActiveReceipt(receipt);
+                setActiveReceiptStudent(studentFee);
+                setInitialPairedReceipt(null);
+                setReceiptModalOpen(true);
+              }
+            }}
+            onViewReceipt={(rcp, stu) => handleViewReceipt(rcp, stu)}
+            onOpenFullHistory={(stuId) => {
+              setLedgerStudentId(stuId);
+              setLedgerModalOpen(true);
+            }}
           />
         )}
 
@@ -1345,19 +1350,100 @@ const FeeManagement = () => {
           </Box>
         )}
 
-        {/* SECONDARY VIEW 2: STUDENTS DIRECTORY */}
+        {/* SECONDARY VIEW 2: NEW STUDENT ADMISSION & DIRECTORY */}
         {activeSection === 'students' && (
-          <Box display="flex" flexDirection="column" gap={2.5}>
-            <Paper elevation={0} sx={{ borderRadius: '14px', border: '1px solid #E2E8F0', overflow: 'hidden', backgroundColor: '#FFFFFF' }}>
-              <Box p={2} borderBottom="1px solid #E2E8F0" display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1.5}>
-                <Typography variant="subtitle1" fontWeight={800}>Student Directory ({filteredStudents.length})</Typography>
-                <TextField
-                  size="small"
-                  placeholder="Search roll no, name, father..."
-                  value={studentSearch}
-                  onChange={(e) => { setStudentSearch(e.target.value); setStudentPage(1); }}
-                  sx={{ minWidth: 260, ...adminTheme.inputSx }}
-                />
+          <Box display="flex" flexDirection="column" gap={2}>
+            <StudentBirthdayBanner studentLists={[students, unlinkedAdmissions]} showUpcomingIfEmpty />
+            {pendingEnquiries.length > 0 && (
+              <Paper elevation={0} sx={{ p: 2, borderRadius: '14px', border: '1.5px solid #93C5FD', backgroundColor: '#EFF6FF' }}>
+                <Box display="flex" justifyContent="space-between" alignItems="center" mb={1.2} flexWrap="wrap" gap={1}>
+                  <Typography variant="subtitle2" fontWeight={800} color="#1E3A8A">
+                    Walk-in Enquiries Ready for Admission ({pendingEnquiries.length})
+                  </Typography>
+                  <Typography variant="caption" color="#1E40AF" fontWeight={600}>
+                    Click Admit Student to auto-fill Name, Mobile, Address &amp; Course into Admission Form
+                  </Typography>
+                </Box>
+                <Box display="flex" flexWrap="wrap" gap={1.2}>
+                  {pendingEnquiries.slice(0, 8).map((enq) => (
+                    <Paper
+                      key={enq._id}
+                      elevation={0}
+                      sx={{
+                        px: 1.5,
+                        py: 1,
+                        borderRadius: '10px',
+                        border: '1px solid #BFDBFE',
+                        backgroundColor: '#FFFFFF',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1.5
+                      }}
+                    >
+                      <Box>
+                        <Typography variant="body2" fontWeight={800} color="#0F172A">
+                          {enq.name} &bull; <span style={{ color: '#2563EB' }}>{enq.phone}</span>
+                        </Typography>
+                        <Typography variant="caption" color="#64748B" display="block">
+                          {enq.courseName}{enq.address ? ` • ${enq.address}` : ''}
+                        </Typography>
+                      </Box>
+                      <Button
+                        size="small"
+                        variant="contained"
+                        onClick={() => {
+                          setEditStudent(null);
+                          setPrefillAdmission(null);
+                          setPrefillEnquiry(enq);
+                          setEnrollModalOpen(true);
+                        }}
+                        sx={{
+                          textTransform: 'none',
+                          fontWeight: 700,
+                          borderRadius: '8px',
+                          backgroundColor: '#059669',
+                          '&:hover': { backgroundColor: '#047857' }
+                        }}
+                      >
+                        Admit Student
+                      </Button>
+                    </Paper>
+                  ))}
+                </Box>
+              </Paper>
+            )}
+
+            <Paper elevation={0} sx={{ borderRadius: '16px', border: '1.5px solid #CBD5E1', overflow: 'hidden', backgroundColor: '#FFFFFF', boxShadow: '0 4px 18px -4px rgba(15, 23, 42, 0.06)' }}>
+              <Box p={2} borderBottom="1.5px solid #E2E8F0" display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1.5}>
+                <Typography variant="subtitle1" fontWeight={800}>New Student Admission &amp; Directory ({filteredStudents.length})</Typography>
+                <Box display="flex" gap={1.2} flexWrap="wrap" alignItems="center">
+                  <TextField
+                    size="small"
+                    placeholder="Search roll no, name, father..."
+                    value={studentSearch}
+                    onChange={(e) => { setStudentSearch(e.target.value); setStudentPage(1); }}
+                    sx={{ minWidth: 250, ...adminTheme.inputSx }}
+                  />
+                  <Button
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    onClick={() => {
+                      setEditStudent(null);
+                      setPrefillAdmission(null);
+                      setPrefillEnquiry(null);
+                      setEnrollModalOpen(true);
+                    }}
+                    sx={{
+                      textTransform: 'none',
+                      fontWeight: 800,
+                      borderRadius: '9px',
+                      backgroundColor: '#059669',
+                      '&:hover': { backgroundColor: '#047857' }
+                    }}
+                  >
+                    + New Student Admission
+                  </Button>
+                </Box>
               </Box>
               <TableContainer>
                 <Table size="small">
@@ -1390,8 +1476,61 @@ const FeeManagement = () => {
                           />
                         </TableCell>
                         <TableCell>
-                          <Typography variant="body2" fontWeight={700}>{s.studentName}</Typography>
-                          <Typography variant="caption" color="#64748B">S/O {s.fatherName || 'N/A'} &bull; {s.phone}</Typography>
+                          <Box display="flex" alignItems="center" gap={1.3}>
+                            <Box
+                              sx={{
+                                width: 38,
+                                height: 38,
+                                borderRadius: '10px',
+                                border: '1.5px solid #CBD5E1',
+                                bgcolor: '#EFF6FF',
+                                color: '#1D4ED8',
+                                fontWeight: 800,
+                                fontSize: '0.85rem',
+                                overflow: 'hidden',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                flexShrink: 0
+                              }}
+                            >
+                              {s.photo ? (
+                                <img
+                                  src={s.photo}
+                                  alt={s.studentName}
+                                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                />
+                              ) : (
+                                (s.studentName || 'S').charAt(0).toUpperCase()
+                              )}
+                            </Box>
+                            <Box>
+                              <Box display="flex" alignItems="center" gap={0.7} flexWrap="wrap">
+                                <Typography variant="body2" fontWeight={700}>{s.studentName}</Typography>
+                                {isBirthdayToday(s.dateOfBirth) && (
+                                  <Chip
+                                    size="small"
+                                    clickable
+                                    icon={<CakeIcon sx={{ fontSize: 13, color: '#E11D48 !important' }} />}
+                                    label="Birthday!"
+                                    onClick={() => {
+                                      const rec = normalizeBirthdayRecord(s);
+                                      if (rec) window.open(buildBirthdayWhatsAppUrl(rec), '_blank', 'noopener,noreferrer');
+                                    }}
+                                    sx={{
+                                      height: 20,
+                                      fontSize: '0.66rem',
+                                      fontWeight: 800,
+                                      bgcolor: '#FFF1F2',
+                                      color: '#BE123C',
+                                      border: '1px solid #FDA4AF'
+                                    }}
+                                  />
+                                )}
+                              </Box>
+                              <Typography variant="caption" color="#64748B">S/O {s.fatherName || 'N/A'} &bull; {s.phone}</Typography>
+                            </Box>
+                          </Box>
                         </TableCell>
                         <TableCell>
                           <Typography variant="body2" fontWeight={600}>{s.courseName}</Typography>
@@ -1532,8 +1671,17 @@ const FeeManagement = () => {
               })()}
             </Box>
 
-            <TableContainer>
-              <Table size="small">
+            <TableContainer sx={{ overflowX: 'auto' }}>
+              <Table
+                size="small"
+                sx={{
+                  '& .MuiTableCell-root:not(.MuiTableCell-paddingCheckbox)': {
+                    py: 0.85,
+                    px: 1.25,
+                    fontSize: '0.8rem'
+                  }
+                }}
+              >
                 <TableHead sx={{ backgroundColor: '#0F2B6B' }}>
                   <TableRow>
                     <TableCell padding="checkbox">
@@ -1549,13 +1697,13 @@ const FeeManagement = () => {
                         }}
                       />
                     </TableCell>
-                    <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Receipt No</TableCell>
-                    <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Date</TableCell>
+                    <TableCell sx={{ color: '#fff', fontWeight: 700, whiteSpace: 'nowrap' }}>Receipt No</TableCell>
+                    <TableCell sx={{ color: '#fff', fontWeight: 700, whiteSpace: 'nowrap' }}>Date</TableCell>
                     <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Student</TableCell>
                     <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Fee Particulars &amp; Month</TableCell>
-                    <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Amount &amp; Mode</TableCell>
-                    <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Collected By</TableCell>
-                    <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Print / PDF</TableCell>
+                    <TableCell sx={{ color: '#fff', fontWeight: 700, whiteSpace: 'nowrap' }}>Amount &amp; Mode</TableCell>
+                    <TableCell sx={{ color: '#fff', fontWeight: 700, whiteSpace: 'nowrap' }}>Collected By</TableCell>
+                    <TableCell align="right" sx={{ color: '#fff', fontWeight: 700, whiteSpace: 'nowrap' }}>Print / PDF</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -1572,27 +1720,72 @@ const FeeManagement = () => {
                           }
                         />
                       </TableCell>
-                      <TableCell sx={{ fontWeight: 800, color: '#1D4ED8' }}>
+                      <TableCell sx={{ fontWeight: 800, color: '#1D4ED8', whiteSpace: 'nowrap', fontSize: '0.78rem' }}>
                         {r.receiptNumber}
-                        {r.invoiceNumber && <Typography variant="caption" color="#64748B" display="block">{r.invoiceNumber}</Typography>}
+                        {r.invoiceNumber && (
+                          <Typography variant="caption" color="#64748B" display="block" sx={{ fontSize: '0.67rem', lineHeight: 1.2 }}>
+                            {r.invoiceNumber}
+                          </Typography>
+                        )}
                       </TableCell>
-                      <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatDueShort(r.paymentDate || r.createdAt)} {new Date(r.paymentDate || r.createdAt).getFullYear()}</TableCell>
-                      <TableCell>
-                        <Typography variant="body2" fontWeight={700}>{r.studentName}</Typography>
-                        <Typography variant="caption" color="#64748B">{r.rollNumber} &bull; {r.courseName}</Typography>
+                      <TableCell sx={{ whiteSpace: 'nowrap', fontSize: '0.78rem', color: '#334155' }}>
+                        {formatDueShort(r.paymentDate || r.createdAt)} {new Date(r.paymentDate || r.createdAt).getFullYear()}
                       </TableCell>
-                      <TableCell>
-                        {(r.items || []).map((it, i) => (
-                          <Chip key={i} size="small" label={`${it.label} (${formatINR(it.amount)})`} sx={{ mr: 0.5, mb: 0.4, fontSize: '0.7rem' }} />
-                        ))}
+                      <TableCell sx={{ maxWidth: 190 }}>
+                        <Typography variant="body2" fontWeight={700} noWrap sx={{ fontSize: '0.82rem', lineHeight: 1.25 }}>
+                          {r.studentName}
+                        </Typography>
+                        <Typography variant="caption" color="#64748B" noWrap display="block" sx={{ fontSize: '0.7rem' }}>
+                          {r.rollNumber}
+                          {r.courseName ? ` • ${r.courseName.split('(')[0].trim()}` : ''}
+                        </Typography>
                       </TableCell>
-                      <TableCell>
-                        <Typography fontWeight={800} color={r.status === 'cancelled' ? '#94A3B8' : '#059669'}>{formatINR(r.totalAmount)}</Typography>
-                        <Typography variant="caption" color="#64748B">{r.paymentMode}</Typography>
+                      <TableCell sx={{ maxWidth: 260 }}>
+                        <Box display="flex" flexWrap="wrap" gap={0.4}>
+                          {(r.items || []).map((it, i) => (
+                            <Chip
+                              key={i}
+                              size="small"
+                              label={`${it.label} (${formatINR(it.amount)})`}
+                              sx={{
+                                height: 'auto',
+                                fontSize: '0.69rem',
+                                '& .MuiChip-label': { whiteSpace: 'normal', py: 0.25, px: 0.9, lineHeight: 1.25 }
+                              }}
+                            />
+                          ))}
+                        </Box>
                       </TableCell>
-                      <TableCell><Chip size="small" label={r.collectedBy || 'Admin Office'} sx={{ fontWeight: 700, backgroundColor: '#EFF6FF', color: '#1D4ED8' }} /></TableCell>
-                      <TableCell align="right">
-                        <Button size="small" variant="contained" startIcon={<ReceiptLongIcon />} onClick={() => handleViewReceipt(r)} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px', backgroundColor: '#2563EB' }}>
+                      <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                        <Typography fontWeight={800} color={r.status === 'cancelled' ? '#94A3B8' : '#059669'} sx={{ fontSize: '0.85rem', lineHeight: 1.2 }}>
+                          {formatINR(r.totalAmount)}
+                        </Typography>
+                        <Typography variant="caption" color="#64748B" sx={{ fontSize: '0.7rem' }}>{r.paymentMode}</Typography>
+                      </TableCell>
+                      <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                        <Chip
+                          size="small"
+                          label={r.collectedBy || 'Admin Office'}
+                          sx={{ height: 22, fontSize: '0.7rem', fontWeight: 700, backgroundColor: '#EFF6FF', color: '#1D4ED8' }}
+                        />
+                      </TableCell>
+                      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                        <Button
+                          size="small"
+                          variant="contained"
+                          startIcon={<ReceiptLongIcon sx={{ fontSize: 15 }} />}
+                          onClick={() => handleViewReceipt(r)}
+                          sx={{
+                            textTransform: 'none',
+                            fontWeight: 700,
+                            fontSize: '0.75rem',
+                            py: 0.45,
+                            px: 1.3,
+                            borderRadius: '8px',
+                            backgroundColor: '#2563EB',
+                            whiteSpace: 'nowrap'
+                          }}
+                        >
                           Receipt
                         </Button>
                       </TableCell>
@@ -1817,6 +2010,7 @@ const FeeManagement = () => {
         onClose={() => setNewInvoiceModalOpen(false)}
         coursePlans={coursePlans}
         students={students}
+        pendingEnquiries={pendingEnquiries}
         preselectStudent={preselectInvoiceStudent}
         editInvoice={editInvoiceTarget}
         prefillRoll={prefillInvoiceRoll}
@@ -1878,10 +2072,15 @@ const FeeManagement = () => {
 
       <FeeStudentEnrollModal
         open={enrollModalOpen}
-        onClose={() => setEnrollModalOpen(false)}
+        onClose={() => {
+          setEnrollModalOpen(false);
+          setPrefillEnquiry(null);
+        }}
         coursePlans={coursePlans}
         editStudent={editStudent}
         prefillAdmission={prefillAdmission}
+        prefillEnquiry={prefillEnquiry}
+        pendingEnquiries={pendingEnquiries}
         onSuccess={async ({ studentFee, receipt }) => {
           await loadAllData();
           if (receipt) {

@@ -1,18 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Trophy, Medal, Award, Search, Printer, Share2, 
-  CheckCircle2, AlertCircle, Phone, User, Calendar, 
-  Sparkles, School, Hash, ArrowRight, ShieldCheck, 
-  Star, RefreshCw, FileText, Check, Download, 
+import {
+  Trophy, Medal, Award, Search, Printer, Share2,
+  CheckCircle2, AlertCircle, Phone, User, Calendar,
+  Sparkles, School, Hash, ArrowRight, ShieldCheck,
+  Star, RefreshCw, FileText, Check, Download,
   ChevronRight, BookmarkCheck, HeartHandshake, HelpCircle,
   Building2, GraduationCap, CheckCircle
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import niictLogo from '../assets/logo.jpg';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ||
   (import.meta.env.MODE === 'production' ? 'https://niictbackend.onrender.com' : 'http://localhost:5000');
 
 const Results = () => {
@@ -23,11 +23,11 @@ const Results = () => {
   const [rollDigits, setRollDigits] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
   const [aadhaarNumber, setAadhaarNumber] = useState('');
-  
+
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  
+
   const [top3Students, setTop3Students] = useState([]);
   const [top20Students, setTop20Students] = useState([]);
   const [loadingLeaderboard, setLoadingLeaderboard] = useState(false);
@@ -210,7 +210,7 @@ const Results = () => {
 
   return (
     <div className="min-h-screen bg-[#fafafc] text-slate-800 selection:bg-amber-400 selection:text-slate-950 pb-24 relative overflow-hidden">
-      
+
       {/* ── Background Micro Grid Pattern (Awwwards Style) ── */}
       <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:24px_24px] opacity-70 pointer-events-none" />
 
@@ -249,9 +249,9 @@ const Results = () => {
       {/* ── Hero Header ── */}
       <section className="relative z-10 pt-14 pb-14 border-b border-slate-200/70 no-print">
         <div className="max-w-5xl mx-auto px-4 text-center">
-          
+
           {/* Top Pill */}
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             className="inline-flex items-center gap-2 px-4 py-1.5 mb-5 rounded-full bg-white border border-slate-200 shadow-[0_2px_10px_rgba(0,0,0,0.04)] text-slate-800 text-xs sm:text-sm font-bold tracking-wide"
@@ -265,7 +265,7 @@ const Results = () => {
             <span className="text-[#245894] font-black uppercase text-[11px] tracking-wider">Session 2026-2027</span>
           </motion.div>
 
-          <motion.h1 
+          <motion.h1
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
@@ -274,7 +274,7 @@ const Results = () => {
             Check Competition Results
           </motion.h1>
 
-          <motion.p 
+          <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
@@ -284,7 +284,7 @@ const Results = () => {
           </motion.p>
 
           {/* Quick Info */}
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
@@ -298,7 +298,7 @@ const Results = () => {
 
       {/* ── Search Container (Awwwards Style Floating Elevated Card) ── */}
       <section className="max-w-3xl mx-auto px-4 -mt-6 relative z-20 no-print">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, scale: 0.98, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.4 }}
@@ -309,11 +309,10 @@ const Results = () => {
             <button
               type="button"
               onClick={() => { setSearchMethod('roll'); setError(''); }}
-              className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                searchMethod === 'roll'
+              className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${searchMethod === 'roll'
                   ? 'bg-white text-[#245894] shadow-sm font-black border border-slate-200'
                   : 'text-slate-600 hover:text-slate-900'
-              }`}
+                }`}
             >
               <Hash className="w-4 h-4 text-[#245894]" />
               <span>Roll Number</span>
@@ -321,11 +320,10 @@ const Results = () => {
             <button
               type="button"
               onClick={() => { setSearchMethod('mobile'); setError(''); }}
-              className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                searchMethod === 'mobile'
+              className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${searchMethod === 'mobile'
                   ? 'bg-white text-[#245894] shadow-sm font-black border border-slate-200'
                   : 'text-slate-600 hover:text-slate-900'
-              }`}
+                }`}
             >
               <Phone className="w-4 h-4 text-emerald-600" />
               <span>Mobile</span>
@@ -333,11 +331,10 @@ const Results = () => {
             <button
               type="button"
               onClick={() => { setSearchMethod('aadhaar'); setError(''); }}
-              className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                searchMethod === 'aadhaar'
+              className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${searchMethod === 'aadhaar'
                   ? 'bg-white text-[#245894] shadow-sm font-black border border-slate-200'
                   : 'text-slate-600 hover:text-slate-900'
-              }`}
+                }`}
             >
               <User className="w-4 h-4 text-amber-600" />
               <span>Aadhaar</span>
@@ -412,8 +409,8 @@ const Results = () => {
             )}
 
             {error && (
-              <motion.div 
-                initial={{ opacity: 0, y: -4 }} 
+              <motion.div
+                initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-xs sm:text-sm text-rose-800 flex items-start gap-2.5 font-medium"
               >
@@ -447,7 +444,7 @@ const Results = () => {
       <AnimatePresence>
         {result && (
           <section ref={scorecardRef} className="max-w-4xl mx-auto px-4 mt-14">
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 30, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.5, type: 'spring' }}
@@ -465,9 +462,9 @@ const Results = () => {
               <div className="border-b-2 border-slate-200 pb-7 mb-7">
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-5 text-center sm:text-left">
                   <div className="flex flex-col sm:flex-row items-center gap-4">
-                    <img 
-                      src={niictLogo} 
-                      alt="NIICT Logo" 
+                    <img
+                      src={niictLogo}
+                      alt="NIICT Logo"
                       className="w-20 h-20 rounded-2xl object-cover border-2 border-slate-300 shadow-sm"
                     />
                     <div>
@@ -475,7 +472,7 @@ const Results = () => {
                         Government Registered &bull; An ISO 9001:2015 Certified Institution
                       </span>
                       <h2 className="text-xl sm:text-2xl font-black text-slate-900 leading-tight">
-                        NIHANSHI INSTITUTE OF INFORMATION &amp; COMPUTER TECHNOLOGY
+                        NIICT COMPUTER INSTITUTE JANGHAI
                       </h2>
                       <p className="text-xs text-slate-600 font-semibold mt-1">
                         Janghai - Jaunpur Road, Uttar Pradesh &bull; Official Helpline: +91 8182838680
@@ -486,7 +483,7 @@ const Results = () => {
                   {/* QR Code with Live Verification Seal */}
                   <div className="flex flex-col items-center flex-shrink-0">
                     <div className="p-1.5 bg-white border border-slate-300 rounded-xl shadow-sm">
-                      <QRCodeSVG 
+                      <QRCodeSVG
                         value={`${window.location.origin}/results?roll=${result.rollNumber}`}
                         size={72}
                         level="M"
@@ -618,13 +615,12 @@ const Results = () => {
                         </span>
                       </td>
                       <td className="py-4 px-4 text-center">
-                        <span className={`px-3 py-1 rounded-md font-black text-xs ${
-                          result.status === 'Passed' 
-                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' 
+                        <span className={`px-3 py-1 rounded-md font-black text-xs ${result.status === 'Passed'
+                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                             : result.status === 'Absent'
-                            ? 'bg-rose-100 text-rose-800 border border-rose-300'
-                            : 'bg-amber-100 text-amber-800 border border-amber-300'
-                        }`}>
+                              ? 'bg-rose-100 text-rose-800 border border-rose-300'
+                              : 'bg-amber-100 text-amber-800 border border-amber-300'
+                          }`}>
                           {result.status || 'Passed'}
                         </span>
                       </td>
@@ -661,7 +657,7 @@ const Results = () => {
 
                 <div className="flex flex-col items-center">
                   <div className="w-16 h-16 rounded-full border-2 border-dashed border-amber-600 flex items-center justify-center text-[10px] font-black text-amber-800 uppercase text-center leading-tight bg-amber-50/50">
-                    NIICT<br/>OFFICIAL<br/>SEAL
+                    NIICT<br />OFFICIAL<br />SEAL
                   </div>
                 </div>
 
@@ -672,7 +668,7 @@ const Results = () => {
                     </span>
                   </div>
                   <span className="text-[11px] text-slate-600 font-bold block mt-1">
-                    NIICT Institute Examination Cell
+                    NIICT Computer Institute Janghai Examination Cell
                   </span>
                 </div>
               </div>
@@ -738,23 +734,21 @@ const Results = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 * idx }}
-                className={`relative rounded-3xl p-6 sm:p-8 overflow-hidden border-2 transition-all duration-300 ${
-                  isRank1
+                className={`relative rounded-3xl p-6 sm:p-8 overflow-hidden border-2 transition-all duration-300 ${isRank1
                     ? 'bg-gradient-to-b from-amber-50 via-white to-yellow-50/60 border-amber-400 shadow-[0_20px_50px_-15px_rgba(245,158,11,0.25)] md:-translate-y-4'
                     : isRank2
-                    ? 'bg-gradient-to-b from-slate-50 via-white to-slate-100/60 border-slate-300 shadow-lg'
-                    : 'bg-gradient-to-b from-amber-50/40 via-white to-orange-50/40 border-amber-300 shadow-lg'
-                }`}
+                      ? 'bg-gradient-to-b from-slate-50 via-white to-slate-100/60 border-slate-300 shadow-lg'
+                      : 'bg-gradient-to-b from-amber-50/40 via-white to-orange-50/40 border-amber-300 shadow-lg'
+                  }`}
               >
                 {/* Header Rank Pill */}
                 <div className="flex items-center justify-between mb-5">
-                  <div className={`px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider flex items-center gap-1.5 ${
-                    isRank1 
-                      ? 'bg-amber-400 text-slate-950 font-black shadow-sm' 
+                  <div className={`px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider flex items-center gap-1.5 ${isRank1
+                      ? 'bg-amber-400 text-slate-950 font-black shadow-sm'
                       : isRank2
-                      ? 'bg-slate-300 text-slate-950 font-black shadow-sm'
-                      : 'bg-amber-600 text-white font-black shadow-sm'
-                  }`}>
+                        ? 'bg-slate-300 text-slate-950 font-black shadow-sm'
+                        : 'bg-amber-600 text-white font-black shadow-sm'
+                    }`}>
                     {isRank1 && <Trophy className="w-3.5 h-3.5 text-slate-950" />}
                     {isRank2 && <Medal className="w-3.5 h-3.5 text-slate-950" />}
                     {isRank3 && <Award className="w-3.5 h-3.5 text-white" />}
@@ -828,17 +822,16 @@ const Results = () => {
                   {top20Students.map((s, i) => (
                     <tr key={s.rollNumber || i} className="hover:bg-slate-50 transition-colors">
                       <td className="py-4 px-5 font-black">
-                        <span className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-black ${
-                          s.rank === 1 
-                            ? 'bg-amber-400 text-slate-950 shadow-sm' 
-                            : s.rank === 2 
-                            ? 'bg-slate-300 text-slate-950 shadow-sm' 
-                            : s.rank === 3 
-                            ? 'bg-amber-600 text-white shadow-sm' 
-                            : s.rank <= 10
-                            ? 'bg-blue-100 text-blue-900 border border-blue-200'
-                            : 'bg-slate-100 text-slate-700 border border-slate-200'
-                        }`}>
+                        <span className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-black ${s.rank === 1
+                            ? 'bg-amber-400 text-slate-950 shadow-sm'
+                            : s.rank === 2
+                              ? 'bg-slate-300 text-slate-950 shadow-sm'
+                              : s.rank === 3
+                                ? 'bg-amber-600 text-white shadow-sm'
+                                : s.rank <= 10
+                                  ? 'bg-blue-100 text-blue-900 border border-blue-200'
+                                  : 'bg-slate-100 text-slate-700 border border-slate-200'
+                          }`}>
                           #{s.rank}
                         </span>
                       </td>
@@ -863,10 +856,10 @@ const Results = () => {
             Need assistance regarding your score or examination certificate?
           </p>
           <p>
-            Contact NIICT Institute Examination Office at <a href="tel:+918182838680" className="text-[#245894] font-bold hover:underline">+91 8182838680</a> or email <a href="mailto:niict01@gmail.com" className="text-[#245894] font-bold hover:underline">niict01@gmail.com</a>.
+            Contact NIICT Computer Institute Janghai Examination Office at <a href="tel:+918182838680" className="text-[#245894] font-bold hover:underline">+91 8182838680</a> or email <a href="mailto:niict01@gmail.com" className="text-[#245894] font-bold hover:underline">niict01@gmail.com</a>.
           </p>
           <p className="text-[11px] text-slate-400 pt-2 font-medium">
-            NIICT Computer Institute &bull; All India Talent Search Examination Cell &bull; Session 2026-2027
+            NIICT Computer Institute Janghai &bull; All India Talent Search Examination Cell &bull; Session 2026-2027
           </p>
         </div>
       </section>
