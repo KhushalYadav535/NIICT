@@ -664,46 +664,70 @@ const ExamManagement = () => {
   };
 
   return (
-    <Box sx={{ minHeight: '100vh', backgroundColor: '#F1F5F9', pt: 2, pb: 5 }}>
+    <Box
+      sx={{
+        minHeight: '100vh',
+        backgroundColor: '#F7F8FC',
+        backgroundImage:
+          'radial-gradient(880px 460px at 8% -6%, rgba(29, 78, 216, 0.06), transparent 62%), radial-gradient(760px 420px at 94% 0%, rgba(5, 150, 105, 0.04), transparent 58%)',
+        pt: 2.5,
+        pb: 6
+      }}
+    >
       <Container maxWidth="xl">
         {/* TOP HEADER & CENTER MANAGER CONTROL BANNER */}
         <Paper
           elevation={0}
           sx={{
-            p: { xs: 1.8, sm: 2.2 },
-            mb: 1.8,
-            borderRadius: '16px',
-            border: '1px solid #CBD5E1',
-            background: 'linear-gradient(135deg, #0F2B6B 0%, #1E3A8A 65%, #1D4ED8 100%)',
-            color: '#FFFFFF',
+            position: 'relative',
+            overflow: 'hidden',
+            p: { xs: 2, sm: 2.6 },
+            mb: 2.2,
+            borderRadius: '20px',
+            border: '1px solid #E4E9F2',
+            bgcolor: '#FFFFFF',
+            color: '#0B1220',
+            boxShadow: '0 1px 2px rgba(11, 18, 32, 0.03), 0 12px 30px -16px rgba(11, 18, 32, 0.09)',
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 1.5
+            gap: 1.5,
+            '&::before': {
+              content: '""',
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 3,
+              background: 'linear-gradient(90deg, #1D4ED8 0%, #3B82F6 55%, #10B981 100%)'
+            }
           }}
         >
-          <Box display="flex" alignItems="center" gap={1.5}>
+          <Box display="flex" alignItems="center" gap={1.8}>
             <Box
               sx={{
-                width: 44,
-                height: 44,
-                borderRadius: '12px',
-                bgcolor: 'rgba(255,255,255,0.16)',
-                border: '1px solid rgba(255,255,255,0.28)',
+                width: 48,
+                height: 48,
+                borderRadius: '14px',
+                bgcolor: '#EFF5FF',
+                border: '1px solid #C7DCFC',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexShrink: 0
               }}
             >
-              <QuizIcon sx={{ fontSize: 25, color: '#FDE68A' }} />
+              <QuizIcon sx={{ fontSize: 25, color: '#1D4ED8' }} />
             </Box>
             <Box>
-              <Typography variant="h6" fontWeight={900} color="#FFFFFF" sx={{ lineHeight: 1.2 }}>
+              <Typography sx={{ fontFamily: '"JetBrains Mono", ui-monospace, monospace', fontSize: '0.66rem', fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', color: '#1D4ED8' }}>
+                Examination Control
+              </Typography>
+              <Typography sx={{ fontFamily: '"Instrument Serif", Georgia, serif', fontSize: { xs: '1.65rem', sm: '2rem' }, color: '#0B1220', lineHeight: 1.05, mt: 0.1 }}>
                 Online Exam &amp; Paper Feeding Panel
               </Typography>
-              <Typography variant="caption" sx={{ color: '#DBEAFE', display: 'block', mt: 0.2 }}>
+              <Typography variant="caption" sx={{ color: '#64748B', display: 'block', mt: 0.25, fontWeight: 500 }}>
                 90 Minutes &bull; 100 Questions &bull; हिन्दी / English Bilingual &bull; Center Manager Permission Control
               </Typography>
             </Box>
@@ -717,10 +741,10 @@ const ExamManagement = () => {
                 onClick={() => handleTogglePaperApproval(activePaper)}
                 clickable
                 sx={{
-                  fontWeight: 800,
-                  bgcolor: activePaper.isManagerApproved ? '#ECFDF5' : '#FEF2F2',
-                  color: activePaper.isManagerApproved ? '#065F46' : '#991B1B',
-                  border: '1px solid rgba(255,255,255,0.4)'
+                  fontWeight: 700,
+                  bgcolor: activePaper.isManagerApproved ? '#ECFDF5' : '#FFF1F2',
+                  color: activePaper.isManagerApproved ? '#065F46' : '#9F1239',
+                  border: `1px solid ${activePaper.isManagerApproved ? '#A7F3D0' : '#FECDD3'}`
                 }}
               />
             )}
@@ -729,7 +753,15 @@ const ExamManagement = () => {
               variant="outlined"
               startIcon={<RefreshIcon />}
               onClick={loadAll}
-              sx={{ color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.4)', textTransform: 'none', fontWeight: 700, borderRadius: '10px' }}
+              sx={{
+                color: '#334155',
+                borderColor: '#E4E9F2',
+                bgcolor: '#F8FAFD',
+                textTransform: 'none',
+                fontWeight: 700,
+                borderRadius: '10px',
+                '&:hover': { bgcolor: '#EFF5FF', borderColor: '#C7DCFC', color: '#1D4ED8' }
+              }}
             >
               Refresh
             </Button>
@@ -752,51 +784,51 @@ const ExamManagement = () => {
           sx={{
             display: 'grid',
             gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' },
-            gap: 1.5,
-            mb: 1.8
+            gap: 1.8,
+            mb: 2.2
           }}
         >
-          <Paper elevation={0} sx={{ p: 1.7, borderRadius: '14px', border: '1px solid #CBD5E1', borderTop: '3px solid #2563EB', bgcolor: '#FFFFFF' }}>
-            <Typography variant="caption" fontWeight={800} color="#64748B" sx={{ letterSpacing: '0.03em' }}>
+          <Paper elevation={0} sx={{ p: 2, borderRadius: '18px', border: '1px solid #E4E9F2', bgcolor: '#FFFFFF', boxShadow: '0 1px 2px rgba(11, 18, 32, 0.03), 0 10px 24px -16px rgba(11, 18, 32, 0.09)' }}>
+            <Typography sx={{ fontFamily: '"JetBrains Mono", ui-monospace, monospace', fontSize: '0.66rem', fontWeight: 700, color: '#7A869A', letterSpacing: '0.08em' }}>
               PAPER QUESTIONS FED
             </Typography>
-            <Typography variant="h5" fontWeight={900} color="#1D4ED8" mt={0.3}>
-              {kpis.totalQuestions} <Typography component="span" variant="caption" color="#64748B" fontWeight={700}>/ {kpis.targetQuestions}</Typography>
+            <Typography sx={{ fontFamily: '"JetBrains Mono", ui-monospace, monospace', fontSize: '1.65rem', fontWeight: 700, color: '#1D4ED8', mt: 0.4, fontVariantNumeric: 'tabular-nums' }}>
+              {kpis.totalQuestions} <Typography component="span" variant="caption" color="#7A869A" fontWeight={700}>/ {kpis.targetQuestions}</Typography>
             </Typography>
           </Paper>
-          <Paper elevation={0} sx={{ p: 1.7, borderRadius: '14px', border: '1px solid #CBD5E1', borderTop: '3px solid #0F172A', bgcolor: '#FFFFFF' }}>
-            <Typography variant="caption" fontWeight={800} color="#64748B" sx={{ letterSpacing: '0.03em' }}>
+          <Paper elevation={0} sx={{ p: 2, borderRadius: '18px', border: '1px solid #E4E9F2', bgcolor: '#FFFFFF', boxShadow: '0 1px 2px rgba(11, 18, 32, 0.03), 0 10px 24px -16px rgba(11, 18, 32, 0.09)' }}>
+            <Typography sx={{ fontFamily: '"JetBrains Mono", ui-monospace, monospace', fontSize: '0.66rem', fontWeight: 700, color: '#7A869A', letterSpacing: '0.08em' }}>
               STUDENT IDs GENERATED
             </Typography>
-            <Typography variant="h5" fontWeight={900} color="#0F172A" mt={0.3}>
+            <Typography sx={{ fontFamily: '"JetBrains Mono", ui-monospace, monospace', fontSize: '1.65rem', fontWeight: 700, color: '#0B1220', mt: 0.4, fontVariantNumeric: 'tabular-nums' }}>
               {kpis.totalStudents}
             </Typography>
           </Paper>
-          <Paper elevation={0} sx={{ p: 1.7, borderRadius: '14px', border: '1px solid #CBD5E1', borderTop: '3px solid #059669', bgcolor: '#FFFFFF' }}>
-            <Typography variant="caption" fontWeight={800} color="#64748B" sx={{ letterSpacing: '0.03em' }}>
+          <Paper elevation={0} sx={{ p: 2, borderRadius: '18px', border: '1px solid #E4E9F2', bgcolor: '#FFFFFF', boxShadow: '0 1px 2px rgba(11, 18, 32, 0.03), 0 10px 24px -16px rgba(11, 18, 32, 0.09)' }}>
+            <Typography sx={{ fontFamily: '"JetBrains Mono", ui-monospace, monospace', fontSize: '0.66rem', fontWeight: 700, color: '#7A869A', letterSpacing: '0.08em' }}>
               MANAGER PERMITTED
             </Typography>
-            <Typography variant="h5" fontWeight={900} color="#059669" mt={0.3}>
-              {kpis.permittedCount} <Typography component="span" variant="caption" color="#64748B" fontWeight={700}>/ {kpis.totalStudents}</Typography>
+            <Typography sx={{ fontFamily: '"JetBrains Mono", ui-monospace, monospace', fontSize: '1.65rem', fontWeight: 700, color: '#059669', mt: 0.4, fontVariantNumeric: 'tabular-nums' }}>
+              {kpis.permittedCount} <Typography component="span" variant="caption" color="#7A869A" fontWeight={700}>/ {kpis.totalStudents}</Typography>
             </Typography>
           </Paper>
-          <Paper elevation={0} sx={{ p: 1.7, borderRadius: '14px', border: '1px solid #CBD5E1', borderTop: '3px solid #7C3AED', bgcolor: '#FFFFFF' }}>
-            <Typography variant="caption" fontWeight={800} color="#64748B" sx={{ letterSpacing: '0.03em' }}>
+          <Paper elevation={0} sx={{ p: 2, borderRadius: '18px', border: '1px solid #E4E9F2', bgcolor: '#FFFFFF', boxShadow: '0 1px 2px rgba(11, 18, 32, 0.03), 0 10px 24px -16px rgba(11, 18, 32, 0.09)' }}>
+            <Typography sx={{ fontFamily: '"JetBrains Mono", ui-monospace, monospace', fontSize: '0.66rem', fontWeight: 700, color: '#7A869A', letterSpacing: '0.08em' }}>
               SUBMITTED EXAMS
             </Typography>
-            <Typography variant="h5" fontWeight={900} color="#7C3AED" mt={0.3}>
+            <Typography sx={{ fontFamily: '"JetBrains Mono", ui-monospace, monospace', fontSize: '1.65rem', fontWeight: 700, color: '#6D28D9', mt: 0.4, fontVariantNumeric: 'tabular-nums' }}>
               {kpis.submittedCount}
             </Typography>
           </Paper>
         </Box>
 
         {/* FIXED 4-IN-ONE-ROW NAVIGATION TABS (NO SCROLLBAR / NO ARROW BUTTONS) */}
-        <Paper elevation={0} sx={{ borderRadius: '16px', border: '1px solid #CBD5E1', bgcolor: '#FFFFFF', overflow: 'hidden' }}>
+        <Paper elevation={0} sx={{ borderRadius: '20px', border: '1px solid #E4E9F2', bgcolor: '#FFFFFF', overflow: 'hidden', boxShadow: '0 1px 2px rgba(11, 18, 32, 0.03), 0 12px 30px -16px rgba(11, 18, 32, 0.09)' }}>
           <Box
             sx={{
               p: 1,
-              borderBottom: '1px solid #E2E8F0',
-              backgroundColor: '#F8FAFC',
+              borderBottom: '1px solid #E4E9F2',
+              backgroundColor: '#F8FAFD',
               display: 'grid',
               gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' },
               gap: 1
@@ -816,21 +848,21 @@ const ExamManagement = () => {
                   sx={{
                     justifyContent: 'center',
                     gap: 0.9,
-                    py: 1.1,
+                    py: 1.05,
                     px: 1.4,
-                    borderRadius: '11px',
+                    borderRadius: '12px',
                     textTransform: 'none',
-                    fontWeight: 800,
-                    fontSize: { xs: '0.8rem', lg: '0.86rem' },
+                    fontWeight: 700,
+                    fontSize: { xs: '0.8rem', lg: '0.85rem' },
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
-                    background: isAct ? 'linear-gradient(135deg, #0F2B6B 0%, #1D4ED8 100%)' : '#FFFFFF',
-                    color: isAct ? '#FFFFFF' : '#334155',
-                    border: isAct ? '1px solid #1E3A8A' : '1px solid #E2E8F0',
-                    boxShadow: isAct ? '0 4px 12px rgba(29, 78, 216, 0.25)' : 'none',
+                    bgcolor: isAct ? '#FFFFFF' : 'transparent',
+                    color: isAct ? '#1D4ED8' : '#475569',
+                    border: isAct ? '1px solid #C7DCFC' : '1px solid transparent',
+                    boxShadow: isAct ? '0 4px 14px -4px rgba(29, 78, 216, 0.18), 0 1px 2px rgba(11, 18, 32, 0.04)' : 'none',
                     '&:hover': {
-                      background: isAct ? 'linear-gradient(135deg, #0F2B6B 0%, #1D4ED8 100%)' : '#EFF6FF',
-                      borderColor: isAct ? '#1E3A8A' : '#93C5FD'
+                      bgcolor: isAct ? '#FFFFFF' : '#EEF3FA',
+                      color: isAct ? '#1D4ED8' : '#0B1220'
                     }
                   }}
                 >
@@ -846,9 +878,9 @@ const ExamManagement = () => {
                         height: 20,
                         minWidth: 24,
                         fontSize: '0.7rem',
-                        fontWeight: 800,
-                        bgcolor: isAct ? 'rgba(255,255,255,0.22)' : '#EFF6FF',
-                        color: isAct ? '#FFFFFF' : '#1D4ED8'
+                        fontWeight: 700,
+                        bgcolor: isAct ? '#EFF5FF' : '#E9EEF6',
+                        color: isAct ? '#1D4ED8' : '#475569'
                       }}
                     />
                   ) : (
@@ -860,8 +892,8 @@ const ExamManagement = () => {
                         height: 20,
                         fontSize: '0.67rem',
                         fontWeight: 700,
-                        bgcolor: isAct ? 'rgba(255,255,255,0.22)' : '#ECFDF5',
-                        color: isAct ? '#FFFFFF' : '#059669'
+                        bgcolor: isAct ? '#ECFDF5' : '#E9EEF6',
+                        color: isAct ? '#059669' : '#475569'
                       }}
                     />
                   )}
@@ -900,16 +932,16 @@ const ExamManagement = () => {
                     </Button>
                   </Box>
 
-                  <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #E2E8F0', borderRadius: '14px' }}>
+                  <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #E4E9F2', borderRadius: '16px' }}>
                     <Table size="small">
-                      <TableHead sx={{ backgroundColor: '#0F2B6B' }}>
-                        <TableRow>
-                          <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Paper Title</TableCell>
-                          <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Course &amp; Session</TableCell>
-                          <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Duration</TableCell>
-                          <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Questions Fed</TableCell>
-                          <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Manager Exam Switch</TableCell>
-                          <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Actions</TableCell>
+                      <TableHead sx={{ backgroundColor: '#F8FAFD' }}>
+                        <TableRow sx={{ '& th': { color: '#64748B', fontFamily: '"JetBrains Mono", ui-monospace, monospace', fontSize: '0.69rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', borderBottom: '1px solid #E4E9F2', py: 1.4 } }}>
+                          <TableCell>Paper Title</TableCell>
+                          <TableCell>Course &amp; Session</TableCell>
+                          <TableCell>Duration</TableCell>
+                          <TableCell>Questions Fed</TableCell>
+                          <TableCell>Manager Exam Switch</TableCell>
+                          <TableCell align="right">Actions</TableCell>
                         </TableRow>
                       </TableHead>
                       <TableBody>
@@ -1375,12 +1407,12 @@ const ExamManagement = () => {
                         <TableContainer sx={{ maxHeight: 460 }}>
                           <Table size="small" stickyHeader>
                             <TableHead>
-                              <TableRow>
-                                <TableCell sx={{ fontWeight: 800, bgcolor: '#0F2B6B', color: '#fff' }}>Q#</TableCell>
-                                <TableCell sx={{ fontWeight: 800, bgcolor: '#0F2B6B', color: '#fff' }}>Question (English &amp; हिन्दी)</TableCell>
-                                <TableCell sx={{ fontWeight: 800, bgcolor: '#0F2B6B', color: '#fff' }}>Options</TableCell>
-                                <TableCell sx={{ fontWeight: 800, bgcolor: '#0F2B6B', color: '#fff' }}>Ans</TableCell>
-                                <TableCell align="right" sx={{ fontWeight: 800, bgcolor: '#0F2B6B', color: '#fff' }}>Actions</TableCell>
+                              <TableRow sx={{ '& th': { fontFamily: '"JetBrains Mono", ui-monospace, monospace', fontSize: '0.69rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', bgcolor: '#F8FAFD', color: '#64748B', borderBottom: '1px solid #E4E9F2', py: 1.4 } }}>
+                                <TableCell>Q#</TableCell>
+                                <TableCell>Question (English &amp; हिन्दी)</TableCell>
+                                <TableCell>Options</TableCell>
+                                <TableCell>Ans</TableCell>
+                                <TableCell align="right">Actions</TableCell>
                               </TableRow>
                             </TableHead>
                             <TableBody>
@@ -1548,14 +1580,13 @@ const ExamManagement = () => {
                     </Paper>
                   )}
 
-                  <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #E2E8F0', borderRadius: '14px' }}>
+                  <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #E4E9F2', borderRadius: '16px' }}>
                     <Table size="small">
-                      <TableHead sx={{ backgroundColor: '#0F2B6B' }}>
-                        <TableRow>
+                      <TableHead sx={{ backgroundColor: '#F8FAFD' }}>
+                        <TableRow sx={{ '& th': { color: '#64748B', fontFamily: '"JetBrains Mono", ui-monospace, monospace', fontSize: '0.69rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', borderBottom: '1px solid #E4E9F2', py: 1.4 } }}>
                           <TableCell padding="checkbox">
                             <Checkbox
                               size="small"
-                              sx={{ color: '#fff', '&.Mui-checked': { color: '#fff' } }}
                               checked={filteredCandidates.length > 0 && filteredCandidates.every((c) => selectedCandIds.includes(c._id))}
                               onChange={(e) => {
                                 const ids = filteredCandidates.map((c) => c._id);
@@ -1563,13 +1594,13 @@ const ExamManagement = () => {
                               }}
                             />
                           </TableCell>
-                          <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Student &amp; Father Name</TableCell>
-                          <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Login ID / Password</TableCell>
-                          <TableCell sx={{ color: '#fff', fontWeight: 700 }}>DOB &amp; Course</TableCell>
-                          <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Exam Paper</TableCell>
-                          <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Center Manager Permission</TableCell>
-                          <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Exam Status</TableCell>
-                          <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Actions</TableCell>
+                          <TableCell>Student &amp; Father Name</TableCell>
+                          <TableCell>Login ID / Password</TableCell>
+                          <TableCell>DOB &amp; Course</TableCell>
+                          <TableCell>Exam Paper</TableCell>
+                          <TableCell>Center Manager Permission</TableCell>
+                          <TableCell>Exam Status</TableCell>
+                          <TableCell align="right">Actions</TableCell>
                         </TableRow>
                       </TableHead>
                       <TableBody>
@@ -1724,17 +1755,17 @@ const ExamManagement = () => {
                     </Button>
                   </Box>
 
-                  <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #E2E8F0', borderRadius: '14px' }}>
+                  <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #E4E9F2', borderRadius: '16px' }}>
                     <Table size="small">
-                      <TableHead sx={{ backgroundColor: '#0F2B6B' }}>
-                        <TableRow>
-                          <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Reg / Roll No</TableCell>
-                          <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Student &amp; Father</TableCell>
-                          <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Course</TableCell>
-                          <TableCell align="center" sx={{ color: '#fff', fontWeight: 700 }}>Correct / Wrong / Skip</TableCell>
-                          <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Score</TableCell>
-                          <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Time Taken</TableCell>
-                          <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Actions</TableCell>
+                      <TableHead sx={{ backgroundColor: '#F8FAFD' }}>
+                        <TableRow sx={{ '& th': { color: '#64748B', fontFamily: '"JetBrains Mono", ui-monospace, monospace', fontSize: '0.69rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', borderBottom: '1px solid #E4E9F2', py: 1.4 } }}>
+                          <TableCell>Reg / Roll No</TableCell>
+                          <TableCell>Student &amp; Father</TableCell>
+                          <TableCell>Course</TableCell>
+                          <TableCell align="center">Correct / Wrong / Skip</TableCell>
+                          <TableCell align="right">Score</TableCell>
+                          <TableCell align="right">Time Taken</TableCell>
+                          <TableCell align="right">Actions</TableCell>
                         </TableRow>
                       </TableHead>
                       <TableBody>
@@ -1798,11 +1829,11 @@ const ExamManagement = () => {
           MODAL 1: CREATE / EDIT EXAM PAPER
          ========================================================= */}
       <Dialog open={paperModalOpen} onClose={() => setPaperModalOpen(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: '18px' } }}>
-        <DialogTitle sx={{ background: 'linear-gradient(135deg, #0F2B6B, #1D4ED8)', color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <DialogTitle sx={{ bgcolor: '#FFFFFF', color: '#0B1220', borderBottom: '1px solid #E4E9F2', borderTop: '3px solid #1D4ED8', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography variant="subtitle1" fontWeight={800}>
             {editPaperId ? 'Edit Exam Paper' : 'Create New Exam Paper'}
           </Typography>
-          <IconButton size="small" onClick={() => setPaperModalOpen(false)} sx={{ color: '#fff' }}><CloseIcon /></IconButton>
+          <IconButton size="small" onClick={() => setPaperModalOpen(false)} sx={{ color: '#64748B', bgcolor: '#F3F6FB' }}><CloseIcon fontSize="small" /></IconButton>
         </DialogTitle>
         <form onSubmit={handleSavePaper}>
           <DialogContent sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 1.5, bgcolor: '#F8FAFC' }}>
@@ -1878,11 +1909,11 @@ const ExamManagement = () => {
           MODAL 2: ADD / EDIT STUDENT ID & PASSWORD
          ========================================================= */}
       <Dialog open={candModalOpen} onClose={() => setCandModalOpen(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: '18px' } }}>
-        <DialogTitle sx={{ background: 'linear-gradient(135deg, #0F2B6B, #1D4ED8)', color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <DialogTitle sx={{ bgcolor: '#FFFFFF', color: '#0B1220', borderBottom: '1px solid #E4E9F2', borderTop: '3px solid #1D4ED8', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography variant="subtitle1" fontWeight={800}>
             {editCandId ? 'Edit Student Exam Credentials' : 'Create Student Exam ID & Password'}
           </Typography>
-          <IconButton size="small" onClick={() => setCandModalOpen(false)} sx={{ color: '#fff' }}><CloseIcon /></IconButton>
+          <IconButton size="small" onClick={() => setCandModalOpen(false)} sx={{ color: '#64748B', bgcolor: '#F3F6FB' }}><CloseIcon fontSize="small" /></IconButton>
         </DialogTitle>
         <form onSubmit={handleSaveCandidate}>
           <DialogContent sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 1.5, bgcolor: '#F8FAFC' }}>
@@ -2025,11 +2056,11 @@ const ExamManagement = () => {
           MODAL 3: IMPORT FROM EXISTING STUDENTS
          ========================================================= */}
       <Dialog open={importModalOpen} onClose={() => setImportModalOpen(false)} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: '18px' } }}>
-        <DialogTitle sx={{ background: 'linear-gradient(135deg, #0F2B6B, #1D4ED8)', color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <DialogTitle sx={{ bgcolor: '#FFFFFF', color: '#0B1220', borderBottom: '1px solid #E4E9F2', borderTop: '3px solid #1D4ED8', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography variant="subtitle1" fontWeight={800}>
             Import Students (ID = Reg No, Password = DOB DDMMYYYY)
           </Typography>
-          <IconButton size="small" onClick={() => setImportModalOpen(false)} sx={{ color: '#fff' }}><CloseIcon /></IconButton>
+          <IconButton size="small" onClick={() => setImportModalOpen(false)} sx={{ color: '#64748B', bgcolor: '#F3F6FB' }}><CloseIcon fontSize="small" /></IconButton>
         </DialogTitle>
         <DialogContent sx={{ p: 2.5, bgcolor: '#F8FAFC' }}>
           <Box display="flex" flexWrap="wrap" gap={1.2} mb={2} alignItems="center">
@@ -2161,11 +2192,11 @@ const ExamManagement = () => {
           MODAL 4: ADMIN RESULT & ANSWER SHEET INSPECTOR
          ========================================================= */}
       <Dialog open={Boolean(inspectCandidate)} onClose={() => setInspectCandidate(null)} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: '18px' } }}>
-        <DialogTitle sx={{ background: 'linear-gradient(135deg, #0F2B6B, #1D4ED8)', color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <DialogTitle sx={{ bgcolor: '#FFFFFF', color: '#0B1220', borderBottom: '1px solid #E4E9F2', borderTop: '3px solid #1D4ED8', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography variant="subtitle1" fontWeight={800}>
             {inspectCandidate ? `${inspectCandidate.studentName} (${inspectCandidate.registrationNumber}) — Score: ${inspectCandidate.score}/${inspectCandidate.totalMarks} (${inspectCandidate.percentage}%)` : ''}
           </Typography>
-          <IconButton size="small" onClick={() => setInspectCandidate(null)} sx={{ color: '#fff' }}><CloseIcon /></IconButton>
+          <IconButton size="small" onClick={() => setInspectCandidate(null)} sx={{ color: '#64748B', bgcolor: '#F3F6FB' }}><CloseIcon fontSize="small" /></IconButton>
         </DialogTitle>
         <DialogContent sx={{ p: 2.5, maxHeight: '72vh', overflowY: 'auto' }}>
           {inspectCandidate && (() => {

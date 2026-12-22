@@ -1,23 +1,67 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Container, Typography, Paper, TextField, Button, Grid, Table, TableBody, 
-  TableCell, TableContainer, TableHead, TableRow, IconButton, Box, Chip, 
-  Dialog, DialogTitle, DialogContent, DialogActions, Radio, RadioGroup, 
-  FormControlLabel, Divider, CircularProgress 
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import {
+  Container,
+  Typography,
+  Paper,
+  TextField,
+  Button,
+  Grid,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  IconButton,
+  Box,
+  Chip,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Radio,
+  RadioGroup,
+  Divider,
+  CircularProgress,
+  InputAdornment
 } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import EditIcon from '@mui/icons-material/Edit';
-import QuizIcon from '@mui/icons-material/Quiz';
-import AddCircleIcon from '@mui/icons-material/AddCircle';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import QuizOutlinedIcon from '@mui/icons-material/QuizOutlined';
+import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
+import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
+import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined';
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { useNavigate } from 'react-router-dom';
+
+const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+const FONT_SANS = '"Plus Jakarta Sans", "Poppins", system-ui, sans-serif';
+const FONT_SERIF = '"Instrument Serif", Georgia, serif';
+const FONT_MONO = '"JetBrains Mono", ui-monospace, monospace';
+
+const SURFACE_BG = '#F7F8FC';
+const INK = '#0B1220';
+const INK_SECONDARY = '#475569';
+const INK_MUTED = '#7A869A';
+const HAIRLINE = '#E4E9F2';
+const COBALT = '#1D4ED8';
+const COBALT_SOFT = '#EFF5FF';
+const EMERALD = '#059669';
+const EMERALD_SOFT = '#ECFDF5';
+const ROSE = '#E11D48';
+const ROSE_SOFT = '#FFF1F2';
+const CARD_SHADOW =
+  '0 1px 2px rgba(11, 18, 32, 0.03), 0 12px 30px -16px rgba(11, 18, 32, 0.09)';
 
 const TestManagement = () => {
   const navigate = useNavigate();
   const [tests, setTests] = useState([]);
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
   const [openModal, setOpenModal] = useState(false);
-
   const [editId, setEditId] = useState(null);
 
   // Form State
@@ -30,11 +74,7 @@ const TestManagement = () => {
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
-  useEffect(() => {
-    fetchTests();
-  }, []);
-
-  const fetchTests = async () => {
+  const fetchTests = useCallback(async () => {
     setLoading(true);
     try {
       const response = await fetch(`${API_BASE_URL}/api/tests`);
@@ -45,7 +85,11 @@ const TestManagement = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [API_BASE_URL]);
+
+  useEffect(() => {
+    fetchTests();
+  }, [fetchTests]);
 
   const handleEdit = async (test) => {
     try {
@@ -57,11 +101,13 @@ const TestManagement = () => {
         setSubject(fullTest.subject || '');
         setDuration(String(fullTest.duration || '30'));
         if (fullTest.questions && fullTest.questions.length > 0) {
-          setQuestions(fullTest.questions.map(q => ({
-            q: q.q,
-            options: q.options || ['', '', '', ''],
-            correctAnswer: q.correctAnswer !== undefined ? q.correctAnswer : 0
-          })));
+          setQuestions(
+            fullTest.questions.map((q) => ({
+              q: q.q,
+              options: q.options || ['', '', '', ''],
+              correctAnswer: q.correctAnswer !== undefined ? q.correctAnswer : 0
+            }))
+          );
         } else {
           setQuestions([{ q: '', options: ['', '', '', ''], correctAnswer: 0 }]);
         }
@@ -116,7 +162,6 @@ const TestManagement = () => {
       return;
     }
 
-    // Validate questions
     for (let i = 0; i < questions.length; i++) {
       if (!questions[i].q.trim()) {
         alert(`Question ${i + 1} is empty`);
@@ -172,120 +217,365 @@ const TestManagement = () => {
     }
   };
 
+  const filteredTests = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return tests;
+    return tests.filter(
+      (t) =>
+        (t.title || '').toLowerCase().includes(q) ||
+        (t.subject || '').toLowerCase().includes(q)
+    );
+  }, [tests, search]);
+
+  const metrics = useMemo(() => {
+    const totalQuestions = tests.reduce((acc, t) => acc + (Array.isArray(t.questions) ? t.questions.length : 0), 0);
+    const avgDuration = tests.length
+      ? Math.round(tests.reduce((acc, t) => acc + (Number(t.duration) || 0), 0) / tests.length)
+      : 0;
+    return { totalTests: tests.length, totalQuestions, avgDuration };
+  }, [tests]);
+
+  const inputSx = {
+    '& .MuiOutlinedInput-root': {
+      borderRadius: '12px',
+      backgroundColor: '#F8FAFD',
+      fontFamily: FONT_SANS,
+      transition: 'all 0.18s ease',
+      '& fieldset': { borderColor: '#DDE4F0' },
+      '&:hover': { backgroundColor: '#FFFFFF', '& fieldset': { borderColor: '#B8C4D9' } },
+      '&.Mui-focused': {
+        backgroundColor: '#FFFFFF',
+        boxShadow: '0 0 0 4px rgba(29, 78, 216, 0.09)',
+        '& fieldset': { borderColor: COBALT, borderWidth: '1.75px' }
+      }
+    },
+    '& label.Mui-focused': { color: COBALT, fontWeight: 700 }
+  };
+
   return (
-    <Box sx={{ minHeight: '100vh', backgroundColor: '#F8FAFC', pt: 4, pb: 8 }}>
+    <Box
+      sx={{
+        minHeight: '100vh',
+        fontFamily: FONT_SANS,
+        backgroundColor: SURFACE_BG,
+        backgroundImage:
+          'radial-gradient(880px 460px at 8% -6%, rgba(29, 78, 216, 0.065), transparent 62%), radial-gradient(760px 420px at 94% 0%, rgba(5, 150, 105, 0.045), transparent 58%)',
+        pt: 3.5,
+        pb: 8
+      }}
+    >
       <Container maxWidth="lg">
-        {/* Header */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4, flexWrap: 'wrap', gap: 2 }}>
+        {/* Editorial Header */}
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: { xs: 'flex-start', sm: 'flex-end' },
+            flexWrap: 'wrap',
+            gap: 2,
+            mb: 3.2
+          }}
+        >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <IconButton 
-              onClick={() => navigate('/admin/dashboard')} 
-              sx={{ color: '#475569', backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', '&:hover': { color: '#0F172A', bgcolor: '#F1F5F9' } }}
+            <IconButton
+              onClick={() => navigate('/admin/dashboard')}
+              sx={{
+                color: INK_SECONDARY,
+                bgcolor: '#FFFFFF',
+                border: `1px solid ${HAIRLINE}`,
+                borderRadius: '12px',
+                boxShadow: CARD_SHADOW,
+                '&:hover': { color: INK, bgcolor: '#F8FAFD', borderColor: '#CBD5E1' }
+              }}
             >
-              <ArrowBackIcon />
+              <ArrowBackRoundedIcon />
             </IconButton>
             <Box>
-              <Typography variant="h4" sx={{ color: '#0F172A', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1.5, fontFamily: '"Saira Condensed", sans-serif', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                <QuizIcon sx={{ color: '#2563EB', fontSize: 32 }} /> Test Series & Mock Test Management
+              <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.67rem', fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: COBALT }}>
+                Assessment Studio
               </Typography>
-              <Typography variant="body2" sx={{ color: '#64748B', mt: 0.5 }}>
-                Create, monitor and manage live assessments and online exams for students
+              <Typography sx={{ fontFamily: FONT_SERIF, fontSize: { xs: '2rem', sm: '2.45rem' }, lineHeight: 1.02, color: INK, mt: 0.15 }}>
+                Mock Tests &amp; Test Series
+              </Typography>
+              <Typography sx={{ fontSize: '0.84rem', color: INK_MUTED, mt: 0.4 }}>
+                Compose, edit, and publish timed MCQ assessments for students.
               </Typography>
             </Box>
           </Box>
+
           <Button
             variant="contained"
-            startIcon={<AddCircleIcon />}
+            startIcon={<AddRoundedIcon />}
             onClick={() => { resetForm(); setOpenModal(true); }}
             sx={{
-              background: 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)',
-              color: '#fff',
+              background: 'linear-gradient(135deg, #0F2B6B 0%, #1D4ED8 100%)',
+              color: '#FFFFFF',
+              fontFamily: FONT_SANS,
               fontWeight: 700,
-              px: 3,
+              fontSize: '0.88rem',
+              px: 2.8,
               py: 1.2,
-              borderRadius: '10px',
+              borderRadius: '13px',
               textTransform: 'none',
-              boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)',
-              '&:hover': { background: 'linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%)' }
+              boxShadow: '0 10px 24px -10px rgba(29, 78, 216, 0.55)',
+              '&:hover': {
+                background: 'linear-gradient(135deg, #0B2154 0%, #1E40AF 100%)',
+                transform: 'translateY(-1px)'
+              }
             }}
           >
-            Create New Mock Test
+            Create Mock Test
           </Button>
         </Box>
 
+        {/* Minimal KPI Strip */}
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+            gap: 1.8,
+            mb: 3
+          }}
+        >
+          {[
+            { label: 'Active Tests', val: metrics.totalTests, accent: INK },
+            { label: 'Total Questions', val: metrics.totalQuestions, accent: COBALT },
+            { label: 'Avg Duration', val: `${metrics.avgDuration}m`, accent: EMERALD }
+          ].map((k) => (
+            <Paper
+              key={k.label}
+              elevation={0}
+              sx={{
+                px: { xs: 1.8, sm: 2.5 },
+                py: 2,
+                borderRadius: '18px',
+                bgcolor: '#FFFFFF',
+                border: `1px solid ${HAIRLINE}`,
+                boxShadow: CARD_SHADOW
+              }}
+            >
+              <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.66rem', fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase', color: INK_MUTED }}>
+                {k.label}
+              </Typography>
+              <Typography sx={{ fontFamily: FONT_MONO, fontSize: { xs: '1.5rem', sm: '1.85rem' }, fontWeight: 700, color: k.accent, mt: 0.4, fontVariantNumeric: 'tabular-nums', lineHeight: 1.1 }}>
+                {k.val}
+              </Typography>
+            </Paper>
+          ))}
+        </Box>
+
         {/* Existing Tests Table */}
-        <Paper sx={{ p: 3, backgroundColor: '#FFFFFF', borderRadius: 3, border: '1px solid #E2E8F0', boxShadow: '0 4px 20px -2px rgba(15, 23, 42, 0.05)' }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-            <Typography variant="h6" sx={{ color: '#0F172A', fontWeight: 700 }}>
-              Active Assessments ({tests.length})
+        <Paper
+          elevation={0}
+          sx={{
+            borderRadius: '22px',
+            overflow: 'hidden',
+            bgcolor: '#FFFFFF',
+            border: `1px solid ${HAIRLINE}`,
+            boxShadow: CARD_SHADOW
+          }}
+        >
+          <Box
+            sx={{
+              px: { xs: 2.2, sm: 3 },
+              py: 2,
+              borderBottom: `1px solid ${HAIRLINE}`,
+              bgcolor: '#FCFDFE',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 1.5
+            }}
+          >
+            <Typography sx={{ fontWeight: 800, fontSize: '0.98rem', color: INK }}>
+              Published Assessments
+              <Box
+                component="span"
+                sx={{
+                  ml: 1,
+                  fontFamily: FONT_MONO,
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  px: 1,
+                  py: 0.25,
+                  borderRadius: '999px',
+                  bgcolor: COBALT_SOFT,
+                  color: COBALT
+                }}
+              >
+                {filteredTests.length}
+              </Box>
             </Typography>
-            <Button onClick={fetchTests} sx={{ color: '#2563EB', fontWeight: 600, textTransform: 'none', '&:hover': { backgroundColor: '#EFF6FF' } }}>
-              Refresh Data
-            </Button>
+
+            <Box display="flex" alignItems="center" gap={1.2} flexWrap="wrap">
+              <TextField
+                size="small"
+                placeholder="Search tests..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchRoundedIcon sx={{ fontSize: 18, color: '#94A3B8' }} />
+                      </InputAdornment>
+                    )
+                  }
+                }}
+                sx={{ minWidth: 210, ...inputSx }}
+              />
+              <Button
+                onClick={fetchTests}
+                startIcon={<RefreshRoundedIcon sx={{ fontSize: 17 }} />}
+                sx={{
+                  color: INK_SECONDARY,
+                  bgcolor: '#F8FAFD',
+                  border: `1px solid ${HAIRLINE}`,
+                  borderRadius: '10px',
+                  px: 1.8,
+                  py: 0.72,
+                  fontWeight: 700,
+                  fontSize: '0.8rem',
+                  textTransform: 'none',
+                  '&:hover': { bgcolor: COBALT_SOFT, color: COBALT, borderColor: '#C7DCFC' }
+                }}
+              >
+                Refresh
+              </Button>
+            </Box>
           </Box>
 
           {loading ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-              <CircularProgress sx={{ color: '#2563EB' }} />
+            <Box sx={{ display: 'flex', justifyContent: 'center', py: 7 }}>
+              <CircularProgress size={30} sx={{ color: COBALT }} />
             </Box>
           ) : (
             <TableContainer>
               <Table>
-                <TableHead sx={{ background: '#F8FAFC' }}>
-                  <TableRow sx={{ '& th': { borderColor: '#E2E8F0', color: '#475569', fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '0.5px' } }}>
-                    <TableCell>Test Title</TableCell>
-                    <TableCell>Subject / Category</TableCell>
-                    <TableCell>Duration</TableCell>
-                    <TableCell>Questions</TableCell>
-                    <TableCell>Enrolled</TableCell>
-                    <TableCell>Created Date</TableCell>
-                    <TableCell align="right">Actions</TableCell>
+                <TableHead>
+                  <TableRow sx={{ bgcolor: '#F8FAFD' }}>
+                    {['Test Title', 'Subject', 'Duration', 'Questions', 'Enrolled', 'Created', 'Actions'].map((col, idx) => (
+                      <TableCell
+                        key={col}
+                        align={idx === 6 ? 'right' : 'left'}
+                        sx={{
+                          fontFamily: FONT_MONO,
+                          borderBottom: `1px solid ${HAIRLINE}`,
+                          color: INK_MUTED,
+                          fontWeight: 700,
+                          textTransform: 'uppercase',
+                          fontSize: '0.68rem',
+                          letterSpacing: '0.09em',
+                          py: 1.6,
+                          pl: idx === 0 ? 3 : 2,
+                          pr: idx === 6 ? 3 : 2
+                        }}
+                      >
+                        {col}
+                      </TableCell>
+                    ))}
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {tests.length === 0 ? (
+                  {filteredTests.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={7} align="center" sx={{ color: '#64748B', py: 5 }}>
-                        No mock tests created yet. Click "Create New Mock Test" to add one!
+                      <TableCell colSpan={7} align="center" sx={{ py: 8, borderBottom: 'none' }}>
+                        <Box
+                          sx={{
+                            width: 58,
+                            height: 58,
+                            borderRadius: '18px',
+                            bgcolor: '#F3F6FB',
+                            border: `1px solid ${HAIRLINE}`,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            mx: 'auto',
+                            mb: 1.8
+                          }}
+                        >
+                          <QuizOutlinedIcon sx={{ fontSize: 28, color: '#94A3B8' }} />
+                        </Box>
+                        <Typography sx={{ fontWeight: 700, fontSize: '0.96rem', color: INK }}>
+                          {search ? 'No matching mock tests found' : 'No mock tests created yet'}
+                        </Typography>
+                        <Typography sx={{ fontSize: '0.82rem', color: INK_MUTED, mt: 0.4 }}>
+                          {search ? 'Try another keyword.' : 'Click "Create Mock Test" to build your first assessment.'}
+                        </Typography>
                       </TableCell>
                     </TableRow>
                   ) : (
-                    tests.map((test) => (
-                      <TableRow 
-                        key={test._id} 
-                        sx={{ 
-                          '&:hover': { backgroundColor: '#F8FAFC !important' },
-                          '& td': { borderColor: '#F1F5F9', color: '#334155' } 
+                    filteredTests.map((test) => (
+                      <TableRow
+                        key={test._id}
+                        sx={{
+                          transition: 'background-color 0.14s ease',
+                          '&:hover': { bgcolor: '#FAFBFD' },
+                          '&:last-child td': { borderBottom: 'none' },
+                          '& td': { borderColor: '#F1F5F9', color: INK_SECONDARY, py: 1.8 }
                         }}
                       >
-                        <TableCell sx={{ fontWeight: 600, color: '#0F172A' }}>{test.title}</TableCell>
+                        <TableCell sx={{ fontWeight: 700, color: `${INK} !important`, pl: 3 }}>
+                          {test.title}
+                        </TableCell>
                         <TableCell>
-                          <Chip 
-                            label={test.subject} 
-                            size="small" 
-                            sx={{ backgroundColor: '#EFF6FF', color: '#2563EB', fontWeight: 600, border: '1px solid #BFDBFE' }} 
+                          <Chip
+                            label={test.subject}
+                            size="small"
+                            sx={{
+                              bgcolor: COBALT_SOFT,
+                              color: COBALT,
+                              fontWeight: 700,
+                              fontSize: '0.72rem',
+                              border: '1px solid #C7DCFC'
+                            }}
                           />
                         </TableCell>
-                        <TableCell sx={{ fontWeight: 600, color: '#0F172A' }}>{test.duration} mins</TableCell>
-                        <TableCell sx={{ color: '#475569' }}>{test.questions ? test.questions.length : 'MCQ'} Questions</TableCell>
-                        <TableCell sx={{ color: '#475569' }}>{test.enrolledStudents || 0} Students</TableCell>
-                        <TableCell sx={{ color: '#64748B', fontSize: '0.85rem' }}>
-                          {test.createdAt ? new Date(test.createdAt).toLocaleDateString('en-GB') : 'N/A'}
+                        <TableCell>
+                          <Box display="inline-flex" alignItems="center" gap={0.5} sx={{ fontFamily: FONT_MONO, fontSize: '0.82rem', fontWeight: 700, color: INK }}>
+                            <TimerOutlinedIcon sx={{ fontSize: 15, color: INK_MUTED }} />
+                            {test.duration}m
+                          </Box>
                         </TableCell>
-                        <TableCell align="right">
-                          <IconButton 
-                            onClick={() => handleEdit(test)} 
-                            sx={{ color: '#2563EB', backgroundColor: '#EFF6FF', mr: 1, '&:hover': { backgroundColor: '#DBEAFE' } }}
+                        <TableCell sx={{ fontFamily: FONT_MONO, fontSize: '0.82rem', fontWeight: 600 }}>
+                          {test.questions ? test.questions.length : 0} Qs
+                        </TableCell>
+                        <TableCell sx={{ fontFamily: FONT_MONO, fontSize: '0.82rem' }}>
+                          {test.enrolledStudents || 0}
+                        </TableCell>
+                        <TableCell sx={{ fontFamily: FONT_MONO, fontSize: '0.76rem', color: `${INK_MUTED} !important` }}>
+                          {test.createdAt ? new Date(test.createdAt).toLocaleDateString('en-GB') : '—'}
+                        </TableCell>
+                        <TableCell align="right" sx={{ pr: 3, whiteSpace: 'nowrap' }}>
+                          <IconButton
+                            onClick={() => handleEdit(test)}
+                            size="small"
                             title="Edit Test"
+                            sx={{
+                              color: COBALT,
+                              bgcolor: COBALT_SOFT,
+                              border: '1px solid #C7DCFC',
+                              borderRadius: '9px',
+                              mr: 0.8,
+                              '&:hover': { bgcolor: '#DBEAFE' }
+                            }}
                           >
-                            <EditIcon fontSize="small" />
+                            <EditOutlinedIcon sx={{ fontSize: 17 }} />
                           </IconButton>
-                          <IconButton 
-                            onClick={() => handleDelete(test._id)} 
-                            sx={{ color: '#DC2626', backgroundColor: '#FEF2F2', '&:hover': { backgroundColor: '#FEE2E2' } }}
+                          <IconButton
+                            onClick={() => handleDelete(test._id)}
+                            size="small"
                             title="Delete Test"
+                            sx={{
+                              color: ROSE,
+                              bgcolor: ROSE_SOFT,
+                              border: '1px solid #FECDD3',
+                              borderRadius: '9px',
+                              '&:hover': { bgcolor: '#FFE4E6' }
+                            }}
                           >
-                            <DeleteIcon fontSize="small" />
+                            <DeleteOutlineRoundedIcon sx={{ fontSize: 17 }} />
                           </IconButton>
                         </TableCell>
                       </TableRow>
@@ -298,26 +588,42 @@ const TestManagement = () => {
         </Paper>
 
         {/* Modal Dialog: Create / Edit Test */}
-        <Dialog 
-          open={openModal} 
+        <Dialog
+          open={openModal}
           onClose={() => { resetForm(); setOpenModal(false); }}
           maxWidth="md"
           fullWidth
+          slotProps={{
+            backdrop: { sx: { backdropFilter: 'blur(6px)', backgroundColor: 'rgba(11, 18, 32, 0.28)' } }
+          }}
           PaperProps={{
             sx: {
-              backgroundColor: '#FFFFFF',
-              color: '#0F172A',
-              border: '1px solid #E2E8F0',
-              borderRadius: 3,
-              boxShadow: '0 20px 40px -4px rgba(15, 23, 42, 0.15)'
+              bgcolor: '#FFFFFF',
+              color: INK,
+              border: `1px solid ${HAIRLINE}`,
+              borderRadius: '24px',
+              boxShadow: '0 28px 60px -20px rgba(11, 18, 32, 0.22)',
+              overflow: 'hidden'
             }
           }}
         >
-          <DialogTitle sx={{ borderBottom: '1px solid #E2E8F0', fontWeight: 'bold', color: '#0F172A' }}>
-            {editId ? '✏️ Edit Assessment / Mock Test' : '➕ Create New Assessment / Mock Test'}
+          <Box sx={{ height: 3, background: 'linear-gradient(90deg, #1D4ED8 0%, #3B82F6 60%, #10B981 100%)' }} />
+          <DialogTitle sx={{ borderBottom: `1px solid ${HAIRLINE}`, px: 3, py: 2.2, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Box>
+              <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.66rem', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: COBALT }}>
+                {editId ? 'Modify Test Paper' : 'New Test Paper'}
+              </Typography>
+              <Typography sx={{ fontFamily: FONT_SERIF, fontSize: '1.85rem', lineHeight: 1.05, color: INK, mt: 0.2 }}>
+                {editId ? 'Edit Assessment' : 'Create Assessment'}
+              </Typography>
+            </Box>
+            <IconButton onClick={() => { resetForm(); setOpenModal(false); }} size="small" sx={{ color: INK_MUTED, bgcolor: '#F3F6FB', '&:hover': { color: INK } }}>
+              <CloseRoundedIcon fontSize="small" />
+            </IconButton>
           </DialogTitle>
-          <DialogContent sx={{ mt: 2 }}>
-            <Grid container spacing={2}>
+
+          <DialogContent sx={{ p: 3, bgcolor: '#FCFDFE' }}>
+            <Grid container spacing={2} sx={{ mt: 0.2 }}>
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
@@ -325,11 +631,7 @@ const TestManagement = () => {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. CCC Mock Test Series 2026"
-                  sx={{
-                    '& .MuiInputBase-root': { color: '#0F172A', backgroundColor: '#FFFFFF' },
-                    '& .MuiInputLabel-root': { color: '#64748B' },
-                    '& .MuiOutlinedInput-notchedOutline': { borderColor: '#CBD5E1' }
-                  }}
+                  sx={inputSx}
                 />
               </Grid>
               <Grid item xs={12} sm={4}>
@@ -339,138 +641,207 @@ const TestManagement = () => {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="e.g. LibreOffice & Fundamentals"
-                  sx={{
-                    '& .MuiInputBase-root': { color: '#0F172A', backgroundColor: '#FFFFFF' },
-                    '& .MuiInputLabel-root': { color: '#64748B' },
-                    '& .MuiOutlinedInput-notchedOutline': { borderColor: '#CBD5E1' }
-                  }}
+                  sx={inputSx}
                 />
               </Grid>
               <Grid item xs={12} sm={2}>
                 <TextField
                   fullWidth
                   type="number"
-                  label="Duration (Mins)"
+                  label="Mins"
                   value={duration}
                   onChange={(e) => setDuration(e.target.value)}
-                  sx={{
-                    '& .MuiInputBase-root': { color: '#0F172A', backgroundColor: '#FFFFFF' },
-                    '& .MuiInputLabel-root': { color: '#64748B' },
-                    '& .MuiOutlinedInput-notchedOutline': { borderColor: '#CBD5E1' }
-                  }}
+                  sx={inputSx}
                 />
               </Grid>
             </Grid>
 
-            <Divider sx={{ my: 3, borderColor: '#E2E8F0' }} />
+            <Divider sx={{ my: 3, borderColor: HAIRLINE }} />
 
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-              <Typography variant="h6" sx={{ color: '#2563EB', fontWeight: 700 }}>
-                Questions & Options ({questions.length})
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
+              <Typography sx={{ fontWeight: 800, fontSize: '0.96rem', color: INK }}>
+                Questions &amp; Options
+                <Box component="span" sx={{ ml: 1, fontFamily: FONT_MONO, fontSize: '0.72rem', px: 1, py: 0.2, borderRadius: '999px', bgcolor: COBALT_SOFT, color: COBALT }}>
+                  {questions.length}
+                </Box>
               </Typography>
               <Button
                 size="small"
-                startIcon={<AddCircleIcon />}
+                variant="outlined"
+                startIcon={<AddRoundedIcon />}
                 onClick={handleAddQuestion}
-                sx={{ color: '#2563EB', fontWeight: 600, textTransform: 'none', '&:hover': { backgroundColor: '#EFF6FF' } }}
+                sx={{
+                  color: COBALT,
+                  borderColor: '#C7DCFC',
+                  bgcolor: COBALT_SOFT,
+                  fontWeight: 700,
+                  textTransform: 'none',
+                  borderRadius: '10px',
+                  px: 1.8,
+                  '&:hover': { bgcolor: '#DBEAFE', borderColor: '#93C5FD' }
+                }}
               >
-                Add Another Question
+                Add Question
               </Button>
             </Box>
 
             {questions.map((qItem, qIdx) => (
-              <Paper 
-                key={qIdx} 
-                sx={{ 
-                  p: 2.5, 
-                  mb: 2.5, 
-                  backgroundColor: '#F8FAFC', 
-                  borderRadius: 2.5, 
-                  border: '1px solid #E2E8F0' 
+              <Paper
+                key={qIdx}
+                elevation={0}
+                sx={{
+                  p: 2.5,
+                  mb: 2,
+                  bgcolor: '#FFFFFF',
+                  borderRadius: '18px',
+                  border: `1px solid ${HAIRLINE}`,
+                  boxShadow: '0 2px 10px -6px rgba(11, 18, 32, 0.08)'
                 }}
               >
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-                  <Typography variant="subtitle1" sx={{ color: '#0F172A', fontWeight: 'bold' }}>
-                    Question {qIdx + 1}
-                  </Typography>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.6 }}>
+                  <Box display="flex" alignItems="center" gap={1.2}>
+                    <Box
+                      sx={{
+                        fontFamily: FONT_MONO,
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        px: 1.1,
+                        py: 0.35,
+                        borderRadius: '8px',
+                        bgcolor: '#F3F6FB',
+                        color: INK,
+                        border: `1px solid ${HAIRLINE}`
+                      }}
+                    >
+                      Q{String(qIdx + 1).padStart(2, '0')}
+                    </Box>
+                    <Typography sx={{ fontSize: '0.84rem', fontWeight: 700, color: INK_SECONDARY }}>
+                      Question Prompt
+                    </Typography>
+                  </Box>
                   {questions.length > 1 && (
-                    <IconButton size="small" onClick={() => handleRemoveQuestion(qIdx)} sx={{ color: '#DC2626', '&:hover': { backgroundColor: '#FEF2F2' } }}>
-                      <DeleteIcon fontSize="small" />
+                    <IconButton
+                      size="small"
+                      onClick={() => handleRemoveQuestion(qIdx)}
+                      sx={{ color: ROSE, bgcolor: ROSE_SOFT, borderRadius: '8px', '&:hover': { bgcolor: '#FFE4E6' } }}
+                    >
+                      <DeleteOutlineRoundedIcon sx={{ fontSize: 17 }} />
                     </IconButton>
                   )}
                 </Box>
+
                 <TextField
                   fullWidth
                   multiline
                   rows={2}
-                  label={`Question ${qIdx + 1} Prompt`}
+                  placeholder={`Write question ${qIdx + 1} here...`}
                   value={qItem.q}
                   onChange={(e) => handleQuestionChange(qIdx, e.target.value)}
-                  sx={{
-                    mb: 2,
-                    '& .MuiInputBase-root': { color: '#0F172A', backgroundColor: '#FFFFFF' },
-                    '& .MuiInputLabel-root': { color: '#64748B' },
-                    '& .MuiOutlinedInput-notchedOutline': { borderColor: '#CBD5E1' }
-                  }}
+                  sx={{ mb: 2.2, ...inputSx }}
                 />
 
-                <Typography variant="body2" sx={{ color: '#475569', mb: 1, fontWeight: 600 }}>
-                  Options & Correct Answer (Select the radio of the correct option):
+                <Typography sx={{ fontSize: '0.74rem', fontWeight: 700, color: INK_MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.1 }}>
+                  Options &mdash; select the correct answer
                 </Typography>
 
-                <RadioGroup 
-                  value={qItem.correctAnswer} 
+                <RadioGroup
+                  value={qItem.correctAnswer}
                   onChange={(e) => handleCorrectAnswerChange(qIdx, Number(e.target.value))}
                 >
-                  <Grid container spacing={1.5}>
-                    {qItem.options.map((opt, optIdx) => (
-                      <Grid item xs={12} sm={6} key={optIdx}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          <Radio 
-                            value={optIdx} 
-                            sx={{ color: '#94A3B8', '&.Mui-checked': { color: '#059669' } }} 
-                          />
-                          <TextField
-                            fullWidth
-                            size="small"
-                            placeholder={`Option ${optIdx + 1}`}
-                            value={opt}
-                            onChange={(e) => handleOptionChange(qIdx, optIdx, e.target.value)}
+                  <Grid container spacing={1.4}>
+                    {qItem.options.map((opt, optIdx) => {
+                      const isCorrect = qItem.correctAnswer === optIdx;
+                      return (
+                        <Grid item xs={12} sm={6} key={optIdx}>
+                          <Box
                             sx={{
-                              '& .MuiInputBase-root': { 
-                                color: '#0F172A', 
-                                backgroundColor: '#FFFFFF',
-                                border: qItem.correctAnswer === optIdx ? '2px solid #059669' : '1px solid #CBD5E1'
-                              },
-                              '& .MuiOutlinedInput-notchedOutline': { border: 'none' }
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 0.8,
+                              px: 1,
+                              py: 0.4,
+                              borderRadius: '12px',
+                              bgcolor: isCorrect ? EMERALD_SOFT : '#F8FAFD',
+                              border: isCorrect ? '1.5px solid #10B981' : `1px solid ${HAIRLINE}`,
+                              transition: 'all 0.16s ease'
                             }}
-                          />
-                        </Box>
-                      </Grid>
-                    ))}
+                          >
+                            <Radio
+                              size="small"
+                              value={optIdx}
+                              sx={{ p: 0.6, color: '#94A3B8', '&.Mui-checked': { color: EMERALD } }}
+                            />
+                            <Box
+                              sx={{
+                                width: 24,
+                                height: 24,
+                                borderRadius: '7px',
+                                fontFamily: FONT_MONO,
+                                fontSize: '0.72rem',
+                                fontWeight: 700,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                flexShrink: 0,
+                                bgcolor: isCorrect ? EMERALD : '#FFFFFF',
+                                color: isCorrect ? '#FFFFFF' : INK_SECONDARY,
+                                border: isCorrect ? 'none' : `1px solid ${HAIRLINE}`
+                              }}
+                            >
+                              {OPTION_LETTERS[optIdx]}
+                            </Box>
+                            <TextField
+                              fullWidth
+                              size="small"
+                              variant="standard"
+                              placeholder={`Option ${OPTION_LETTERS[optIdx]}`}
+                              value={opt}
+                              onChange={(e) => handleOptionChange(qIdx, optIdx, e.target.value)}
+                              slotProps={{ input: { disableUnderline: true } }}
+                              sx={{
+                                px: 0.6,
+                                '& .MuiInputBase-input': {
+                                  fontFamily: FONT_SANS,
+                                  fontSize: '0.86rem',
+                                  fontWeight: isCorrect ? 700 : 500,
+                                  color: isCorrect ? '#065F46' : INK
+                                }
+                              }}
+                            />
+                            {isCorrect && <CheckCircleRoundedIcon sx={{ fontSize: 17, color: EMERALD, mr: 0.4 }} />}
+                          </Box>
+                        </Grid>
+                      );
+                    })}
                   </Grid>
                 </RadioGroup>
               </Paper>
             ))}
           </DialogContent>
-          <DialogActions sx={{ p: 2.5, borderTop: '1px solid #E2E8F0' }}>
-            <Button onClick={() => { resetForm(); setOpenModal(false); }} sx={{ color: '#64748B', fontWeight: 600 }}>
+
+          <DialogActions sx={{ px: 3, py: 2, borderTop: `1px solid ${HAIRLINE}`, bgcolor: '#FFFFFF', justifyContent: 'space-between' }}>
+            <Button
+              onClick={() => { resetForm(); setOpenModal(false); }}
+              sx={{ color: INK_SECONDARY, fontWeight: 700, textTransform: 'none', borderRadius: '11px', px: 2.2 }}
+            >
               Cancel
             </Button>
-            <Button 
-              variant="contained" 
+            <Button
+              variant="contained"
               onClick={handleSubmit}
-              sx={{ 
-                background: 'linear-gradient(135deg, #2563EB, #1D4ED8)', 
-                color: '#fff', 
+              sx={{
+                background: 'linear-gradient(135deg, #0F2B6B 0%, #1D4ED8 100%)',
+                color: '#FFFFFF',
                 fontWeight: 700,
-                px: 3,
+                px: 3.2,
+                py: 1.1,
                 textTransform: 'none',
-                borderRadius: 2,
-                '&:hover': { background: 'linear-gradient(135deg, #1D4ED8, #1E40AF)' }
+                borderRadius: '12px',
+                boxShadow: '0 10px 22px -10px rgba(29, 78, 216, 0.55)',
+                '&:hover': { background: 'linear-gradient(135deg, #0B2154 0%, #1E40AF 100%)' }
               }}
             >
-              {editId ? 'Update & Save Changes' : 'Save & Publish Test'}
+              {editId ? 'Update & Save Test' : 'Save & Publish Test'}
             </Button>
           </DialogActions>
         </Dialog>

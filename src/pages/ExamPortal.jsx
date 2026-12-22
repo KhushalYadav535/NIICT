@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Box,
   Paper,
@@ -19,27 +20,63 @@ import {
   IconButton,
   InputAdornment
 } from '@mui/material';
-import LoginIcon from '@mui/icons-material/Login';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
-import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
+import LoginRoundedIcon from '@mui/icons-material/LoginRounded';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
+import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import LockClockIcon from '@mui/icons-material/LockClock';
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import TimerIcon from '@mui/icons-material/Timer';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import BookmarkIcon from '@mui/icons-material/Bookmark';
-import NavigateBeforeIcon from '@mui/icons-material/NavigateBefore';
-import NavigateNextIcon from '@mui/icons-material/NavigateNext';
-import RefreshIcon from '@mui/icons-material/Refresh';
-import LogoutIcon from '@mui/icons-material/Logout';
-import SchoolIcon from '@mui/icons-material/School';
-import TranslateIcon from '@mui/icons-material/Translate';
-import DoneAllIcon from '@mui/icons-material/DoneAll';
+import ScheduleRoundedIcon from '@mui/icons-material/ScheduleRounded';
+import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
+import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined';
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
+import BookmarkRoundedIcon from '@mui/icons-material/BookmarkRounded';
+import BookmarkBorderRoundedIcon from '@mui/icons-material/BookmarkBorderRounded';
+import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
+import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
+import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
+import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
+import TranslateRoundedIcon from '@mui/icons-material/TranslateRounded';
+import DoneAllRoundedIcon from '@mui/icons-material/DoneAllRounded';
+import BackspaceOutlinedIcon from '@mui/icons-material/BackspaceOutlined';
+import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
+import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
+import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
+import KeyboardOutlinedIcon from '@mui/icons-material/KeyboardOutlined';
+import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
+import TaskAltRoundedIcon from '@mui/icons-material/TaskAltRounded';
 import niictLogo from '../assets/logo.jpg';
 import { examApi } from '../utils/examApi';
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+
+// Scoped typography & light-theme atelier design tokens
+const FONT_SANS = '"Plus Jakarta Sans", "Noto Sans Devanagari", "Poppins", system-ui, sans-serif';
+const FONT_HI = '"Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif';
+const FONT_SERIF = '"Instrument Serif", Georgia, "Times New Roman", serif';
+const FONT_MONO = '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace';
+
+const SURFACE_BG = '#F7F8FC';
+const INK = '#0B1220';
+const INK_SECONDARY = '#475569';
+const INK_MUTED = '#7A869A';
+const INK_HI = '#1E3A8A';
+const HAIRLINE = '#E4E9F2';
+const COBALT = '#1D4ED8';
+const COBALT_SOFT = '#EFF5FF';
+const EMERALD = '#059669';
+const EMERALD_SOFT = '#ECFDF5';
+const ROSE = '#E11D48';
+const ROSE_SOFT = '#FFF1F2';
+const VIOLET = '#7C3AED';
+const VIOLET_SOFT = '#F5F3FF';
+const AMBER = '#D97706';
+const AMBER_SOFT = '#FFFBEB';
+
+const PAPER_SHADOW =
+  '0 1px 2px rgba(11, 18, 32, 0.03), 0 12px 32px -14px rgba(11, 18, 32, 0.09), 0 28px 60px -28px rgba(29, 78, 216, 0.08)';
+const CARD_SHADOW_SOFT =
+  '0 1px 2px rgba(11, 18, 32, 0.03), 0 10px 26px -14px rgba(11, 18, 32, 0.08)';
 
 const formatDobDisplay = (val) => {
   if (!val) return '—';
@@ -60,6 +97,164 @@ const formatCountdown = (totalSeconds) => {
     return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   }
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+};
+
+const pad2 = (n) => String(Math.max(0, n)).padStart(2, '0');
+
+// Scoped keyframes + ultra-clean scrollbar rules strictly inside ExamPortal
+const ExamStyles = () => (
+  <style>{`
+    @keyframes epRise {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes epQuestionIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes epPop {
+      0% { transform: scale(0.65); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes epBeacon {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50% { transform: scale(1.75); opacity: 0; }
+    }
+    @keyframes epLiveDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+    @keyframes epSealSpin {
+      from { opacity: 0; transform: scale(0.82) rotate(-8deg); }
+      to { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    .ep-root {
+      font-family: ${FONT_SANS};
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .ep-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .ep-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .ep-scroll::-webkit-scrollbar-thumb {
+      background: #D5DCE8;
+      border-radius: 999px;
+    }
+    .ep-scroll::-webkit-scrollbar-thumb:hover {
+      background: #B4C0D4;
+    }
+    .ep-architect-bg {
+      background-color: ${SURFACE_BG};
+      background-image:
+        radial-gradient(960px 580px at 8% -8%, rgba(37, 99, 235, 0.085), transparent 62%),
+        radial-gradient(760px 500px at 94% 6%, rgba(217, 119, 6, 0.06), transparent 58%),
+        radial-gradient(780px 520px at 82% 106%, rgba(5, 150, 105, 0.055), transparent 60%);
+    }
+    .ep-dot-layer {
+      background-image: radial-gradient(rgba(15, 23, 42, 0.075) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, black 32%, transparent 88%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, black 32%, transparent 88%);
+    }
+    .ep-grid-layer {
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.032) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.032) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 48%, black 25%, transparent 82%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 48%, black 25%, transparent 82%);
+    }
+    .ep-kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      font-family: ${FONT_MONO};
+      font-size: 10px;
+      font-weight: 600;
+      color: #475569;
+      background: #FFFFFF;
+      border: 1px solid #DDE3EE;
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      line-height: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ep-root *, .ep-root *::before, .ep-root *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  `}</style>
+);
+
+// Subtle corner registration marks for the candidate photograph frame
+const renderCornerMarks = (color = '#1D4ED8') => (
+  <>
+    {[
+      { top: -5, left: -5, borderTop: `2px solid ${color}`, borderLeft: `2px solid ${color}`, borderTopLeftRadius: '6px' },
+      { top: -5, right: -5, borderTop: `2px solid ${color}`, borderRight: `2px solid ${color}`, borderTopRightRadius: '6px' },
+      { bottom: -5, left: -5, borderBottom: `2px solid ${color}`, borderLeft: `2px solid ${color}`, borderBottomLeftRadius: '6px' },
+      { bottom: -5, right: -5, borderBottom: `2px solid ${color}`, borderRight: `2px solid ${color}`, borderBottomRightRadius: '6px' }
+    ].map((pos, i) => (
+      <Box
+        key={i}
+        aria-hidden="true"
+        sx={{ position: 'absolute', width: 12, height: 12, pointerEvents: 'none', ...pos }}
+      />
+    ))}
+  </>
+);
+
+// Minimal SVG radial gauge for the Question Palette header
+const renderProgressRing = (value = 0, size = 46, stroke = 4) => {
+  const clamped = Math.max(0, Math.min(100, value));
+  const r = (size - stroke) / 2;
+  const circ = 2 * Math.PI * r;
+  const offset = circ - (clamped / 100) * circ;
+  return (
+    <Box sx={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ transform: 'rotate(-90deg)' }}>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#E9EEF6" strokeWidth={stroke} />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke={clamped >= 100 ? EMERALD : COBALT}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={circ}
+          strokeDashoffset={offset}
+          style={{ transition: 'stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease' }}
+        />
+      </svg>
+      <Box
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontFamily: FONT_MONO,
+          fontSize: '0.66rem',
+          fontWeight: 700,
+          color: INK,
+          fontVariantNumeric: 'tabular-nums'
+        }}
+      >
+        {Math.round(clamped)}%
+      </Box>
+    </Box>
+  );
 };
 
 const ExamPortal = () => {
@@ -90,6 +285,7 @@ const ExamPortal = () => {
   const [submittingExam, setSubmittingExam] = useState(false);
   const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
   const [checkingPermission, setCheckingPermission] = useState(false);
+  const [paletteFilter, setPaletteFilter] = useState('all'); // 'all' | 'pending' | 'review'
 
   const answersRef = useRef(answers);
   const markedRef = useRef(markedForReview);
@@ -125,6 +321,7 @@ const ExamPortal = () => {
         setMarkedForReview(Array.isArray(res.markedForReview) ? res.markedForReview : []);
         setVisited(new Set([0]));
         setCurrentIdx(0);
+        setPaletteFilter('all');
         if (res.candidate?.examStatus === 'in_progress') {
           setStage('exam');
         } else {
@@ -189,6 +386,7 @@ const ExamPortal = () => {
       setRemainingSeconds(res.remainingSeconds ?? (paper?.durationMinutes || 90) * 60);
       setVisited(new Set([0]));
       setCurrentIdx(0);
+      setPaletteFilter('all');
       setStage('exam');
     } catch (err) {
       setAuthError(err.message || 'Center Manager permission required to start exam.');
@@ -251,17 +449,18 @@ const ExamPortal = () => {
   const totalQ = questions.length;
   const activeQ = questions[currentIdx] || null;
 
-  const goToQuestion = (idx) => {
+  const goToQuestion = useCallback((idx) => {
     if (idx < 0 || idx >= totalQ) return;
     setCurrentIdx(idx);
     setVisited((prev) => {
+      if (prev.has(idx)) return prev;
       const next = new Set(prev);
       next.add(idx);
       return next;
     });
-  };
+  }, [totalQ]);
 
-  const handleSelectOption = (optIdx) => {
+  const handleSelectOption = useCallback((optIdx) => {
     setAnswers((prev) => {
       const next = { ...prev, [String(currentIdx)]: optIdx };
       if (candidate?._id) {
@@ -273,33 +472,106 @@ const ExamPortal = () => {
       }
       return next;
     });
-  };
+  }, [candidate?._id, currentIdx]);
 
-  const handleClearResponse = () => {
+  const handleClearResponse = useCallback(() => {
     setAnswers((prev) => {
+      if (prev[String(currentIdx)] === undefined) return prev;
       const next = { ...prev };
       delete next[String(currentIdx)];
       return next;
     });
-  };
+  }, [currentIdx]);
 
-  const handleMarkAndNext = () => {
+  const handleMarkAndNext = useCallback(() => {
     setMarkedForReview((prev) => (prev.includes(currentIdx) ? prev : [...prev, currentIdx]));
     if (currentIdx + 1 < totalQ) {
       goToQuestion(currentIdx + 1);
     }
-  };
+  }, [currentIdx, totalQ, goToQuestion]);
 
-  const handleSaveAndNext = () => {
+  const handleSaveAndNext = useCallback(() => {
     setMarkedForReview((prev) => prev.filter((x) => x !== currentIdx));
     if (currentIdx + 1 < totalQ) {
       goToQuestion(currentIdx + 1);
     }
-  };
+  }, [currentIdx, totalQ, goToQuestion]);
 
-  const answeredCount = useMemo(() => {
-    return questions.reduce((cnt, _q, idx) => (answers[String(idx)] !== undefined ? cnt + 1 : cnt), 0);
-  }, [questions, answers]);
+  // Tactile keyboard navigation during live exam
+  useEffect(() => {
+    if (stage !== 'exam' || confirmSubmitOpen || !activeQ) return undefined;
+    const onKeyDown = (e) => {
+      const tag = e.target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const key = e.key.toLowerCase();
+      const optionKeys = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
+      if (key in optionKeys) {
+        const oi = optionKeys[key];
+        const hasOpt = Boolean(activeQ.optionsEn?.[oi] || activeQ.optionsHi?.[oi]);
+        if (hasOpt) {
+          e.preventDefault();
+          handleSelectOption(oi);
+        }
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        goToQuestion(currentIdx + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goToQuestion(currentIdx - 1);
+      } else if (key === 'm') {
+        e.preventDefault();
+        handleMarkAndNext();
+      } else if (key === 'c') {
+        e.preventDefault();
+        handleClearResponse();
+      } else if (e.key === 'Enter' && tag !== 'button') {
+        e.preventDefault();
+        handleSaveAndNext();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [stage, confirmSubmitOpen, activeQ, currentIdx, goToQuestion, handleSelectOption, handleMarkAndNext, handleClearResponse, handleSaveAndNext]);
+
+  // Accurate live palette counts
+  const stats = useMemo(() => {
+    let answered = 0;
+    let marked = 0;
+    let notAnswered = 0;
+    let notVisited = 0;
+
+    questions.forEach((_q, idx) => {
+      const isAns = answers[String(idx)] !== undefined;
+      const isMarked = markedForReview.includes(idx);
+      const isVis = visited.has(idx);
+      if (isAns) answered += 1;
+      if (isMarked) {
+        marked += 1;
+      } else if (!isAns && isVis) {
+        notAnswered += 1;
+      } else if (!isAns && !isVis) {
+        notVisited += 1;
+      }
+    });
+
+    const pct = totalQ > 0 ? (answered / totalQ) * 100 : 0;
+    return { answered, marked, notAnswered, notVisited, unattempted: Math.max(0, totalQ - answered), pct };
+  }, [questions, answers, markedForReview, visited, totalQ]);
+
+  const paletteIndices = useMemo(() => {
+    const out = [];
+    for (let i = 0; i < totalQ; i += 1) {
+      const isAns = answers[String(i)] !== undefined;
+      const isMarked = markedForReview.includes(i);
+      if (paletteFilter === 'pending' && isAns) continue;
+      if (paletteFilter === 'review' && !isMarked) continue;
+      out.push(i);
+    }
+    return out;
+  }, [totalQ, answers, markedForReview, paletteFilter]);
 
   const handleLogout = () => {
     setStage('login');
@@ -308,6 +580,9 @@ const ExamPortal = () => {
     setPaperMeta(null);
     setAnswers({});
     setMarkedForReview([]);
+    setVisited(new Set([0]));
+    setCurrentIdx(0);
+    setPaletteFilter('all');
     setPassword('');
     setShowPassword(false);
     setAuthError('');
@@ -315,261 +590,735 @@ const ExamPortal = () => {
 
   const isManagerReady = Boolean(paper && candidate?.permissionGranted && paperMeta?.isManagerApproved !== false);
 
+  // Shared airy light-theme input styling
+  const lightInputSx = {
+    '& .MuiOutlinedInput-root': {
+      borderRadius: '14px',
+      backgroundColor: '#F8FAFD',
+      fontFamily: FONT_SANS,
+      fontSize: '0.96rem',
+      fontWeight: 500,
+      color: INK,
+      boxShadow: 'none',
+      transition: 'all 0.2s cubic-bezier(0.22, 1, 0.36, 1)',
+      '& fieldset': {
+        borderColor: '#DDE4F0',
+        borderWidth: '1.25px'
+      },
+      '&:hover:not(.Mui-focused)': {
+        backgroundColor: '#FFFFFF',
+        '& fieldset': { borderColor: '#B8C4D9' }
+      },
+      '&.Mui-focused': {
+        backgroundColor: '#FFFFFF',
+        boxShadow: '0 0 0 4px rgba(29, 78, 216, 0.10), 0 4px 12px -4px rgba(29, 78, 216, 0.14)',
+        '& fieldset': { borderColor: COBALT, borderWidth: '1.75px' }
+      }
+    },
+    '& .MuiOutlinedInput-input': {
+      py: 1.65,
+      color: INK,
+      '&::placeholder': { color: '#94A3B8', opacity: 1, fontWeight: 400 }
+    }
+  };
+
   // ===================================================================
-  // STAGE 1: STUDENT EXAM LOGIN (COMPACT SINGLE-VIEWPORT CARD)
+  // STAGE 1: ARCHITECTURAL LIGHT-THEME EXAM SIGN IN
   // ===================================================================
   if (stage === 'login') {
-    const fieldSx = {
-      animation: 'fadeInUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both',
-      '& .MuiInputBase-input': {
-        color: '#F8FAFC',
-        fontSize: '1.02rem',
-        fontWeight: 500,
-        letterSpacing: '0.01em',
-        paddingTop: '14px',
-        paddingBottom: '14px',
-        '&::placeholder': { color: 'rgba(148, 163, 184, 0.9)', opacity: 1, fontWeight: 400 }
-      },
-      '& .MuiInput-underline:before': { borderBottomColor: 'rgba(255, 255, 255, 0.22)', borderBottomWidth: '1px' },
-      '& .MuiInput-underline:hover:not(.Mui-disabled):before': { borderBottomColor: 'rgba(255, 255, 255, 0.5)' },
-      '& .MuiInput-underline:after': { borderBottomColor: '#F59E0B', borderBottomWidth: '2px' }
-    };
-
     return (
       <Box
+        className="ep-root ep-architect-bg"
         sx={{
-          minHeight: '100vh',
+          minHeight: '100dvh',
           position: 'relative',
-          overflow: 'hidden',
+          overflowX: 'hidden',
+          overflowY: 'auto',
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          px: 2,
-          py: 6,
-          background:
-            'radial-gradient(1000px 620px at 12% -10%, rgba(37, 99, 235, 0.32), transparent 60%), radial-gradient(820px 540px at 92% 112%, rgba(245, 158, 11, 0.20), transparent 55%), linear-gradient(160deg, #030816 0%, #07122E 55%, #030816 100%)'
+          flexDirection: 'column',
+          px: { xs: 2, sm: 3, md: 4 },
+          py: { xs: 2.5, sm: 3.5 }
         }}
       >
+        <ExamStyles />
+        <Box aria-hidden="true" className="ep-grid-layer" sx={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0 }} />
+
+        {/* Subtle geometric compass rings */}
         <Box
           aria-hidden="true"
           sx={{
-            position: 'absolute',
-            inset: 0,
-            backgroundImage:
-              'linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)',
-            backgroundSize: '52px 52px',
-            maskImage: 'radial-gradient(ellipse 70% 60% at 50% 45%, black 30%, transparent 75%)',
-            WebkitMaskImage: 'radial-gradient(ellipse 70% 60% at 50% 45%, black 30%, transparent 75%)',
+            position: 'fixed',
+            width: { xs: 420, md: 760 },
+            height: { xs: 420, md: 760 },
+            borderRadius: '50%',
+            border: '1px solid rgba(15, 23, 42, 0.055)',
+            left: '50%',
+            top: '50%',
+            transform: 'translate(-50%, -50%)',
+            pointerEvents: 'none',
+            zIndex: 0
+          }}
+        />
+        <Box
+          aria-hidden="true"
+          sx={{
+            position: 'fixed',
+            width: { xs: 280, md: 520 },
+            height: { xs: 280, md: 520 },
+            borderRadius: '50%',
+            border: '1px dashed rgba(29, 78, 216, 0.11)',
+            left: '50%',
+            top: '50%',
+            transform: 'translate(-50%, -50%)',
+            pointerEvents: 'none',
+            zIndex: 0
+          }}
+        />
+
+        {/* Minimal top bar */}
+        <Box
+          sx={{
+            position: 'relative',
+            zIndex: 2,
+            maxWidth: 1120,
+            width: '100%',
+            mx: 'auto',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            mb: { xs: 2, md: 0 }
+          }}
+        >
+          <Box
+            component={Link}
+            to="/"
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 0.7,
+              px: 1.5,
+              py: 0.75,
+              borderRadius: '999px',
+              bgcolor: 'rgba(255,255,255,0.8)',
+              border: `1px solid ${HAIRLINE}`,
+              backdropFilter: 'blur(12px)',
+              color: INK_SECONDARY,
+              textDecoration: 'none',
+              fontSize: '0.8rem',
+              fontWeight: 600,
+              transition: 'all 0.2s ease',
+              '&:hover': {
+                color: INK,
+                bgcolor: '#FFFFFF',
+                borderColor: '#CBD5E1',
+                transform: 'translateX(-2px)'
+              }
+            }}
+          >
+            <ArrowBackRoundedIcon sx={{ fontSize: 16 }} />
+            Back to Institute
+          </Box>
+
+          <Box
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 0.85,
+              px: 1.5,
+              py: 0.7,
+              borderRadius: '999px',
+              bgcolor: 'rgba(255,255,255,0.8)',
+              border: `1px solid ${HAIRLINE}`,
+              backdropFilter: 'blur(12px)'
+            }}
+          >
+            <Box
+              sx={{
+                width: 7,
+                height: 7,
+                borderRadius: '50%',
+                bgcolor: EMERALD,
+                animation: 'epLiveDot 2.2s ease-in-out infinite'
+              }}
+            />
+            <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.68rem', fontWeight: 600, letterSpacing: '0.08em', color: '#065F46', textTransform: 'uppercase' }}>
+              Proctored Session
+            </Typography>
+          </Box>
+        </Box>
+
+        {/* Main centered split gallery composition */}
+        <Box
+          sx={{
+            position: 'relative',
+            zIndex: 1,
+            maxWidth: 1080,
+            width: '100%',
+            mx: 'auto',
+            my: 'auto',
+            py: { xs: 1, md: 3 },
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', lg: '1.12fr 0.88fr' },
+            gap: { xs: 3, lg: 6 },
+            alignItems: 'center'
+          }}
+        >
+          {/* Left Editorial Showcase (desktop) */}
+          <Box sx={{ display: { xs: 'none', lg: 'block' }, animation: 'epRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both' }}>
+            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
+              <Box
+                component="img"
+                src={niictLogo}
+                alt="NIICT"
+                sx={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: '13px',
+                  objectFit: 'cover',
+                  border: `1px solid ${HAIRLINE}`,
+                  boxShadow: '0 6px 18px -6px rgba(11,18,32,0.18)'
+                }}
+              />
+              <Box>
+                <Typography sx={{ fontFamily: FONT_SANS, fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: COBALT }}>
+                  NIICT Computer Institute
+                </Typography>
+                <Typography sx={{ fontSize: '0.78rem', fontWeight: 500, color: INK_MUTED }}>
+                  Janghai &bull; Official Examination Hall
+                </Typography>
+              </Box>
+            </Box>
+
+            <Typography
+              component="h1"
+              sx={{
+                fontFamily: FONT_SERIF,
+                fontSize: 'clamp(3.3rem, 5vw, 4.65rem)',
+                fontWeight: 400,
+                lineHeight: 0.98,
+                letterSpacing: '-0.025em',
+                color: INK,
+                mb: 2.2
+              }}
+            >
+              Calm focus,
+              <Box component="span" sx={{ display: 'block', fontStyle: 'italic', color: COBALT }}>
+                precision testing.
+              </Box>
+            </Typography>
+
+            <Typography
+              sx={{
+                fontFamily: FONT_HI,
+                fontSize: '1rem',
+                lineHeight: 1.7,
+                color: INK_SECONDARY,
+                maxWidth: 460,
+                mb: 4
+              }}
+            >
+              Sign in with your allotted Registration Number and Password to verify your admit card and begin your bilingual examination.
+              <Box component="span" sx={{ display: 'block', mt: 0.6, fontSize: '0.92rem', color: INK_MUTED }}>
+                अपना पंजीकरण नंबर और पासवर्ड दर्ज कर परीक्षा कक्ष में प्रवेश करें।
+              </Box>
+            </Typography>
+
+            {/* Minimal 3-step horizontal hairline flow */}
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                borderTop: `1px solid ${HAIRLINE}`,
+                borderBottom: `1px solid ${HAIRLINE}`,
+                py: 2.4,
+                gap: 2.5,
+                maxWidth: 500
+              }}
+            >
+              {[
+                { num: '01', title: 'Verify Identity', sub: 'Photo & details' },
+                { num: '02', title: 'Center Unlock', sub: 'Manager approval' },
+                { num: '03', title: 'Begin Paper', sub: 'Bilingual timer' }
+              ].map((step) => (
+                <Box key={step.num}>
+                  <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.7rem', fontWeight: 700, color: COBALT, mb: 0.5 }}>
+                    {step.num}
+                  </Typography>
+                  <Typography sx={{ fontSize: '0.86rem', fontWeight: 700, color: INK, lineHeight: 1.3 }}>
+                    {step.title}
+                  </Typography>
+                  <Typography sx={{ fontSize: '0.74rem', color: INK_MUTED, mt: 0.25 }}>
+                    {step.sub}
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+          </Box>
+
+          {/* Right Cotton-White Sign In Card */}
+          <Paper
+            elevation={0}
+            sx={{
+              width: '100%',
+              maxWidth: 450,
+              mx: 'auto',
+              borderRadius: '28px',
+              bgcolor: '#FFFFFF',
+              border: `1px solid ${HAIRLINE}`,
+              boxShadow: PAPER_SHADOW,
+              overflow: 'hidden',
+              position: 'relative',
+              animation: 'epRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both'
+            }}
+          >
+            {/* Refined gold-cobalt top rule */}
+            <Box
+              aria-hidden="true"
+              sx={{
+                height: 3,
+                background: 'linear-gradient(90deg, #1D4ED8 0%, #3B82F6 55%, #F59E0B 100%)'
+              }}
+            />
+
+            <Box sx={{ p: { xs: 3.2, sm: 4.4 } }}>
+              {/* Mobile crest */}
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.6, mb: 3 }}>
+                <Box sx={{ position: 'relative', width: 52, height: 52, flexShrink: 0 }}>
+                  <Box
+                    component="img"
+                    src={niictLogo}
+                    alt="NIICT"
+                    sx={{
+                      width: 52,
+                      height: 52,
+                      borderRadius: '15px',
+                      objectFit: 'cover',
+                      border: `1px solid ${HAIRLINE}`,
+                      boxShadow: '0 8px 20px -8px rgba(11,18,32,0.2)'
+                    }}
+                  />
+                </Box>
+                <Box>
+                  <Typography
+                    sx={{
+                      fontFamily: FONT_MONO,
+                      fontSize: '0.67rem',
+                      fontWeight: 700,
+                      letterSpacing: '0.16em',
+                      textTransform: 'uppercase',
+                      color: COBALT
+                    }}
+                  >
+                    Candidate Access
+                  </Typography>
+                  <Typography
+                    sx={{
+                      fontFamily: FONT_SERIF,
+                      fontSize: '2rem',
+                      lineHeight: 1.05,
+                      color: INK,
+                      mt: 0.2
+                    }}
+                  >
+                    Exam Sign In
+                  </Typography>
+                </Box>
+              </Box>
+
+              <Box component="form" onSubmit={handleLogin} sx={{ display: 'flex', flexDirection: 'column', gap: 2.3 }}>
+                {authError && (
+                  <Alert
+                    severity="error"
+                    sx={{
+                      borderRadius: '14px',
+                      py: 0.5,
+                      fontSize: '0.82rem',
+                      fontWeight: 600,
+                      bgcolor: ROSE_SOFT,
+                      color: '#9F1239',
+                      border: '1px solid #FECDD3',
+                      '& .MuiAlert-icon': { color: ROSE }
+                    }}
+                  >
+                    {authError}
+                  </Alert>
+                )}
+
+                <Box>
+                  <Typography
+                    component="label"
+                    htmlFor="exam-login-id"
+                    sx={{
+                      display: 'block',
+                      fontSize: '0.76rem',
+                      fontWeight: 700,
+                      color: '#334155',
+                      letterSpacing: '0.02em',
+                      mb: 0.85
+                    }}
+                  >
+                    Registration Number / पंजीकरण संख्या
+                  </Typography>
+                  <TextField
+                    id="exam-login-id"
+                    fullWidth
+                    required
+                    autoFocus
+                    placeholder="e.g. NIICT2026001"
+                    value={loginId}
+                    onChange={(e) => setLoginId(e.target.value)}
+                    autoComplete="username"
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <BadgeOutlinedIcon sx={{ fontSize: 19, color: '#8592A6' }} />
+                          </InputAdornment>
+                        )
+                      }
+                    }}
+                    sx={lightInputSx}
+                  />
+                </Box>
+
+                <Box>
+                  <Typography
+                    component="label"
+                    htmlFor="exam-password"
+                    sx={{
+                      display: 'block',
+                      fontSize: '0.76rem',
+                      fontWeight: 700,
+                      color: '#334155',
+                      letterSpacing: '0.02em',
+                      mb: 0.85
+                    }}
+                  >
+                    Password / पासवर्ड
+                  </Typography>
+                  <TextField
+                    id="exam-password"
+                    fullWidth
+                    required
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="current-password"
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <LockOutlinedIcon sx={{ fontSize: 19, color: '#8592A6' }} />
+                          </InputAdornment>
+                        ),
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              size="small"
+                              aria-label={showPassword ? 'Hide password' : 'Show password'}
+                              onClick={() => setShowPassword((prev) => !prev)}
+                              edge="end"
+                              sx={{ color: '#8592A6', '&:hover': { color: INK, bgcolor: '#F1F5F9' } }}
+                            >
+                              {showPassword ? <VisibilityOffOutlinedIcon fontSize="small" /> : <VisibilityOutlinedIcon fontSize="small" />}
+                            </IconButton>
+                          </InputAdornment>
+                        )
+                      }
+                    }}
+                    sx={lightInputSx}
+                  />
+                </Box>
+
+                <Button
+                  type="submit"
+                  variant="contained"
+                  disabled={authLoading}
+                  endIcon={authLoading ? <CircularProgress size={16} color="inherit" /> : <LoginRoundedIcon sx={{ fontSize: 19 }} />}
+                  sx={{
+                    mt: 0.8,
+                    py: 1.55,
+                    borderRadius: '14px',
+                    position: 'relative',
+                    overflow: 'hidden',
+                    fontFamily: FONT_SANS,
+                    fontWeight: 700,
+                    fontSize: '0.94rem',
+                    letterSpacing: '0.01em',
+                    textTransform: 'none',
+                    color: '#FFFFFF',
+                    background: 'linear-gradient(135deg, #0F2B6B 0%, #1D4ED8 100%)',
+                    boxShadow: '0 14px 28px -10px rgba(29, 78, 216, 0.50), inset 0 1px 0 rgba(255,255,255,0.2)',
+                    transition: 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease',
+                    '&:hover': {
+                      background: 'linear-gradient(135deg, #0B2154 0%, #1E40AF 100%)',
+                      transform: 'translateY(-1.5px)',
+                      boxShadow: '0 18px 34px -10px rgba(29, 78, 216, 0.58), inset 0 1px 0 rgba(255,255,255,0.22)'
+                    },
+                    '&:active': { transform: 'translateY(0)' },
+                    '&.Mui-disabled': {
+                      background: '#CBD5E1',
+                      color: '#64748B',
+                      boxShadow: 'none'
+                    }
+                  }}
+                >
+                  {authLoading ? 'Verifying Credentials...' : 'Enter Examination Hall'}
+                </Button>
+
+                <Box
+                  sx={{
+                    pt: 2,
+                    mt: 0.4,
+                    borderTop: `1px solid ${HAIRLINE}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 0.8,
+                    color: INK_MUTED
+                  }}
+                >
+                  <ShieldOutlinedIcon sx={{ fontSize: 15, color: '#64748B' }} />
+                  <Typography sx={{ fontSize: '0.73rem', fontWeight: 500, color: INK_MUTED }}>
+                    Secured &amp; Auto-Saved &bull; NIICT Janghai
+                  </Typography>
+                </Box>
+              </Box>
+            </Box>
+          </Paper>
+        </Box>
+      </Box>
+    );
+  }
+
+  // ===================================================================
+  // STAGE 4: THANK YOU ONLY SCREEN (STRICTLY NO MARKS / SCORES SHOWN!)
+  // ===================================================================
+  if (stage === 'submitted') {
+    return (
+      <Box
+        className="ep-root"
+        sx={{
+          minHeight: '100dvh',
+          position: 'relative',
+          overflowX: 'hidden',
+          overflowY: 'auto',
+          display: 'flex',
+          px: 2,
+          py: { xs: 3, sm: 4 },
+          backgroundColor: SURFACE_BG,
+          backgroundImage:
+            'radial-gradient(900px 520px at 50% -10%, rgba(5, 150, 105, 0.11), transparent 62%), radial-gradient(700px 440px at 90% 100%, rgba(29, 78, 216, 0.06), transparent 60%)'
+        }}
+      >
+        <ExamStyles />
+        <Box aria-hidden="true" className="ep-dot-layer" sx={{ position: 'fixed', inset: 0, pointerEvents: 'none' }} />
+        <Box
+          aria-hidden="true"
+          sx={{
+            position: 'fixed',
+            width: 560,
+            height: 560,
+            borderRadius: '50%',
+            border: '1px solid rgba(5, 150, 105, 0.10)',
+            left: '50%',
+            top: '50%',
+            transform: 'translate(-50%, -50%)',
             pointerEvents: 'none'
           }}
         />
-        <Box aria-hidden="true" sx={{ position: 'absolute', width: 440, height: 440, borderRadius: '50%', bgcolor: '#2563EB', opacity: 0.32, filter: 'blur(130px)', top: -160, left: -120, pointerEvents: 'none' }} />
-        <Box aria-hidden="true" sx={{ position: 'absolute', width: 360, height: 360, borderRadius: '50%', bgcolor: '#F59E0B', opacity: 0.2, filter: 'blur(120px)', bottom: -140, right: -90, pointerEvents: 'none' }} />
-        <Box aria-hidden="true" sx={{ position: 'absolute', width: 760, height: 760, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.07)', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', pointerEvents: 'none' }} />
-        <Box aria-hidden="true" sx={{ position: 'absolute', width: 540, height: 540, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.05)', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', pointerEvents: 'none' }} />
 
         <Paper
           elevation={0}
           sx={{
             position: 'relative',
             zIndex: 1,
-            maxWidth: 440,
+            maxWidth: 560,
             width: '100%',
-            borderRadius: '32px',
+            m: 'auto',
+            borderRadius: '28px',
+            bgcolor: '#FFFFFF',
+            border: `1px solid ${HAIRLINE}`,
+            boxShadow: PAPER_SHADOW,
             overflow: 'hidden',
-            border: '1px solid rgba(255, 255, 255, 0.14)',
-            background: 'linear-gradient(165deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.035) 100%)',
-            backdropFilter: 'blur(22px) saturate(150%)',
-            WebkitBackdropFilter: 'blur(22px) saturate(150%)',
-            boxShadow: '0 40px 90px -20px rgba(0, 0, 0, 0.65)',
-            animation: 'fadeInUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) both'
+            textAlign: 'center',
+            animation: 'epRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both'
           }}
         >
-          <Box sx={{ textAlign: 'center', pt: 5, px: 3, animation: 'fadeInUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both' }}>
-            <Box sx={{ position: 'relative', width: 124, height: 124, mx: 'auto' }}>
+          <Box sx={{ height: 3, background: 'linear-gradient(90deg, #10B981 0%, #059669 55%, #1D4ED8 100%)' }} />
+
+          <Box sx={{ p: { xs: 3, sm: 4.2 } }}>
+            {/* Seal Check Icon */}
+            <Box sx={{ position: 'relative', width: 78, height: 78, mx: 'auto', mb: 2.2 }}>
               <Box
                 aria-hidden="true"
                 sx={{
                   position: 'absolute',
-                  inset: -26,
+                  inset: -8,
                   borderRadius: '50%',
-                  background: 'radial-gradient(circle, rgba(245,158,11,0.30) 0%, rgba(37,99,235,0.14) 45%, transparent 70%)',
-                  filter: 'blur(12px)'
+                  bgcolor: 'rgba(16, 185, 129, 0.12)',
+                  border: '1px dashed rgba(5, 150, 105, 0.35)'
                 }}
               />
               <Box
-                component="img"
-                src={niictLogo}
-                alt="NIICT"
                 sx={{
                   position: 'relative',
-                  width: 124,
-                  height: 124,
-                  borderRadius: '30px',
-                  objectFit: 'cover',
-                  display: 'block',
-                  border: '1px solid rgba(255,255,255,0.28)',
-                  boxShadow: '0 28px 55px -14px rgba(0,0,0,0.6), 0 0 0 7px rgba(255,255,255,0.04)'
-                }}
-              />
-            </Box>
-            <Typography
-              sx={{
-                mt: 2.8,
-                ml: '0.38em',
-                fontSize: '0.78rem',
-                fontWeight: 600,
-                letterSpacing: '0.38em',
-                textTransform: 'uppercase',
-                color: 'rgba(226, 232, 240, 0.85)'
-              }}
-            >
-              Exam Login
-            </Typography>
-            <Box
-              aria-hidden="true"
-              sx={{
-                width: 56,
-                height: 3,
-                borderRadius: '999px',
-                mx: 'auto',
-                mt: 2.4,
-                background: 'linear-gradient(90deg, transparent, #F59E0B, #2563EB, transparent)'
-              }}
-            />
-          </Box>
-
-          <Box
-            component="form"
-            onSubmit={handleLogin}
-            sx={{
-              px: { xs: 3.2, sm: 4.5 },
-              pb: 4.5,
-              pt: 3,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 3.2
-            }}
-          >
-            {authError && (
-              <Alert
-                severity="error"
-                sx={{
-                  borderRadius: '14px',
-                  py: 0.4,
-                  px: 1.5,
-                  fontSize: '0.82rem',
-                  fontWeight: 600,
-                  backgroundColor: 'rgba(220, 38, 38, 0.16)',
-                  color: '#FECACA',
-                  border: '1px solid rgba(248, 113, 113, 0.35)',
-                  '& .MuiAlert-icon': { color: '#FCA5A5' }
+                  width: 78,
+                  height: 78,
+                  borderRadius: '50%',
+                  background: 'linear-gradient(145deg, #10B981 0%, #059669 100%)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 14px 30px -10px rgba(5, 150, 105, 0.55)',
+                  animation: 'epSealSpin 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both'
                 }}
               >
-                {authError}
-              </Alert>
-            )}
+                <CheckRoundedIcon sx={{ fontSize: 42, color: '#FFFFFF' }} />
+              </Box>
+            </Box>
 
-            <TextField
-              fullWidth
-              required
-              autoFocus
-              variant="standard"
-              placeholder="Registration Number"
-              value={loginId}
-              onChange={(e) => setLoginId(e.target.value)}
-              autoComplete="username"
-              slotProps={{
-                htmlInput: { 'aria-label': 'Registration Number' },
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <PersonOutlineIcon sx={{ fontSize: 20, color: '#94A3B8' }} />
-                    </InputAdornment>
-                  )
-                }
-              }}
-              sx={{ ...fieldSx, animationDelay: '0.22s' }}
-            />
-
-            <TextField
-              fullWidth
-              required
-              variant="standard"
-              type={showPassword ? 'text' : 'password'}
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              slotProps={{
-                htmlInput: { 'aria-label': 'Password' },
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <LockOutlinedIcon sx={{ fontSize: 20, color: '#94A3B8' }} />
-                    </InputAdornment>
-                  ),
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        size="small"
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        edge="end"
-                        sx={{ color: '#94A3B8', '&:hover': { color: '#FFFFFF', backgroundColor: 'rgba(255,255,255,0.08)' } }}
-                      >
-                        {showPassword ? <VisibilityOffIcon fontSize="small" /> : <VisibilityIcon fontSize="small" />}
-                      </IconButton>
-                    </InputAdornment>
-                  )
-                }
-              }}
-              sx={{ ...fieldSx, animationDelay: '0.34s' }}
-            />
-
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={authLoading}
-              startIcon={authLoading ? <CircularProgress size={17} color="inherit" /> : <LoginIcon />}
+            <Typography
               sx={{
-                mt: 0.6,
-                py: 1.55,
-                borderRadius: '999px',
-                overflow: 'hidden',
-                position: 'relative',
-                fontWeight: 800,
-                letterSpacing: '0.14em',
+                fontFamily: FONT_MONO,
+                fontSize: '0.68rem',
+                fontWeight: 700,
+                letterSpacing: '0.18em',
                 textTransform: 'uppercase',
-                fontSize: '0.88rem',
-                color: '#0F172A',
-                background: 'linear-gradient(135deg, #FBBF24 0%, #F59E0B 55%, #F97316 100%)',
-                boxShadow: '0 14px 34px -8px rgba(245, 158, 11, 0.55)',
-                animation: 'fadeInUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.46s both',
-                transition: 'transform 0.25s ease, box-shadow 0.25s ease',
-                '&:hover': {
-                  background: 'linear-gradient(135deg, #FBBF24 0%, #F59E0B 55%, #F97316 100%)',
-                  transform: 'translateY(-2px)',
-                  boxShadow: '0 20px 42px -8px rgba(245, 158, 11, 0.65)'
-                },
-                '&:active': { transform: 'translateY(0)' },
-                '&.Mui-disabled': { background: 'rgba(245, 158, 11, 0.45)', color: 'rgba(15, 23, 42, 0.55)' },
-                '&::after': {
-                  content: '""',
-                  position: 'absolute',
-                  top: 0,
-                  left: '-80%',
-                  width: '50%',
-                  height: '100%',
-                  background: 'linear-gradient(105deg, transparent, rgba(255,255,255,0.45), transparent)',
-                  transform: 'skewX(-20deg)',
-                  transition: 'left 0.6s ease',
-                  pointerEvents: 'none'
-                },
-                '&:hover::after': { left: '130%' }
+                color: EMERALD,
+                mb: 0.8
               }}
             >
-              {authLoading ? 'Signing in...' : 'Sign In'}
+              Response Sheet Recorded
+            </Typography>
+
+            <Typography
+              sx={{
+                fontFamily: FONT_SERIF,
+                fontSize: { xs: '2.5rem', sm: '3rem' },
+                lineHeight: 1.02,
+                color: INK,
+                mb: 0.6
+              }}
+            >
+              Thank You!
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: FONT_HI,
+                fontSize: '1.15rem',
+                fontWeight: 700,
+                color: '#065F46',
+                mb: 1.1
+              }}
+            >
+              धन्यवाद! आपकी परीक्षा सफलतापूर्वक जमा हो गई है।
+            </Typography>
+            <Typography
+              sx={{
+                fontSize: '0.88rem',
+                color: INK_SECONDARY,
+                lineHeight: 1.65,
+                maxWidth: 420,
+                mx: 'auto',
+                mb: 3
+              }}
+            >
+              Your examination responses have been securely saved at NIICT Computer Institute Janghai. Results will be announced by the institute.
+            </Typography>
+
+            {candidate && (
+              <Box
+                sx={{
+                  p: 2,
+                  mb: 3,
+                  borderRadius: '18px',
+                  bgcolor: '#F8FAFD',
+                  border: `1px solid ${HAIRLINE}`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 2,
+                  textAlign: 'left'
+                }}
+              >
+                <Avatar
+                  src={candidate.photo || undefined}
+                  alt={candidate.studentName}
+                  sx={{
+                    width: 64,
+                    height: 74,
+                    borderRadius: '13px',
+                    bgcolor: COBALT,
+                    fontSize: '1.4rem',
+                    fontWeight: 800,
+                    border: '2px solid #FFFFFF',
+                    boxShadow: '0 6px 16px -6px rgba(11,18,32,0.2)'
+                  }}
+                >
+                  {(candidate.studentName || 'S').charAt(0).toUpperCase()}
+                </Avatar>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Box display="flex" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={0.6} mb={0.5}>
+                    <Typography
+                      sx={{
+                        fontFamily: FONT_MONO,
+                        fontSize: '0.7rem',
+                        fontWeight: 700,
+                        px: 1.1,
+                        py: 0.3,
+                        borderRadius: '7px',
+                        bgcolor: COBALT_SOFT,
+                        color: COBALT,
+                        border: '1px solid #C7DCFC'
+                      }}
+                    >
+                      {candidate.registrationNumber}
+                    </Typography>
+                    <Chip
+                      size="small"
+                      icon={<TaskAltRoundedIcon sx={{ fontSize: '14px !important', color: `${EMERALD} !important` }} />}
+                      label="Submitted"
+                      sx={{ height: 22, fontSize: '0.7rem', fontWeight: 700, bgcolor: EMERALD_SOFT, color: '#065F46', border: '1px solid #A7F3D0' }}
+                    />
+                  </Box>
+                  <Typography sx={{ fontWeight: 800, fontSize: '0.98rem', color: INK, lineHeight: 1.25 }}>
+                    {candidate.studentName}
+                  </Typography>
+                  <Typography sx={{ fontSize: '0.76rem', color: INK_SECONDARY, mt: 0.3 }}>
+                    S/O {candidate.fatherName || '—'} &bull; DOB: {formatDobDisplay(candidate.dob)}
+                  </Typography>
+                  <Typography sx={{ fontSize: '0.76rem', color: INK_SECONDARY }}>
+                    Course: <strong style={{ color: INK }}>{candidate.course || '—'}</strong>
+                  </Typography>
+                  {submittedAt && (
+                    <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.68rem', color: EMERALD, fontWeight: 600, mt: 0.55 }}>
+                      {new Date(submittedAt).toLocaleString('en-IN')}
+                    </Typography>
+                  )}
+                </Box>
+              </Box>
+            )}
+
+            <Button
+              variant="contained"
+              startIcon={<LogoutRoundedIcon sx={{ fontSize: 18 }} />}
+              onClick={handleLogout}
+              sx={{
+                textTransform: 'none',
+                fontFamily: FONT_SANS,
+                fontWeight: 700,
+                fontSize: '0.9rem',
+                borderRadius: '999px',
+                px: 3.6,
+                py: 1.25,
+                bgcolor: INK,
+                color: '#FFFFFF',
+                boxShadow: '0 12px 24px -10px rgba(11, 18, 32, 0.45)',
+                '&:hover': { bgcolor: '#1E293B', transform: 'translateY(-1px)' }
+              }}
+            >
+              Finish &amp; Return to Exam Login
             </Button>
           </Box>
         </Paper>
@@ -578,358 +1327,451 @@ const ExamPortal = () => {
   }
 
   // ===================================================================
-  // STAGE 4: THANK YOU ONLY SCREEN (NO MARKS SHOWN TO STUDENT!)
-  // ===================================================================
-  if (stage === 'submitted') {
-    return (
-      <Box
-        sx={{
-          minHeight: '100vh',
-          background: 'linear-gradient(135deg, #ECFDF5 0%, #F8FAFC 60%, #EFF6FF 100%)',
-          py: { xs: 4, md: 7 },
-          px: 2,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center'
-        }}
-      >
-        <Paper
-          elevation={0}
-          sx={{
-            maxWidth: 560,
-            width: '100%',
-            borderRadius: '24px',
-            border: '2px solid #A7F3D0',
-            backgroundColor: '#FFFFFF',
-            boxShadow: '0 22px 50px -15px rgba(5, 150, 105, 0.2)',
-            p: { xs: 3, sm: 4.5 },
-            textAlign: 'center'
-          }}
-        >
-          <Box
-            sx={{
-              width: 82,
-              height: 82,
-              borderRadius: '50%',
-              bgcolor: '#ECFDF5',
-              border: '3px solid #10B981',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              mx: 'auto',
-              mb: 2
-            }}
-          >
-            <CheckCircleIcon sx={{ fontSize: 48, color: '#059669' }} />
-          </Box>
-
-          <Typography variant="h4" fontWeight={900} color="#065F46" gutterBottom>
-            धन्यवाद! / Thank You!
-          </Typography>
-
-          <Typography variant="body1" fontWeight={700} color="#0F172A" sx={{ mb: 0.6 }}>
-            आपकी परीक्षा सफलतापूर्वक जमा हो गई है।
-          </Typography>
-          <Typography variant="body2" color="#475569" sx={{ mb: 3 }}>
-            Your examination has been submitted successfully. Thank you for appearing in the exam at NIICT Computer Institute Janghai.
-          </Typography>
-
-          {candidate && (
-            <Paper
-              elevation={0}
-              sx={{
-                p: 2.2,
-                mb: 3,
-                borderRadius: '16px',
-                backgroundColor: '#F8FAFC',
-                border: '1px solid #E2E8F0',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 2,
-                textAlign: 'left'
-              }}
-            >
-              <Avatar
-                src={candidate.photo || undefined}
-                alt={candidate.studentName}
-                sx={{
-                  width: 68,
-                  height: 76,
-                  borderRadius: '12px',
-                  bgcolor: '#1D4ED8',
-                  fontSize: '1.5rem',
-                  fontWeight: 800,
-                  border: '2px solid #CBD5E1'
-                }}
-              >
-                {(candidate.studentName || 'S').charAt(0).toUpperCase()}
-              </Avatar>
-              <Box sx={{ flex: 1 }}>
-                <Chip
-                  size="small"
-                  label={`Roll / Reg No: ${candidate.registrationNumber}`}
-                  sx={{ height: 22, fontWeight: 800, bgcolor: '#EFF6FF', color: '#1D4ED8', mb: 0.6 }}
-                />
-                <Typography variant="subtitle1" fontWeight={800} color="#0F172A" sx={{ lineHeight: 1.2 }}>
-                  {candidate.studentName}
-                </Typography>
-                <Typography variant="caption" color="#475569" display="block">
-                  Father&apos;s Name: <strong>{candidate.fatherName || '—'}</strong> &bull; DOB: <strong>{formatDobDisplay(candidate.dob)}</strong>
-                </Typography>
-                <Typography variant="caption" color="#475569" display="block">
-                  Course: <strong>{candidate.course || '—'}</strong>
-                </Typography>
-                {submittedAt && (
-                  <Typography variant="caption" color="#059669" fontWeight={700} display="block" mt={0.4}>
-                    Submitted at: {new Date(submittedAt).toLocaleString('en-IN')}
-                  </Typography>
-                )}
-              </Box>
-            </Paper>
-          )}
-
-          <Button
-            variant="contained"
-            startIcon={<LogoutIcon />}
-            onClick={handleLogout}
-            sx={{
-              textTransform: 'none',
-              fontWeight: 800,
-              borderRadius: '12px',
-              px: 3.5,
-              py: 1.2,
-              backgroundColor: '#0F2B6B'
-            }}
-          >
-            Finish &amp; Return to Exam Login
-          </Button>
-        </Paper>
-      </Box>
-    );
-  }
-
-  // ===================================================================
-  // STAGE 2: CANDIDATE PROFILE & CENTER MANAGER PERMISSION GATE
+  // STAGE 2: CANDIDATE ADMIT PASS & CENTER MANAGER PERMISSION GATE
   // ===================================================================
   if (stage === 'waiting') {
+    const durationMins = paperMeta?.durationMinutes || 90;
+    const totalCount = paper?.questions?.length || paperMeta?.questionCount || paperMeta?.totalQuestionsTarget || 100;
+
     return (
       <Box
+        className="ep-root ep-architect-bg"
         sx={{
-          minHeight: '100vh',
-          backgroundColor: '#F1F5F9',
-          py: { xs: 2, md: 3 },
-          px: 2
+          minHeight: '100dvh',
+          overflowX: 'hidden',
+          overflowY: 'auto',
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+          px: { xs: 1.6, sm: 3 },
+          py: { xs: 2, sm: 3 }
         }}
       >
-        <Box sx={{ maxWidth: 840, mx: 'auto', display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <ExamStyles />
+        <Box aria-hidden="true" className="ep-dot-layer" sx={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0 }} />
+
+        <Box
+          sx={{
+            position: 'relative',
+            zIndex: 1,
+            maxWidth: 900,
+            width: '100%',
+            mx: 'auto',
+            my: 'auto',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 2.2,
+            animation: 'epRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both'
+          }}
+        >
+          {/* Minimal header */}
+          <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1.5}>
+            <Box display="flex" alignItems="center" gap={1.4}>
+              <Box
+                component="img"
+                src={niictLogo}
+                alt="NIICT"
+                sx={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: '11px',
+                  objectFit: 'cover',
+                  border: `1px solid ${HAIRLINE}`,
+                  boxShadow: '0 4px 12px -4px rgba(11,18,32,0.16)'
+                }}
+              />
+              <Box>
+                <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.66rem', fontWeight: 700, letterSpacing: '0.16em', color: COBALT, textTransform: 'uppercase' }}>
+                  Candidate Verification Pass
+                </Typography>
+                <Typography sx={{ fontSize: '0.96rem', fontWeight: 800, color: INK, lineHeight: 1.2 }}>
+                  NIICT Computer Institute Janghai
+                </Typography>
+              </Box>
+            </Box>
+
+            <Button
+              size="small"
+              onClick={handleLogout}
+              startIcon={<LogoutRoundedIcon sx={{ fontSize: 16 }} />}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 700,
+                fontSize: '0.8rem',
+                color: INK_SECONDARY,
+                bgcolor: 'rgba(255,255,255,0.85)',
+                border: `1px solid ${HAIRLINE}`,
+                borderRadius: '999px',
+                px: 2,
+                py: 0.7,
+                '&:hover': { bgcolor: '#FFFFFF', color: INK, borderColor: '#CBD5E1' }
+              }}
+            >
+              Sign Out
+            </Button>
+          </Box>
+
           {authError && (
-            <Alert severity="error" onClose={() => setAuthError('')} sx={{ borderRadius: '12px' }}>
+            <Alert severity="error" onClose={() => setAuthError('')} sx={{ borderRadius: '14px', bgcolor: ROSE_SOFT, color: '#9F1239', border: '1px solid #FECDD3' }}>
               {authError}
             </Alert>
           )}
 
-          {/* Student Identity Card: Photo, Name, Father's Name, DOB, Course */}
+          {/* Candidate Identity Dossier */}
           <Paper
             elevation={0}
             sx={{
-              borderRadius: '20px',
-              overflow: 'hidden',
-              border: '1.5px solid #CBD5E1',
-              backgroundColor: '#FFFFFF',
-              boxShadow: '0 10px 30px -10px rgba(15, 23, 42, 0.1)'
+              borderRadius: '24px',
+              bgcolor: '#FFFFFF',
+              border: `1px solid ${HAIRLINE}`,
+              boxShadow: PAPER_SHADOW,
+              overflow: 'hidden'
             }}
           >
             <Box
               sx={{
-                background: 'linear-gradient(135deg, #0F2B6B 0%, #1D4ED8 100%)',
-                color: '#FFFFFF',
-                px: 3,
-                py: 1.8,
+                p: { xs: 2.2, sm: 3.2 },
                 display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                flexWrap: 'wrap',
-                gap: 1
+                flexDirection: { xs: 'column', sm: 'row' },
+                gap: { xs: 2.4, sm: 3.2 },
+                alignItems: { xs: 'center', sm: 'flex-start' }
               }}
             >
-              <Box display="flex" alignItems="center" gap={1.2}>
-                <SchoolIcon sx={{ color: '#FDE68A' }} />
-                <Typography variant="subtitle1" fontWeight={800}>
-                  NIICT Computer Institute Janghai — Candidate Verification Card
-                </Typography>
-              </Box>
-              <Button
-                size="small"
-                onClick={handleLogout}
-                startIcon={<LogoutIcon />}
-                sx={{ color: '#DBEAFE', textTransform: 'none', fontWeight: 700 }}
-              >
-                Logout
-              </Button>
-            </Box>
-
-            <Box sx={{ p: { xs: 2, sm: 2.5 }, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2.5, alignItems: { xs: 'center', sm: 'flex-start' } }}>
-              <Box
-                sx={{
-                  width: 118,
-                  height: 140,
-                  borderRadius: '14px',
-                  border: '2.5px solid #1E3A8A',
-                  overflow: 'hidden',
-                  bgcolor: '#EFF6FF',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  boxShadow: '0 6px 16px rgba(15, 23, 42, 0.12)'
-                }}
-              >
-                {candidate?.photo ? (
-                  <img src={candidate.photo} alt={candidate.studentName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                ) : (
-                  <Typography variant="h2" fontWeight={900} color="#1D4ED8">
-                    {(candidate?.studentName || 'S').charAt(0).toUpperCase()}
-                  </Typography>
-                )}
+              {/* Framed portrait with corner registration marks */}
+              <Box sx={{ position: 'relative', flexShrink: 0 }}>
+                {renderCornerMarks(isManagerReady ? EMERALD : COBALT)}
+                <Box
+                  sx={{
+                    width: 112,
+                    height: 132,
+                    borderRadius: '14px',
+                    overflow: 'hidden',
+                    bgcolor: COBALT_SOFT,
+                    border: `1px solid ${HAIRLINE}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                >
+                  {candidate?.photo ? (
+                    <img src={candidate.photo} alt={candidate.studentName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : (
+                    <Typography sx={{ fontFamily: FONT_SERIF, fontSize: '3.2rem', color: COBALT }}>
+                      {(candidate?.studentName || 'S').charAt(0).toUpperCase()}
+                    </Typography>
+                  )}
+                </Box>
               </Box>
 
+              {/* Specimen Details Grid */}
               <Box sx={{ flex: 1, width: '100%' }}>
-                <Chip
-                  size="small"
-                  label={`Roll / Registration No: ${candidate?.registrationNumber || '—'}`}
-                  sx={{ fontWeight: 800, bgcolor: '#EFF6FF', color: '#1D4ED8', mb: 1.2, border: '1px solid #93C5FD' }}
-                />
+                <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} mb={2}>
+                  <Box
+                    sx={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 0.8,
+                      px: 1.3,
+                      py: 0.45,
+                      borderRadius: '8px',
+                      bgcolor: COBALT_SOFT,
+                      border: '1px solid #C7DCFC'
+                    }}
+                  >
+                    <VerifiedUserOutlinedIcon sx={{ fontSize: 15, color: COBALT }} />
+                    <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.73rem', fontWeight: 700, color: COBALT }}>
+                      ROLL NO: {candidate?.registrationNumber || '—'}
+                    </Typography>
+                  </Box>
 
-                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.3 }}>
-                  <Box sx={{ p: 1.4, borderRadius: '12px', bgcolor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                    <Typography variant="caption" color="#64748B" fontWeight={700}>STUDENT NAME (छात्र/छात्रा का नाम)</Typography>
-                    <Typography variant="subtitle1" fontWeight={800} color="#0F172A">
-                      {candidate?.studentName || '—'}
-                    </Typography>
-                  </Box>
-                  <Box sx={{ p: 1.4, borderRadius: '12px', bgcolor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                    <Typography variant="caption" color="#64748B" fontWeight={700}>FATHER&apos;S NAME (पिता का नाम)</Typography>
-                    <Typography variant="subtitle1" fontWeight={800} color="#0F172A">
-                      {candidate?.fatherName || '—'}
-                    </Typography>
-                  </Box>
-                  <Box sx={{ p: 1.4, borderRadius: '12px', bgcolor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                    <Typography variant="caption" color="#64748B" fontWeight={700}>DATE OF BIRTH (जन्म तिथि)</Typography>
-                    <Typography variant="subtitle1" fontWeight={800} color="#0F172A">
-                      {formatDobDisplay(candidate?.dob)}
-                    </Typography>
-                  </Box>
-                  <Box sx={{ p: 1.4, borderRadius: '12px', bgcolor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                    <Typography variant="caption" color="#64748B" fontWeight={700}>COURSE (कोर्स)</Typography>
-                    <Typography variant="subtitle1" fontWeight={800} color="#1D4ED8">
-                      {candidate?.course || paperMeta?.course || '—'}
-                    </Typography>
-                  </Box>
+                  <Chip
+                    size="small"
+                    icon={isManagerReady ? <CheckCircleRoundedIcon sx={{ fontSize: '15px !important', color: `${EMERALD} !important` }} /> : <ScheduleRoundedIcon sx={{ fontSize: '15px !important', color: `${AMBER} !important` }} />}
+                    label={isManagerReady ? 'Ready to Begin' : 'Awaiting Approval'}
+                    sx={{
+                      height: 26,
+                      fontWeight: 700,
+                      fontSize: '0.74rem',
+                      bgcolor: isManagerReady ? EMERALD_SOFT : AMBER_SOFT,
+                      color: isManagerReady ? '#065F46' : '#92400E',
+                      border: `1px solid ${isManagerReady ? '#A7F3D0' : '#FDE68A'}`
+                    }}
+                  />
+                </Box>
+
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+                    borderTop: `1px solid ${HAIRLINE}`,
+                    borderLeft: `1px solid ${HAIRLINE}`,
+                    borderRadius: '14px',
+                    overflow: 'hidden'
+                  }}
+                >
+                  {[
+                    { en: 'Student Name', hi: 'छात्र का नाम', val: candidate?.studentName || '—', accent: false },
+                    { en: "Father's Name", hi: 'पिता का नाम', val: candidate?.fatherName || '—', accent: false },
+                    { en: 'Date of Birth', hi: 'जन्म तिथि', val: formatDobDisplay(candidate?.dob), mono: true },
+                    { en: 'Course Enrolled', hi: 'कोर्स', val: candidate?.course || paperMeta?.course || '—', accent: true }
+                  ].map((item) => (
+                    <Box
+                      key={item.en}
+                      sx={{
+                        px: 2,
+                        py: 1.4,
+                        bgcolor: '#FAFCFF',
+                        borderRight: `1px solid ${HAIRLINE}`,
+                        borderBottom: `1px solid ${HAIRLINE}`
+                      }}
+                    >
+                      <Typography sx={{ fontSize: '0.67rem', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: INK_MUTED }}>
+                        {item.en} <Box component="span" sx={{ fontFamily: FONT_HI, fontWeight: 500, letterSpacing: 0 }}>({item.hi})</Box>
+                      </Typography>
+                      <Typography
+                        sx={{
+                          mt: 0.35,
+                          fontFamily: item.mono ? FONT_MONO : FONT_SANS,
+                          fontSize: '0.96rem',
+                          fontWeight: 800,
+                          color: item.accent ? COBALT : INK
+                        }}
+                      >
+                        {item.val}
+                      </Typography>
+                    </Box>
+                  ))}
                 </Box>
               </Box>
             </Box>
           </Paper>
 
-          {/* Exam Instructions & Permission Gate Card */}
+          {/* Exam Brief & Permission Gate */}
           <Paper
             elevation={0}
             sx={{
-              borderRadius: '20px',
-              border: isManagerReady ? '2px solid #86EFAC' : '2px solid #FCD34D',
-              backgroundColor: '#FFFFFF',
-              p: { xs: 2.5, sm: 3.5 }
+              borderRadius: '24px',
+              bgcolor: '#FFFFFF',
+              border: `1px solid ${isManagerReady ? '#A7F3D0' : '#FDE68A'}`,
+              boxShadow: PAPER_SHADOW,
+              overflow: 'hidden'
             }}
           >
-            <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1.5} mb={2}>
-              <Box>
-                <Typography variant="h6" fontWeight={900} color="#0F172A">
-                  {paperMeta?.title || 'NIICT Examination'}
-                </Typography>
-                <Typography variant="body2" color="#475569" fontWeight={600}>
-                  Duration: <strong>{paperMeta?.durationMinutes || 90} Minutes</strong> &bull; Total Questions:{' '}
-                  <strong>{paper?.questions?.length || paperMeta?.questionCount || paperMeta?.totalQuestionsTarget || 100} Questions</strong> &bull; Language: <strong>हिन्दी &amp; English</strong>
-                </Typography>
-              </Box>
-              <Chip
-                icon={isManagerReady ? <CheckCircleIcon /> : <LockClockIcon />}
-                label={isManagerReady ? 'Center Manager Approved' : 'Waiting Center Manager Permission'}
-                sx={{
-                  fontWeight: 800,
-                  bgcolor: isManagerReady ? '#DCFCE7' : '#FEF3C7',
-                  color: isManagerReady ? '#15803D' : '#B45309',
-                  border: `1px solid ${isManagerReady ? '#86EFAC' : '#FCD34D'}`
-                }}
-              />
-            </Box>
+            <Box
+              sx={{
+                height: 3,
+                background: isManagerReady
+                  ? 'linear-gradient(90deg, #10B981 0%, #059669 100%)'
+                  : 'linear-gradient(90deg, #F59E0B 0%, #D97706 100%)'
+              }}
+            />
 
-            {paperMeta?.instructions && (
-              <Box sx={{ p: 2, borderRadius: '12px', bgcolor: '#F8FAFC', border: '1px solid #E2E8F0', mb: 2.5 }}>
-                <Typography variant="caption" fontWeight={800} color="#1E3A8A" display="block" mb={0.6}>
-                  परीक्षा निर्देश / EXAM INSTRUCTIONS:
-                </Typography>
-                <Typography variant="body2" color="#334155" sx={{ whiteSpace: 'pre-line', lineHeight: 1.7 }}>
-                  {paperMeta.instructions}
-                </Typography>
-              </Box>
-            )}
-
-            {!isManagerReady ? (
+            <Box sx={{ p: { xs: 2.2, sm: 3.2 } }}>
+              {/* Paper Title & Hairline Spec Strip */}
               <Box
                 sx={{
-                  p: 2.5,
-                  borderRadius: '14px',
-                  bgcolor: '#FFFBEB',
-                  border: '1.5px solid #F59E0B',
-                  textAlign: 'center'
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                  alignItems: 'flex-end',
+                  gap: 2,
+                  pb: 2.2,
+                  borderBottom: `1px solid ${HAIRLINE}`
                 }}
               >
-                <LockClockIcon sx={{ fontSize: 42, color: '#D97706', mb: 0.5 }} />
-                <Typography variant="subtitle1" fontWeight={900} color="#92400E">
-                  सेंटर मैनेजर की अनुमति की प्रतीक्षा है (Waiting for Center Manager Permission)
-                </Typography>
-                <Typography variant="body2" color="#78350F" sx={{ mt: 0.5, mb: 2 }}>
-                  जब तक सेंटर मैनेजर द्वारा अनुमति नहीं दी जाती, तब तक Exam शुरू नहीं होगा। अनुमति मिलते ही यह पेज अपने आप अनलॉक हो जाएगा।
-                </Typography>
-                <Button
-                  variant="outlined"
-                  startIcon={checkingPermission ? <CircularProgress size={16} /> : <RefreshIcon />}
-                  onClick={() => refreshPermissionStatus(false)}
-                  disabled={checkingPermission}
-                  sx={{ textTransform: 'none', fontWeight: 800, borderRadius: '10px', borderColor: '#D97706', color: '#B45309' }}
-                >
-                  {checkingPermission ? 'Checking...' : 'Check Permission Now'}
-                </Button>
+                <Box>
+                  <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.67rem', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: INK_MUTED, mb: 0.4 }}>
+                    Assigned Question Paper
+                  </Typography>
+                  <Typography sx={{ fontFamily: FONT_SERIF, fontSize: { xs: '1.75rem', sm: '2.1rem' }, lineHeight: 1.08, color: INK }}>
+                    {paperMeta?.title || 'NIICT Examination'}
+                  </Typography>
+                </Box>
+
+                <Box sx={{ display: 'flex', gap: { xs: 2, sm: 3 } }}>
+                  {[
+                    { val: `${durationMins}`, label: 'Minutes' },
+                    { val: `${totalCount}`, label: 'Questions' },
+                    { val: 'EN/HI', label: 'Bilingual' }
+                  ].map((spec) => (
+                    <Box key={spec.label}>
+                      <Typography sx={{ fontFamily: FONT_MONO, fontSize: '1.22rem', fontWeight: 700, color: INK, lineHeight: 1.1 }}>
+                        {spec.val}
+                      </Typography>
+                      <Typography sx={{ fontSize: '0.68rem', fontWeight: 600, color: INK_MUTED, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                        {spec.label}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Box>
               </Box>
-            ) : (
-              <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2}>
-                <Typography variant="body2" color="#047857" fontWeight={700}>
-                  ✓ सेंटर मैनेजर द्वारा परीक्षा की अनुमति मिल चुकी है। आप नीचे क्लिक करके परीक्षा शुरू कर सकते हैं।
-                </Typography>
-                <Button
-                  variant="contained"
-                  size="large"
-                  disabled={startingExam || totalQ === 0}
-                  startIcon={startingExam ? <CircularProgress size={18} color="inherit" /> : <PlayArrowIcon />}
-                  onClick={handleStartExam}
+
+              {/* Instructions Panel */}
+              {paperMeta?.instructions && (
+                <Box
                   sx={{
-                    px: 4,
-                    py: 1.4,
-                    borderRadius: '12px',
-                    fontWeight: 900,
-                    fontSize: '1rem',
-                    textTransform: 'none',
-                    background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
-                    boxShadow: '0 8px 20px rgba(5, 150, 105, 0.35)'
+                    mt: 2.2,
+                    p: 2,
+                    borderRadius: '14px',
+                    bgcolor: '#F8FAFD',
+                    border: `1px solid ${HAIRLINE}`
                   }}
                 >
-                  {totalQ === 0
-                    ? 'No Questions Fed in Paper Yet'
-                    : startingExam
-                      ? 'Starting Exam...'
-                      : 'Start Exam / परीक्षा शुरू करें'}
-                </Button>
-              </Box>
-            )}
+                  <Box display="flex" alignItems="center" gap={0.8} mb={0.9}>
+                    <MenuBookOutlinedIcon sx={{ fontSize: 16, color: COBALT }} />
+                    <Typography sx={{ fontSize: '0.73rem', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: COBALT }}>
+                      Exam Instructions / परीक्षा निर्देश
+                    </Typography>
+                  </Box>
+                  <Typography
+                    sx={{
+                      fontFamily: FONT_HI,
+                      fontSize: '0.86rem',
+                      color: '#334155',
+                      whiteSpace: 'pre-line',
+                      lineHeight: 1.75
+                    }}
+                  >
+                    {paperMeta.instructions}
+                  </Typography>
+                </Box>
+              )}
+
+              {/* Gate Status Box */}
+              {!isManagerReady ? (
+                <Box
+                  sx={{
+                    mt: 2.4,
+                    p: { xs: 2.2, sm: 2.8 },
+                    borderRadius: '16px',
+                    bgcolor: '#FFFDF5',
+                    border: '1px solid #FDE68A',
+                    display: 'flex',
+                    flexDirection: { xs: 'column', sm: 'row' },
+                    alignItems: 'center',
+                    gap: 2.2,
+                    textAlign: { xs: 'center', sm: 'left' }
+                  }}
+                >
+                  <Box sx={{ position: 'relative', width: 52, height: 52, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Box
+                      aria-hidden="true"
+                      sx={{
+                        position: 'absolute',
+                        inset: 0,
+                        borderRadius: '50%',
+                        bgcolor: 'rgba(245, 158, 11, 0.35)',
+                        animation: 'epBeacon 2.2s ease-out infinite'
+                      }}
+                    />
+                    <Box
+                      sx={{
+                        position: 'relative',
+                        width: 48,
+                        height: 48,
+                        borderRadius: '50%',
+                        bgcolor: '#FEF3C7',
+                        border: '1.5px solid #F59E0B',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      <ScheduleRoundedIcon sx={{ fontSize: 25, color: AMBER }} />
+                    </Box>
+                  </Box>
+
+                  <Box sx={{ flex: 1 }}>
+                    <Typography sx={{ fontFamily: FONT_HI, fontSize: '0.96rem', fontWeight: 800, color: '#92400E' }}>
+                      सेंटर मैनेजर की अनुमति की प्रतीक्षा है
+                    </Typography>
+                    <Typography sx={{ fontSize: '0.82rem', color: '#78350F', mt: 0.3, lineHeight: 1.55 }}>
+                      Waiting for Center Manager approval. This screen will unlock automatically once permission is granted.
+                    </Typography>
+                  </Box>
+
+                  <Button
+                    variant="outlined"
+                    startIcon={checkingPermission ? <CircularProgress size={15} sx={{ color: AMBER }} /> : <RefreshRoundedIcon sx={{ fontSize: 18 }} />}
+                    onClick={() => refreshPermissionStatus(false)}
+                    disabled={checkingPermission}
+                    sx={{
+                      flexShrink: 0,
+                      textTransform: 'none',
+                      fontWeight: 700,
+                      fontSize: '0.83rem',
+                      borderRadius: '11px',
+                      px: 2.2,
+                      py: 1,
+                      borderColor: '#F59E0B',
+                      color: '#92400E',
+                      bgcolor: '#FFFFFF',
+                      '&:hover': { bgcolor: '#FEF3C7', borderColor: '#D97706' }
+                    }}
+                  >
+                    {checkingPermission ? 'Checking...' : 'Check Status'}
+                  </Button>
+                </Box>
+              ) : (
+                <Box
+                  sx={{
+                    mt: 2.4,
+                    p: { xs: 2, sm: 2.4 },
+                    borderRadius: '16px',
+                    bgcolor: EMERALD_SOFT,
+                    border: '1px solid #A7F3D0',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 2
+                  }}
+                >
+                  <Box display="flex" alignItems="center" gap={1.5}>
+                    <CheckCircleRoundedIcon sx={{ fontSize: 28, color: EMERALD, flexShrink: 0 }} />
+                    <Box>
+                      <Typography sx={{ fontFamily: FONT_HI, fontSize: '0.92rem', fontWeight: 800, color: '#065F46' }}>
+                        सेंटर मैनेजर द्वारा परीक्षा की अनुमति मिल चुकी है।
+                      </Typography>
+                      <Typography sx={{ fontSize: '0.78rem', color: '#047857' }}>
+                        Approved &amp; unlocked. Click below when you are ready to begin.
+                      </Typography>
+                    </Box>
+                  </Box>
+
+                  <Button
+                    variant="contained"
+                    size="large"
+                    disabled={startingExam || totalQ === 0}
+                    startIcon={startingExam ? <CircularProgress size={18} color="inherit" /> : <PlayArrowRoundedIcon />}
+                    onClick={handleStartExam}
+                    sx={{
+                      px: 3.4,
+                      py: 1.35,
+                      borderRadius: '13px',
+                      fontFamily: FONT_HI,
+                      fontWeight: 800,
+                      fontSize: '0.94rem',
+                      textTransform: 'none',
+                      background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+                      boxShadow: '0 12px 26px -10px rgba(5, 150, 105, 0.55)',
+                      transition: 'all 0.2s ease',
+                      '&:hover': {
+                        background: 'linear-gradient(135deg, #047857 0%, #065F46 100%)',
+                        transform: 'translateY(-1.5px)',
+                        boxShadow: '0 16px 32px -10px rgba(5, 150, 105, 0.6)'
+                      }
+                    }}
+                  >
+                    {totalQ === 0
+                      ? 'No Questions Loaded Yet'
+                      : startingExam
+                        ? 'Starting Exam...'
+                        : 'Start Exam / परीक्षा शुरू करें'}
+                  </Button>
+                </Box>
+              )}
+            </Box>
           </Paper>
         </Box>
       </Box>
@@ -937,120 +1779,225 @@ const ExamPortal = () => {
   }
 
   // ===================================================================
-  // STAGE 3: LIVE EXAM INTERFACE (90 MIN, 100 QUESTIONS, HI + EN)
+  // STAGE 3: AWWWARDS-LEVEL LIVE EXAMINATION INTERFACE (LIGHT THEME)
   // ===================================================================
   const timerUrgent = remainingSeconds <= 180;
   const timerWarn = remainingSeconds <= 600 && !timerUrgent;
   const selectedOpt = answers[String(currentIdx)];
+  const isCurrentMarked = markedForReview.includes(currentIdx);
+  const isCurrentAnswered = selectedOpt !== undefined;
 
   return (
-    <Box sx={{ minHeight: '100vh', backgroundColor: '#F1F5F9', pb: 4 }}>
-      {/* TOP EXAM HEADER WITH STUDENT PHOTO, NAME/FATHER NAME, DOB, COURSE & TIMER */}
-      <Paper
-        elevation={0}
+    <Box
+      className="ep-root ep-architect-bg"
+      sx={{
+        height: '100dvh',
+        maxHeight: '100dvh',
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        position: 'relative'
+      }}
+    >
+      <ExamStyles />
+
+      {/* Subtle architectural dot backdrop */}
+      <Box aria-hidden="true" className="ep-dot-layer" sx={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 0 }} />
+
+      {/* ===========================================================
+          FROSTED ALABASTER TOP COMMAND BAR
+         =========================================================== */}
+      <Box
+        component="header"
         sx={{
-          position: 'sticky',
-          top: 0,
-          zIndex: 1050,
-          borderRadius: 0,
-          borderBottom: '2px solid #CBD5E1',
-          background: 'linear-gradient(135deg, #0F2B6B 0%, #1E3A8A 100%)',
-          color: '#FFFFFF',
-          px: { xs: 1.5, md: 3 },
-          py: 1.2
+          flexShrink: 0,
+          position: 'relative',
+          zIndex: 10,
+          bgcolor: 'rgba(255, 255, 255, 0.88)',
+          backdropFilter: 'blur(18px) saturate(140%)',
+          WebkitBackdropFilter: 'blur(18px) saturate(140%)',
+          borderBottom: `1px solid ${HAIRLINE}`,
+          boxShadow: '0 4px 20px -12px rgba(11, 18, 32, 0.10)',
+          px: { xs: 1.5, sm: 2.5, md: 3.5 },
+          py: { xs: 0.9, md: 1.05 }
         }}
       >
         <Box
           sx={{
-            maxWidth: 1400,
+            maxWidth: 1460,
             mx: 'auto',
             display: 'flex',
-            flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 1.5
+            flexWrap: 'wrap',
+            gap: { xs: 1, md: 1.5 }
           }}
         >
-          {/* Student Profile Strip */}
-          <Box display="flex" alignItems="center" gap={1.5}>
-            <Avatar
-              src={candidate?.photo || undefined}
-              alt={candidate?.studentName}
+          {/* Left: Candidate Identity Cluster */}
+          <Box display="flex" alignItems="center" gap={1.4} minWidth={0}>
+            <Box
               sx={{
-                width: 48,
-                height: 54,
-                borderRadius: '10px',
-                border: '2px solid #93C5FD',
-                bgcolor: '#2563EB',
-                fontWeight: 800
+                position: 'relative',
+                flexShrink: 0
               }}
             >
-              {(candidate?.studentName || 'S').charAt(0).toUpperCase()}
-            </Avatar>
-            <Box>
+              <Avatar
+                src={candidate?.photo || undefined}
+                alt={candidate?.studentName}
+                sx={{
+                  width: 40,
+                  height: 44,
+                  borderRadius: '11px',
+                  bgcolor: COBALT,
+                  fontWeight: 800,
+                  fontSize: '0.95rem',
+                  border: `1.5px solid ${HAIRLINE}`,
+                  boxShadow: '0 4px 10px -4px rgba(11,18,32,0.16)'
+                }}
+              >
+                {(candidate?.studentName || 'S').charAt(0).toUpperCase()}
+              </Avatar>
+              <Box
+                sx={{
+                  position: 'absolute',
+                  right: -2,
+                  bottom: -2,
+                  width: 11,
+                  height: 11,
+                  borderRadius: '50%',
+                  bgcolor: EMERALD,
+                  border: '2px solid #FFFFFF'
+                }}
+              />
+            </Box>
+
+            <Box minWidth={0}>
               <Box display="flex" alignItems="center" gap={1} flexWrap="wrap">
-                <Typography variant="subtitle2" fontWeight={900} color="#FFFFFF">
+                <Typography
+                  noWrap
+                  sx={{
+                    fontWeight: 800,
+                    fontSize: { xs: '0.86rem', sm: '0.94rem' },
+                    color: INK,
+                    lineHeight: 1.2,
+                    maxWidth: { xs: 170, sm: 320, md: 'none' }
+                  }}
+                >
                   {candidate?.studentName}
-                  {candidate?.fatherName ? ` / S/O ${candidate.fatherName}` : ''}
                 </Typography>
-                <Chip
-                  size="small"
-                  label={candidate?.registrationNumber}
-                  sx={{ height: 20, fontSize: '0.7rem', fontWeight: 800, bgcolor: 'rgba(255,255,255,0.2)', color: '#FFFFFF' }}
-                />
+                <Box
+                  component="span"
+                  sx={{
+                    fontFamily: FONT_MONO,
+                    fontSize: '0.67rem',
+                    fontWeight: 700,
+                    px: 0.9,
+                    py: 0.25,
+                    borderRadius: '6px',
+                    bgcolor: COBALT_SOFT,
+                    color: COBALT,
+                    border: '1px solid #C7DCFC'
+                  }}
+                >
+                  {candidate?.registrationNumber}
+                </Box>
               </Box>
-              <Typography variant="caption" sx={{ color: '#DBEAFE', display: 'block', fontWeight: 600 }}>
-                DOB: <strong>{formatDobDisplay(candidate?.dob)}</strong> &bull; Course: <strong>{candidate?.course || paper?.course}</strong> &bull; {paper?.title}
+              <Typography
+                noWrap
+                sx={{
+                  fontSize: '0.73rem',
+                  color: INK_MUTED,
+                  fontWeight: 500,
+                  display: { xs: 'none', sm: 'block' },
+                  mt: 0.15
+                }}
+              >
+                {candidate?.fatherName ? `S/O ${candidate.fatherName} · ` : ''}
+                {candidate?.course || paper?.course}
+                {paper?.title ? ` · ${paper.title}` : ''}
               </Typography>
             </Box>
           </Box>
 
-          {/* Language Toggle + Timer + Submit */}
-          <Box display="flex" alignItems="center" gap={1.5} flexWrap="wrap">
+          {/* Right: Language Toggle + Chronometer + Submit */}
+          <Box display="flex" alignItems="center" gap={{ xs: 0.9, sm: 1.3 }} flexWrap="wrap">
             <ToggleButtonGroup
               size="small"
               exclusive
               value={langMode}
               onChange={(e, val) => val && setLangMode(val)}
               sx={{
-                bgcolor: 'rgba(255,255,255,0.12)',
-                borderRadius: '10px',
+                bgcolor: '#F1F4F9',
+                border: `1px solid ${HAIRLINE}`,
+                borderRadius: '11px',
+                p: '2.5px',
                 '& .MuiToggleButton-root': {
-                  color: '#E2E8F0',
+                  fontFamily: FONT_HI,
+                  color: INK_SECONDARY,
                   border: 'none',
-                  px: 1.2,
-                  py: 0.45,
-                  fontSize: '0.74rem',
+                  borderRadius: '8px !important',
+                  px: { xs: 1, sm: 1.25 },
+                  py: 0.4,
+                  fontSize: '0.73rem',
                   fontWeight: 700,
                   textTransform: 'none',
+                  transition: 'all 0.18s ease',
                   '&.Mui-selected': {
                     bgcolor: '#FFFFFF',
-                    color: '#0F2B6B'
+                    color: COBALT,
+                    boxShadow: '0 2px 8px -2px rgba(11, 18, 32, 0.14)'
+                  },
+                  '&:hover:not(.Mui-selected)': {
+                    color: INK,
+                    bgcolor: 'rgba(255,255,255,0.55)'
                   }
                 }
               }}
             >
               <ToggleButton value="both">
-                <TranslateIcon sx={{ fontSize: 14, mr: 0.5 }} /> EN + हिन्दी
+                <TranslateRoundedIcon sx={{ fontSize: 13.5, mr: 0.45 }} /> EN + हि
               </ToggleButton>
-              <ToggleButton value="en">English</ToggleButton>
+              <ToggleButton value="en">EN</ToggleButton>
               <ToggleButton value="hi">हिन्दी</ToggleButton>
             </ToggleButtonGroup>
 
+            {/* Precision Tabular Chronometer */}
             <Box
               sx={{
-                px: 1.6,
-                py: 0.65,
-                borderRadius: '10px',
-                bgcolor: timerUrgent ? '#DC2626' : timerWarn ? '#D97706' : 'rgba(255,255,255,0.16)',
-                border: '1px solid rgba(255,255,255,0.35)',
+                px: { xs: 1.25, sm: 1.6 },
+                py: 0.55,
+                borderRadius: '11px',
+                bgcolor: timerUrgent ? ROSE_SOFT : timerWarn ? AMBER_SOFT : '#F8FAFD',
+                border: `1px solid ${timerUrgent ? '#FDA4AF' : timerWarn ? '#FCD34D' : '#D9E1EE'}`,
+                boxShadow: timerUrgent
+                  ? '0 0 0 3px rgba(225, 29, 72, 0.10)'
+                  : 'inset 0 1px 0 rgba(255,255,255,0.8)',
                 display: 'flex',
                 alignItems: 'center',
-                gap: 0.7
+                gap: 0.8,
+                transition: 'all 0.25s ease'
               }}
             >
-              <TimerIcon sx={{ fontSize: 19, color: '#FDE68A' }} />
-              <Typography variant="subtitle1" fontWeight={900} sx={{ fontFamily: 'monospace', letterSpacing: '0.04em' }}>
+              <Box
+                sx={{
+                  width: 6.5,
+                  height: 6.5,
+                  borderRadius: '50%',
+                  bgcolor: timerUrgent ? ROSE : timerWarn ? AMBER : EMERALD,
+                  animation: timerUrgent ? 'epLiveDot 1s ease-in-out infinite' : 'epLiveDot 2.8s ease-in-out infinite'
+                }}
+              />
+              <TimerOutlinedIcon sx={{ fontSize: 17, color: timerUrgent ? ROSE : timerWarn ? AMBER : INK_SECONDARY }} />
+              <Typography
+                sx={{
+                  fontFamily: FONT_MONO,
+                  fontWeight: 700,
+                  fontSize: { xs: '0.88rem', sm: '0.96rem' },
+                  letterSpacing: '0.03em',
+                  fontVariantNumeric: 'tabular-nums',
+                  color: timerUrgent ? '#BE123C' : timerWarn ? '#B45309' : INK
+                }}
+              >
                 {formatCountdown(remainingSeconds)}
               </Typography>
             </Box>
@@ -1058,51 +2005,99 @@ const ExamPortal = () => {
             <Button
               variant="contained"
               onClick={() => setConfirmSubmitOpen(true)}
-              startIcon={<DoneAllIcon />}
+              startIcon={<DoneAllRoundedIcon sx={{ fontSize: 17 }} />}
               sx={{
                 textTransform: 'none',
-                fontWeight: 800,
-                borderRadius: '10px',
-                bgcolor: '#10B981',
-                '&:hover': { bgcolor: '#059669' }
+                fontFamily: FONT_SANS,
+                fontWeight: 700,
+                borderRadius: '11px',
+                px: { xs: 1.5, sm: 2.1 },
+                py: { xs: 0.65, sm: 0.78 },
+                fontSize: { xs: '0.78rem', sm: '0.84rem' },
+                bgcolor: EMERALD,
+                color: '#FFFFFF',
+                boxShadow: '0 8px 20px -8px rgba(5, 150, 105, 0.55)',
+                transition: 'all 0.18s ease',
+                '&:hover': {
+                  bgcolor: '#047857',
+                  transform: 'translateY(-1px)',
+                  boxShadow: '0 10px 22px -8px rgba(5, 150, 105, 0.65)'
+                }
               }}
             >
-              Submit Exam
+              Submit
             </Button>
           </Box>
         </Box>
-      </Paper>
 
-      {/* MAIN EXAM BODY */}
-      <Box
-        sx={{
-          maxWidth: 1400,
-          mx: 'auto',
-          px: { xs: 1.5, md: 3 },
-          pt: 2.5,
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) 330px' },
-          gap: 2.5,
-          alignItems: 'start'
-        }}
-      >
-        {/* LEFT: QUESTION PANEL */}
-        <Paper
-          elevation={0}
+        {/* Razor-thin live completion progress rail */}
+        <Box
+          aria-hidden="true"
           sx={{
-            borderRadius: '18px',
-            border: '1.5px solid #CBD5E1',
-            backgroundColor: '#FFFFFF',
-            overflow: 'hidden',
-            boxShadow: '0 8px 24px -8px rgba(15, 23, 42, 0.08)'
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: -1,
+            height: 2.5,
+            bgcolor: '#E9EEF6'
           }}
         >
           <Box
             sx={{
-              px: 3,
-              py: 1.6,
-              backgroundColor: '#F8FAFC',
-              borderBottom: '1px solid #E2E8F0',
+              height: '100%',
+              width: `${stats.pct}%`,
+              background: stats.pct >= 100
+                ? 'linear-gradient(90deg, #10B981, #059669)'
+                : 'linear-gradient(90deg, #2563EB 0%, #3B82F6 60%, #10B981 100%)',
+              transition: 'width 0.45s cubic-bezier(0.22, 1, 0.36, 1)'
+            }}
+          />
+        </Box>
+      </Box>
+
+      {/* ===========================================================
+          MAIN WORKSPACE GRID (QUESTION SHEET + OMR PALETTE)
+         =========================================================== */}
+      <Box
+        sx={{
+          position: 'relative',
+          zIndex: 1,
+          flex: 1,
+          minHeight: 0,
+          width: '100%',
+          maxWidth: 1460,
+          mx: 'auto',
+          px: { xs: 1.2, sm: 2.5, md: 3.5 },
+          py: { xs: 1.4, md: 2.2 },
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 338px' },
+          gridTemplateRows: { xs: 'minmax(0, 1fr) minmax(0, 34dvh)', lg: 'minmax(0, 1fr)' },
+          gap: { xs: 1.4, md: 2.2 }
+        }}
+      >
+        {/* ================= LEFT: THE QUESTION PAPER SHEET ================= */}
+        <Paper
+          elevation={0}
+          sx={{
+            height: '100%',
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            borderRadius: { xs: '18px', md: '24px' },
+            border: `1px solid ${HAIRLINE}`,
+            bgcolor: '#FFFFFF',
+            overflow: 'hidden',
+            boxShadow: PAPER_SHADOW
+          }}
+        >
+          {/* Editorial Sheet Top Bar */}
+          <Box
+            sx={{
+              flexShrink: 0,
+              px: { xs: 2, sm: 3.2, md: 3.8 },
+              py: { xs: 1.15, sm: 1.45 },
+              borderBottom: `1px solid ${HAIRLINE}`,
+              bgcolor: '#FCFDFE',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -1110,187 +2105,416 @@ const ExamPortal = () => {
               gap: 1
             }}
           >
-            <Box display="flex" alignItems="center" gap={1}>
-              <Chip
-                label={`Question ${currentIdx + 1} / ${totalQ}`}
-                sx={{ fontWeight: 900, bgcolor: '#0F2B6B', color: '#FFFFFF' }}
-              />
-              {markedForReview.includes(currentIdx) && (
-                <Chip
-                  size="small"
-                  icon={<BookmarkIcon sx={{ fontSize: 14 }} />}
-                  label="Marked for Review"
-                  sx={{ fontWeight: 700, bgcolor: '#F3E8FF', color: '#7E22CE' }}
-                />
-              )}
-            </Box>
-            <Typography variant="caption" fontWeight={700} color="#475569">
-              Marks: +{activeQ?.marks ?? 1}
-            </Typography>
-          </Box>
-
-          {activeQ ? (
-            <Box sx={{ p: { xs: 2.2, sm: 3.2 } }}>
-              {/* Question Text (English + Hindi) */}
-              <Box sx={{ mb: 3 }}>
-                {(langMode === 'both' || langMode === 'en') && activeQ.questionEn && (
-                  <Typography variant="h6" fontWeight={700} color="#0F172A" sx={{ lineHeight: 1.55, fontSize: { xs: '1.05rem', sm: '1.16rem' } }}>
-                    {activeQ.questionEn}
-                  </Typography>
-                )}
-                {(langMode === 'both' || langMode === 'hi') && activeQ.questionHi && (
-                  <Typography
-                    variant="h6"
-                    fontWeight={700}
-                    color="#1E3A8A"
-                    sx={{
-                      mt: langMode === 'both' && activeQ.questionEn ? 1.1 : 0,
-                      lineHeight: 1.6,
-                      fontSize: { xs: '1.05rem', sm: '1.16rem' }
-                    }}
-                  >
-                    {activeQ.questionHi}
-                  </Typography>
-                )}
-                {!activeQ.questionEn && !activeQ.questionHi && (
-                  <Typography color="#64748B">Question text unavailable</Typography>
-                )}
+            <Box display="flex" alignItems="center" gap={1.5}>
+              <Box display="flex" alignItems="baseline" gap={0.6}>
+                <Typography
+                  sx={{
+                    fontFamily: FONT_MONO,
+                    fontSize: '0.67rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.12em',
+                    color: INK_MUTED,
+                    textTransform: 'uppercase',
+                    mr: 0.3
+                  }}
+                >
+                  Q
+                </Typography>
+                <Typography
+                  sx={{
+                    fontFamily: FONT_SERIF,
+                    fontSize: { xs: '1.65rem', sm: '1.95rem' },
+                    lineHeight: 0.9,
+                    color: INK,
+                    fontVariantNumeric: 'tabular-nums'
+                  }}
+                >
+                  {pad2(currentIdx + 1)}
+                </Typography>
+                <Typography
+                  sx={{
+                    fontFamily: FONT_MONO,
+                    fontSize: '0.78rem',
+                    fontWeight: 600,
+                    color: '#94A3B8',
+                    fontVariantNumeric: 'tabular-nums'
+                  }}
+                >
+                  / {pad2(totalQ)}
+                </Typography>
               </Box>
 
-              {/* Options List */}
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.4 }}>
-                {[0, 1, 2, 3].map((optIdx) => {
-                  const enOpt = activeQ.optionsEn?.[optIdx] || '';
-                  const hiOpt = activeQ.optionsHi?.[optIdx] || '';
-                  if (!enOpt && !hiOpt) return null;
-                  const isSelected = Number(selectedOpt) === optIdx;
+              <Divider orientation="vertical" flexItem sx={{ height: 18, alignSelf: 'center', borderColor: HAIRLINE }} />
 
-                  return (
-                    <Paper
-                      key={optIdx}
-                      elevation={0}
-                      onClick={() => handleSelectOption(optIdx)}
+              {isCurrentMarked ? (
+                <Chip
+                  size="small"
+                  icon={<BookmarkRoundedIcon sx={{ fontSize: '14px !important', color: `${VIOLET} !important` }} />}
+                  label="Marked for Review"
+                  sx={{
+                    height: 24,
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    bgcolor: VIOLET_SOFT,
+                    color: VIOLET,
+                    border: '1px solid #DDD6FE'
+                  }}
+                />
+              ) : isCurrentAnswered ? (
+                <Chip
+                  size="small"
+                  icon={<CheckCircleRoundedIcon sx={{ fontSize: '14px !important', color: `${EMERALD} !important` }} />}
+                  label="Saved"
+                  sx={{
+                    height: 24,
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    bgcolor: EMERALD_SOFT,
+                    color: '#065F46',
+                    border: '1px solid #A7F3D0'
+                  }}
+                />
+              ) : (
+                <Typography sx={{ fontSize: '0.73rem', fontWeight: 600, color: INK_MUTED }}>
+                  Not answered yet
+                </Typography>
+              )}
+            </Box>
+
+            <Box display="flex" alignItems="center" gap={1.2}>
+              {/* Subtle keyboard shortcut hint on wide screens */}
+              <Box
+                sx={{
+                  display: { xs: 'none', xl: 'inline-flex' },
+                  alignItems: 'center',
+                  gap: 0.7,
+                  color: INK_MUTED,
+                  pr: 1,
+                  borderRight: `1px solid ${HAIRLINE}`
+                }}
+              >
+                <KeyboardOutlinedIcon sx={{ fontSize: 15, color: '#94A3B8' }} />
+                <span className="ep-kbd">A–D</span>
+                <span className="ep-kbd">←</span>
+                <span className="ep-kbd">→</span>
+                <span className="ep-kbd">M</span>
+              </Box>
+
+              <Box
+                sx={{
+                  fontFamily: FONT_MONO,
+                  fontSize: '0.7rem',
+                  fontWeight: 700,
+                  px: 1.15,
+                  py: 0.4,
+                  borderRadius: '8px',
+                  bgcolor: '#F3F6FB',
+                  color: '#334155',
+                  border: `1px solid ${HAIRLINE}`,
+                  letterSpacing: '0.03em'
+                }}
+              >
+                +{activeQ?.marks ?? 1} {Number(activeQ?.marks ?? 1) === 1 ? 'MARK' : 'MARKS'}
+              </Box>
+            </Box>
+          </Box>
+
+          {/* Scrollable Reading Canvas */}
+          {activeQ ? (
+            <Box
+              key={currentIdx}
+              className="ep-scroll"
+              sx={{
+                flexGrow: 1,
+                minHeight: 0,
+                overflowY: 'auto',
+                px: { xs: 2, sm: 3.2, md: 4.4 },
+                py: { xs: 2.2, sm: 3.2 },
+                animation: 'epQuestionIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both'
+              }}
+            >
+              <Box sx={{ maxWidth: 860 }}>
+                {/* Bilingual Question Block */}
+                <Box sx={{ mb: { xs: 2.6, sm: 3.4 } }}>
+                  {(langMode === 'both' || langMode === 'en') && activeQ.questionEn && (
+                    <Typography
                       sx={{
-                        p: 1.8,
-                        borderRadius: '14px',
-                        border: isSelected ? '2px solid #2563EB' : '1.5px solid #CBD5E1',
-                        backgroundColor: isSelected ? '#EFF6FF' : '#FFFFFF',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 1.8,
-                        transition: 'all 0.14s ease',
-                        '&:hover': {
-                          borderColor: '#2563EB',
-                          backgroundColor: isSelected ? '#EFF6FF' : '#F8FAFC'
-                        }
+                        fontFamily: FONT_SANS,
+                        fontWeight: 700,
+                        color: INK,
+                        lineHeight: 1.55,
+                        letterSpacing: '-0.012em',
+                        fontSize: { xs: '1.08rem', sm: '1.22rem', md: '1.3rem' }
                       }}
                     >
+                      {activeQ.questionEn}
+                    </Typography>
+                  )}
+
+                  {langMode === 'both' && activeQ.questionEn && activeQ.questionHi && (
+                    <Box
+                      aria-hidden="true"
+                      sx={{
+                        width: 44,
+                        height: 2,
+                        borderRadius: '999px',
+                        bgcolor: '#DCE6F7',
+                        my: 1.5
+                      }}
+                    />
+                  )}
+
+                  {(langMode === 'both' || langMode === 'hi') && activeQ.questionHi && (
+                    <Typography
+                      sx={{
+                        fontFamily: FONT_HI,
+                        fontWeight: 700,
+                        color: langMode === 'hi' ? INK : INK_HI,
+                        lineHeight: 1.65,
+                        fontSize: { xs: '1.06rem', sm: '1.18rem', md: '1.24rem' }
+                      }}
+                    >
+                      {activeQ.questionHi}
+                    </Typography>
+                  )}
+
+                  {!activeQ.questionEn && !activeQ.questionHi && (
+                    <Typography color={INK_MUTED}>Question text unavailable</Typography>
+                  )}
+                </Box>
+
+                {/* Tactile Answer Options */}
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 1.2, sm: 1.4 } }}>
+                  {[0, 1, 2, 3].map((optIdx) => {
+                    const enOpt = activeQ.optionsEn?.[optIdx] || '';
+                    const hiOpt = activeQ.optionsHi?.[optIdx] || '';
+                    if (!enOpt && !hiOpt) return null;
+                    const isSelected = Number(selectedOpt) === optIdx;
+
+                    return (
                       <Box
+                        key={optIdx}
+                        role="radio"
+                        aria-checked={isSelected}
+                        tabIndex={0}
+                        onClick={() => handleSelectOption(optIdx)}
+                        onKeyDown={(e) => {
+                          if (e.key === ' ' || e.key === 'Enter') {
+                            e.preventDefault();
+                            handleSelectOption(optIdx);
+                          }
+                        }}
                         sx={{
-                          width: 34,
-                          height: 34,
-                          borderRadius: '10px',
-                          backgroundColor: isSelected ? '#2563EB' : '#F1F5F9',
-                          color: isSelected ? '#FFFFFF' : '#334155',
-                          fontWeight: 900,
-                          fontSize: '0.92rem',
+                          position: 'relative',
+                          px: { xs: 1.5, sm: 2.1 },
+                          py: { xs: 1.35, sm: 1.75 },
+                          borderRadius: '16px',
+                          border: isSelected ? `1.75px solid ${COBALT}` : `1.25px solid ${HAIRLINE}`,
+                          bgcolor: isSelected ? COBALT_SOFT : '#FFFFFF',
+                          boxShadow: isSelected
+                            ? '0 0 0 4px rgba(29, 78, 216, 0.08), 0 12px 24px -14px rgba(29, 78, 216, 0.35)'
+                            : CARD_SHADOW_SOFT,
+                          cursor: 'pointer',
+                          userSelect: 'none',
                           display: 'flex',
                           alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0
+                          gap: { xs: 1.4, sm: 2 },
+                          outline: 'none',
+                          transition: 'all 0.16s cubic-bezier(0.22, 1, 0.36, 1)',
+                          '&:hover': {
+                            borderColor: isSelected ? COBALT : '#B9C8E4',
+                            bgcolor: isSelected ? COBALT_SOFT : '#F9FBFF',
+                            transform: 'translateY(-1.5px)',
+                            boxShadow: isSelected
+                              ? '0 0 0 4px rgba(29, 78, 216, 0.10), 0 14px 28px -14px rgba(29, 78, 216, 0.38)'
+                              : '0 10px 22px -12px rgba(11, 18, 32, 0.14)'
+                          },
+                          '&:active': {
+                            transform: 'translateY(0) scale(0.995)'
+                          },
+                          '&:focus-visible': {
+                            boxShadow: '0 0 0 4px rgba(29, 78, 216, 0.22)'
+                          }
                         }}
                       >
-                        {OPTION_LETTERS[optIdx]}
+                        {/* Letter Keycap */}
+                        <Box
+                          sx={{
+                            width: 36,
+                            height: 36,
+                            borderRadius: '11px',
+                            fontFamily: FONT_MONO,
+                            fontWeight: 700,
+                            fontSize: '0.88rem',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                            background: isSelected
+                              ? 'linear-gradient(135deg, #1D4ED8 0%, #2563EB 100%)'
+                              : '#F3F6FB',
+                            color: isSelected ? '#FFFFFF' : '#475569',
+                            border: isSelected ? 'none' : '1px solid #E2E8F0',
+                            boxShadow: isSelected ? '0 6px 14px -6px rgba(29, 78, 216, 0.65)' : 'none',
+                            transition: 'all 0.18s ease'
+                          }}
+                        >
+                          {OPTION_LETTERS[optIdx]}
+                        </Box>
+
+                        {/* Option Copy */}
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                          {(langMode === 'both' || langMode === 'en') && enOpt && (
+                            <Typography
+                              sx={{
+                                fontFamily: FONT_SANS,
+                                fontSize: { xs: '0.94rem', sm: '1.01rem' },
+                                fontWeight: isSelected ? 700 : 600,
+                                color: isSelected ? '#0F2557' : INK,
+                                lineHeight: 1.45
+                              }}
+                            >
+                              {enOpt}
+                            </Typography>
+                          )}
+                          {(langMode === 'both' || langMode === 'hi') && hiOpt && (
+                            <Typography
+                              sx={{
+                                fontFamily: FONT_HI,
+                                fontSize: { xs: '0.94rem', sm: '1.0rem' },
+                                fontWeight: isSelected ? 700 : 500,
+                                color: langMode === 'both' && enOpt ? (isSelected ? '#1E40AF' : '#334155') : (isSelected ? '#0F2557' : INK),
+                                mt: langMode === 'both' && enOpt ? 0.3 : 0,
+                                lineHeight: 1.5
+                              }}
+                            >
+                              {hiOpt}
+                            </Typography>
+                          )}
+                        </Box>
+
+                        {/* Crisp Animated Selection Indicator */}
+                        <Box
+                          sx={{
+                            width: 24,
+                            height: 24,
+                            borderRadius: '50%',
+                            flexShrink: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            border: isSelected ? `2px solid ${COBALT}` : '1.75px solid #CFD8E6',
+                            bgcolor: isSelected ? COBALT : 'transparent',
+                            transition: 'all 0.18s ease'
+                          }}
+                        >
+                          {isSelected && (
+                            <CheckRoundedIcon
+                              sx={{
+                                fontSize: 15,
+                                color: '#FFFFFF',
+                                animation: 'epPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both'
+                              }}
+                            />
+                          )}
+                        </Box>
                       </Box>
-                      <Box sx={{ flex: 1 }}>
-                        {(langMode === 'both' || langMode === 'en') && enOpt && (
-                          <Typography variant="body1" fontWeight={isSelected ? 800 : 600} color="#0F172A">
-                            {enOpt}
-                          </Typography>
-                        )}
-                        {(langMode === 'both' || langMode === 'hi') && hiOpt && (
-                          <Typography
-                            variant="body1"
-                            fontWeight={isSelected ? 800 : 600}
-                            color={langMode === 'both' && enOpt ? '#1E40AF' : '#0F172A'}
-                            sx={{ mt: langMode === 'both' && enOpt ? 0.25 : 0 }}
-                          >
-                            {hiOpt}
-                          </Typography>
-                        )}
-                      </Box>
-                    </Paper>
-                  );
-                })}
+                    );
+                  })}
+                </Box>
               </Box>
             </Box>
           ) : (
-            <Box p={5} textAlign="center">
-              <Typography color="#64748B">No questions loaded in this exam paper.</Typography>
+            <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', p: 4, textAlign: 'center' }}>
+              <Typography color={INK_MUTED}>No questions loaded in this exam paper.</Typography>
             </Box>
           )}
 
-          {/* Action Footer */}
+          {/* Action Dock Footer */}
           <Box
             sx={{
-              px: 3,
-              py: 2,
-              backgroundColor: '#F8FAFC',
-              borderTop: '1px solid #E2E8F0',
+              flexShrink: 0,
+              px: { xs: 1.5, sm: 3.2, md: 3.8 },
+              py: { xs: 1.15, sm: 1.45 },
+              bgcolor: '#FCFDFE',
+              borderTop: `1px solid ${HAIRLINE}`,
               display: 'flex',
               flexWrap: 'wrap',
               justifyContent: 'space-between',
               alignItems: 'center',
-              gap: 1.2
+              gap: 1.1,
+              '& .MuiButton-root': {
+                textTransform: 'none',
+                fontFamily: FONT_SANS,
+                fontWeight: 700,
+                borderRadius: '11px',
+                fontSize: { xs: '0.76rem', sm: '0.84rem' },
+                py: { xs: 0.72, sm: 0.9 },
+                px: { xs: 1.3, sm: 1.9 }
+              }
             }}
           >
             <Box display="flex" gap={1} flexWrap="wrap">
               <Button
                 variant="outlined"
                 disabled={currentIdx === 0}
-                startIcon={<NavigateBeforeIcon />}
+                startIcon={<ChevronLeftRoundedIcon sx={{ fontSize: 19 }} />}
                 onClick={() => goToQuestion(currentIdx - 1)}
-                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '10px' }}
+                sx={{
+                  borderColor: HAIRLINE,
+                  color: '#334155',
+                  bgcolor: '#FFFFFF',
+                  '&:hover': { bgcolor: '#F8FAFD', borderColor: '#CBD5E1' },
+                  '&.Mui-disabled': { borderColor: '#EEF2F7', color: '#CBD5E1' }
+                }}
               >
                 Previous
               </Button>
               <Button
                 variant="outlined"
-                color="inherit"
+                startIcon={<BackspaceOutlinedIcon sx={{ fontSize: 16 }} />}
                 onClick={handleClearResponse}
                 disabled={selectedOpt === undefined}
-                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '10px', color: '#475569' }}
+                sx={{
+                  borderColor: HAIRLINE,
+                  color: INK_SECONDARY,
+                  bgcolor: '#FFFFFF',
+                  '&:hover': { bgcolor: ROSE_SOFT, borderColor: '#FECDD3', color: ROSE },
+                  '&.Mui-disabled': { borderColor: '#EEF2F7', color: '#CBD5E1' }
+                }}
               >
-                Clear Response
+                Clear
               </Button>
             </Box>
 
             <Box display="flex" gap={1} flexWrap="wrap">
               <Button
                 variant="outlined"
-                startIcon={<BookmarkIcon />}
+                startIcon={isCurrentMarked ? <BookmarkRoundedIcon sx={{ fontSize: 17 }} /> : <BookmarkBorderRoundedIcon sx={{ fontSize: 17 }} />}
                 onClick={handleMarkAndNext}
                 sx={{
-                  textTransform: 'none',
-                  fontWeight: 700,
-                  borderRadius: '10px',
-                  borderColor: '#A855F7',
-                  color: '#7E22CE'
+                  borderColor: isCurrentMarked ? '#A78BFA' : '#DDD6FE',
+                  color: VIOLET,
+                  bgcolor: isCurrentMarked ? VIOLET_SOFT : '#FFFFFF',
+                  '&:hover': { bgcolor: VIOLET_SOFT, borderColor: '#8B5CF6' }
                 }}
               >
-                Mark for Review &amp; Next
+                Mark &amp; Next
               </Button>
               <Button
                 variant="contained"
-                endIcon={<NavigateNextIcon />}
+                endIcon={<ChevronRightRoundedIcon sx={{ fontSize: 19 }} />}
                 onClick={handleSaveAndNext}
                 sx={{
-                  textTransform: 'none',
-                  fontWeight: 800,
-                  borderRadius: '10px',
-                  px: 2.8,
-                  backgroundColor: '#2563EB'
+                  px: { xs: 1.9, sm: 2.8 },
+                  background: 'linear-gradient(135deg, #0F2B6B 0%, #1D4ED8 100%)',
+                  color: '#FFFFFF',
+                  boxShadow: '0 10px 22px -10px rgba(29, 78, 216, 0.55)',
+                  '&:hover': {
+                    background: 'linear-gradient(135deg, #0B2154 0%, #1E40AF 100%)',
+                    transform: 'translateY(-1px)',
+                    boxShadow: '0 14px 26px -10px rgba(29, 78, 216, 0.65)'
+                  }
                 }}
               >
                 {currentIdx + 1 < totalQ ? 'Save & Next' : 'Save Response'}
@@ -1299,109 +2523,266 @@ const ExamPortal = () => {
           </Box>
         </Paper>
 
-        {/* RIGHT: QUESTION PALETTE (1..100) */}
+        {/* ================= RIGHT: OMR QUESTION INDEX ================= */}
         <Paper
           elevation={0}
           sx={{
-            borderRadius: '18px',
-            border: '1.5px solid #CBD5E1',
-            backgroundColor: '#FFFFFF',
-            p: 2.2,
-            boxShadow: '0 8px 24px -8px rgba(15, 23, 42, 0.08)'
+            height: '100%',
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+            borderRadius: { xs: '18px', md: '24px' },
+            border: `1px solid ${HAIRLINE}`,
+            bgcolor: '#FFFFFF',
+            p: { xs: 1.6, md: 2.2 },
+            boxShadow: PAPER_SHADOW
           }}
         >
-          <Typography variant="subtitle2" fontWeight={900} color="#0F172A" mb={1.2}>
-            Question Palette ({answeredCount}/{totalQ} Answered)
-          </Typography>
-
-          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0.9, mb: 1.8 }}>
-            <Box display="flex" alignItems="center" gap={0.8}>
-              <Box sx={{ width: 14, height: 14, borderRadius: '4px', bgcolor: '#059669' }} />
-              <Typography variant="caption" fontWeight={700} color="#334155">Answered ({answeredCount})</Typography>
-            </Box>
-            <Box display="flex" alignItems="center" gap={0.8}>
-              <Box sx={{ width: 14, height: 14, borderRadius: '4px', bgcolor: '#DC2626' }} />
-              <Typography variant="caption" fontWeight={700} color="#334155">Not Answered</Typography>
-            </Box>
-            <Box display="flex" alignItems="center" gap={0.8}>
-              <Box sx={{ width: 14, height: 14, borderRadius: '4px', bgcolor: '#7E22CE' }} />
-              <Typography variant="caption" fontWeight={700} color="#334155">Review ({markedForReview.length})</Typography>
-            </Box>
-            <Box display="flex" alignItems="center" gap={0.8}>
-              <Box sx={{ width: 14, height: 14, borderRadius: '4px', bgcolor: '#E2E8F0' }} />
-              <Typography variant="caption" fontWeight={700} color="#334155">Not Visited</Typography>
+          {/* Palette Header with SVG Progress Ring */}
+          <Box
+            sx={{
+              flexShrink: 0,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.5,
+              pb: 1.5,
+              borderBottom: `1px solid ${HAIRLINE}`
+            }}
+          >
+            {renderProgressRing(stats.pct, 48, 4.5)}
+            <Box minWidth={0} flex={1}>
+              <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: INK, lineHeight: 1.2 }}>
+                Question Palette
+              </Typography>
+              <Typography sx={{ fontSize: '0.73rem', color: INK_MUTED, fontWeight: 600, mt: 0.25, fontVariantNumeric: 'tabular-nums' }}>
+                <strong style={{ color: EMERALD }}>{stats.answered}</strong> answered &bull; {stats.unattempted} remaining
+              </Typography>
             </Box>
           </Box>
 
-          <Divider sx={{ mb: 1.8 }} />
-
+          {/* Accurate 2×2 Status Legend Pills */}
           <Box
             sx={{
+              flexShrink: 0,
               display: 'grid',
-              gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-              gap: 0.9,
-              maxHeight: 400,
-              overflowY: 'auto',
-              pr: 0.4
+              gridTemplateColumns: '1fr 1fr',
+              gap: 0.85,
+              py: 1.35
             }}
           >
-            {questions.map((_q, idx) => {
-              const isAns = answers[String(idx)] !== undefined;
-              const isMarked = markedForReview.includes(idx);
-              const isVis = visited.has(idx);
-              const isCurr = idx === currentIdx;
+            {[
+              { label: 'Answered', count: stats.answered, bg: EMERALD_SOFT, dot: EMERALD, text: '#065F46', border: '#D1FAE5' },
+              { label: 'Skipped', count: stats.notAnswered, bg: ROSE_SOFT, dot: ROSE, text: '#9F1239', border: '#FFE4E6' },
+              { label: 'Review', count: stats.marked, bg: VIOLET_SOFT, dot: VIOLET, text: '#5B21B6', border: '#EDE9FE' },
+              { label: 'Unvisited', count: stats.notVisited, bg: '#F4F6FA', dot: '#94A3B8', text: '#475569', border: '#E4E9F2' }
+            ].map((item) => (
+              <Box
+                key={item.label}
+                sx={{
+                  px: 1.1,
+                  py: 0.65,
+                  borderRadius: '10px',
+                  bgcolor: item.bg,
+                  border: `1px solid ${item.border}`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 0.6
+                }}
+              >
+                <Box display="flex" alignItems="center" gap={0.7}>
+                  <Box sx={{ width: 8, height: 8, borderRadius: '3px', bgcolor: item.dot, flexShrink: 0 }} />
+                  <Typography sx={{ fontSize: '0.69rem', fontWeight: 700, color: item.text }}>
+                    {item.label}
+                  </Typography>
+                </Box>
+                <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.72rem', fontWeight: 700, color: item.text, fontVariantNumeric: 'tabular-nums' }}>
+                  {item.count}
+                </Typography>
+              </Box>
+            ))}
+          </Box>
 
-              let bg = '#F1F5F9';
-              let fg = '#334155';
-              if (isMarked) {
-                bg = '#7E22CE';
-                fg = '#FFFFFF';
-              } else if (isAns) {
-                bg = '#059669';
-                fg = '#FFFFFF';
-              } else if (isVis) {
-                bg = '#DC2626';
-                fg = '#FFFFFF';
-              }
-
+          {/* Whisper-Quiet Quick Filter */}
+          <Box
+            sx={{
+              flexShrink: 0,
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, 1fr)',
+              gap: 0.5,
+              p: 0.4,
+              mb: 1.2,
+              borderRadius: '10px',
+              bgcolor: '#F3F6FB',
+              border: `1px solid ${HAIRLINE}`
+            }}
+          >
+            {[
+              { id: 'all', label: `All (${totalQ})` },
+              { id: 'pending', label: `Left (${stats.unattempted})` },
+              { id: 'review', label: `Review (${stats.marked})` }
+            ].map((f) => {
+              const active = paletteFilter === f.id;
               return (
-                <Button
-                  key={idx}
-                  size="small"
-                  onClick={() => goToQuestion(idx)}
+                <Box
+                  key={f.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setPaletteFilter(f.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setPaletteFilter(f.id);
+                    }
+                  }}
                   sx={{
-                    minWidth: 0,
-                    height: 36,
-                    p: 0,
-                    borderRadius: '8px',
-                    fontWeight: 800,
-                    fontSize: '0.78rem',
-                    backgroundColor: bg,
-                    color: fg,
-                    outline: isCurr ? '2.5px solid #0F2B6B' : 'none',
-                    outlineOffset: '1px',
-                    '&:hover': { opacity: 0.9, backgroundColor: bg }
+                    py: 0.48,
+                    borderRadius: '7px',
+                    textAlign: 'center',
+                    fontSize: '0.67rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    userSelect: 'none',
+                    color: active ? COBALT : INK_SECONDARY,
+                    bgcolor: active ? '#FFFFFF' : 'transparent',
+                    boxShadow: active ? '0 2px 6px -1px rgba(11, 18, 32, 0.12)' : 'none',
+                    transition: 'all 0.15s ease'
                   }}
                 >
-                  {idx + 1}
-                </Button>
+                  {f.label}
+                </Box>
               );
             })}
           </Box>
 
+          {/* Scrollable Tactile OMR Grid */}
+          <Box
+            className="ep-scroll"
+            sx={{
+              flex: 1,
+              minHeight: 0,
+              overflowY: 'auto',
+              pr: 0.4
+            }}
+          >
+            {paletteIndices.length === 0 ? (
+              <Box sx={{ py: 4, textAlign: 'center' }}>
+                <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: INK_MUTED }}>
+                  No questions in this filter.
+                </Typography>
+              </Box>
+            ) : (
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+                  gap: 0.85,
+                  p: '3px'
+                }}
+              >
+                {paletteIndices.map((idx) => {
+                  const isAns = answers[String(idx)] !== undefined;
+                  const isMarked = markedForReview.includes(idx);
+                  const isVis = visited.has(idx);
+                  const isCurr = idx === currentIdx;
+
+                  let bg = '#F4F6FA';
+                  let fg = '#475569';
+                  let bd = '#E4E9F2';
+
+                  if (isMarked) {
+                    bg = VIOLET;
+                    fg = '#FFFFFF';
+                    bd = VIOLET;
+                  } else if (isAns) {
+                    bg = EMERALD;
+                    fg = '#FFFFFF';
+                    bd = EMERALD;
+                  } else if (isVis) {
+                    bg = ROSE;
+                    fg = '#FFFFFF';
+                    bd = ROSE;
+                  }
+
+                  return (
+                    <Button
+                      key={idx}
+                      size="small"
+                      onClick={() => goToQuestion(idx)}
+                      sx={{
+                        position: 'relative',
+                        minWidth: 0,
+                        height: 36,
+                        p: 0,
+                        borderRadius: '10px',
+                        fontFamily: FONT_MONO,
+                        fontWeight: 700,
+                        fontSize: '0.74rem',
+                        fontVariantNumeric: 'tabular-nums',
+                        bgcolor: bg,
+                        color: fg,
+                        border: `1px solid ${bd}`,
+                        boxShadow: isCurr
+                          ? '0 0 0 2.5px #FFFFFF, 0 0 0 4.5px #1D4ED8'
+                          : isAns || isMarked || isVis
+                            ? '0 3px 8px -3px rgba(11, 18, 32, 0.28)'
+                            : 'none',
+                        transition: 'transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease',
+                        '&:hover': {
+                          bgcolor: bg,
+                          transform: 'translateY(-1px)',
+                          opacity: 0.92
+                        }
+                      }}
+                    >
+                      {idx + 1}
+                      {isMarked && isAns && (
+                        <Box
+                          aria-hidden="true"
+                          sx={{
+                            position: 'absolute',
+                            top: 3,
+                            right: 3,
+                            width: 6,
+                            height: 6,
+                            borderRadius: '50%',
+                            bgcolor: '#34D399',
+                            border: '1px solid #FFFFFF'
+                          }}
+                        />
+                      )}
+                    </Button>
+                  );
+                })}
+              </Box>
+            )}
+          </Box>
+
+          {/* Bottom Submit CTA */}
           <Button
             fullWidth
             variant="contained"
             size="large"
-            startIcon={<DoneAllIcon />}
+            startIcon={<DoneAllRoundedIcon sx={{ fontSize: 19 }} />}
             onClick={() => setConfirmSubmitOpen(true)}
             sx={{
-              mt: 2.2,
-              borderRadius: '12px',
-              fontWeight: 800,
+              flexShrink: 0,
+              mt: { xs: 1.2, md: 1.8 },
+              py: 1.2,
+              borderRadius: '13px',
+              fontFamily: FONT_SANS,
+              fontWeight: 700,
+              fontSize: '0.88rem',
               textTransform: 'none',
-              bgcolor: '#059669',
-              '&:hover': { bgcolor: '#047857' }
+              background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+              boxShadow: '0 10px 22px -10px rgba(5, 150, 105, 0.55)',
+              transition: 'all 0.2s ease',
+              '&:hover': {
+                background: 'linear-gradient(135deg, #047857 0%, #065F46 100%)',
+                transform: 'translateY(-1px)',
+                boxShadow: '0 14px 26px -10px rgba(5, 150, 105, 0.65)'
+              }
             }}
           >
             Submit Final Exam
@@ -1409,36 +2790,103 @@ const ExamPortal = () => {
         </Paper>
       </Box>
 
-      {/* SUBMIT CONFIRMATION DIALOG (ONLY SHOWS ATTEMPT SUMMARY, NEVER SCORES) */}
-      <Dialog open={confirmSubmitOpen} onClose={() => setConfirmSubmitOpen(false)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: '18px' } }}>
-        <DialogTitle sx={{ fontWeight: 900, color: '#0F172A' }}>
+      {/* ===========================================================
+          SUBMIT CONFIRMATION DIALOG (ATTEMPT SUMMARY ONLY — NO SCORES)
+         =========================================================== */}
+      <Dialog
+        open={confirmSubmitOpen}
+        onClose={() => setConfirmSubmitOpen(false)}
+        maxWidth="xs"
+        fullWidth
+        slotProps={{
+          backdrop: {
+            sx: { backdropFilter: 'blur(6px)', backgroundColor: 'rgba(11, 18, 32, 0.28)' }
+          }
+        }}
+        PaperProps={{
+          sx: {
+            borderRadius: '24px',
+            border: `1px solid ${HAIRLINE}`,
+            boxShadow: PAPER_SHADOW,
+            overflow: 'hidden',
+            fontFamily: FONT_SANS
+          }
+        }}
+      >
+        <Box sx={{ height: 3, background: 'linear-gradient(90deg, #1D4ED8 0%, #10B981 100%)' }} />
+        <DialogTitle sx={{ pt: 2.8, pb: 1, fontFamily: FONT_SERIF, fontSize: '1.9rem', fontWeight: 400, color: INK, lineHeight: 1.1 }}>
           Submit Examination?
         </DialogTitle>
-        <DialogContent>
-          <Typography variant="body2" color="#475569" mb={2}>
+        <DialogContent sx={{ pt: '4px !important' }}>
+          <Typography sx={{ fontFamily: FONT_HI, fontSize: '0.86rem', color: INK_SECONDARY, mb: 2.2, lineHeight: 1.6 }}>
             क्या आप अपनी परीक्षा अंतिम रूप से जमा (Submit) करना चाहते हैं? जमा करने के बाद उत्तर बदले नहीं जा सकेंगे।
           </Typography>
-          <Box sx={{ p: 1.8, borderRadius: '12px', bgcolor: '#F8FAFC', border: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-around' }}>
-            <Box textAlign="center">
-              <Typography variant="h5" fontWeight={900} color="#059669">{answeredCount}</Typography>
-              <Typography variant="caption" color="#64748B" fontWeight={700}>Answered</Typography>
-            </Box>
-            <Divider orientation="vertical" flexItem />
-            <Box textAlign="center">
-              <Typography variant="h5" fontWeight={900} color="#DC2626">{Math.max(0, totalQ - answeredCount)}</Typography>
-              <Typography variant="caption" color="#64748B" fontWeight={700}>Remaining</Typography>
-            </Box>
+
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, 1fr)',
+              gap: 1.1
+            }}
+          >
+            {[
+              { label: 'Answered', val: stats.answered, bg: EMERALD_SOFT, color: '#065F46', border: '#A7F3D0' },
+              { label: 'Review', val: stats.marked, bg: VIOLET_SOFT, color: '#5B21B6', border: '#DDD6FE' },
+              { label: 'Remaining', val: stats.unattempted, bg: ROSE_SOFT, color: '#9F1239', border: '#FECDD3' }
+            ].map((s) => (
+              <Box
+                key={s.label}
+                sx={{
+                  py: 1.5,
+                  px: 1,
+                  borderRadius: '14px',
+                  bgcolor: s.bg,
+                  border: `1px solid ${s.border}`,
+                  textAlign: 'center'
+                }}
+              >
+                <Typography sx={{ fontFamily: FONT_MONO, fontSize: '1.45rem', fontWeight: 700, color: s.color, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
+                  {s.val}
+                </Typography>
+                <Typography sx={{ fontSize: '0.67rem', fontWeight: 700, color: s.color, mt: 0.4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  {s.label}
+                </Typography>
+              </Box>
+            ))}
           </Box>
         </DialogContent>
-        <DialogActions sx={{ p: 2, justifyContent: 'space-between' }}>
-          <Button onClick={() => setConfirmSubmitOpen(false)} sx={{ textTransform: 'none', fontWeight: 700, color: '#64748B' }}>
+        <DialogActions sx={{ px: 3, pb: 2.8, pt: 1.6, justifyContent: 'space-between', gap: 1.2 }}>
+          <Button
+            onClick={() => setConfirmSubmitOpen(false)}
+            sx={{
+              textTransform: 'none',
+              fontFamily: FONT_SANS,
+              fontWeight: 700,
+              color: INK_SECONDARY,
+              borderRadius: '11px',
+              px: 2.2,
+              py: 1,
+              '&:hover': { bgcolor: '#F3F6FB', color: INK }
+            }}
+          >
             Back to Exam
           </Button>
           <Button
             variant="contained"
             disabled={submittingExam}
             onClick={handleFinalSubmit}
-            sx={{ textTransform: 'none', fontWeight: 800, borderRadius: '10px', bgcolor: '#059669', '&:hover': { bgcolor: '#047857' } }}
+            startIcon={submittingExam ? <CircularProgress size={16} color="inherit" /> : <DoneAllRoundedIcon sx={{ fontSize: 18 }} />}
+            sx={{
+              textTransform: 'none',
+              fontFamily: FONT_SANS,
+              fontWeight: 700,
+              borderRadius: '11px',
+              px: 2.8,
+              py: 1,
+              bgcolor: EMERALD,
+              boxShadow: '0 10px 20px -8px rgba(5, 150, 105, 0.55)',
+              '&:hover': { bgcolor: '#047857' }
+            }}
           >
             {submittingExam ? 'Submitting...' : 'Yes, Submit Exam'}
           </Button>
