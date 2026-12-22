@@ -21,6 +21,11 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { openAdmissionFormPrintWindow } from '../utils/admissionFormGenerator';
+import {
+  FIXED_CENTER_NAME,
+  RELIGION_OPTIONS,
+  QUALIFICATION_OPTIONS
+} from '../utils/admissionOptions';
 import './Admission.css';
 
 function Admission() {
@@ -35,8 +40,9 @@ function Admission() {
     sex: 'Male',
     educationalQualification: '',
     contactNo: '',
+    parentPhone: '',
     aadhaarNumber: '',
-    centerName: 'NIICT Janghai',
+    centerName: FIXED_CENTER_NAME,
     permanentAddress: '',
     declarationAccepted: true,
     image: null
@@ -228,11 +234,12 @@ function Admission() {
         name: formData.candidateName,
         email: '',
         phone: formData.contactNo,
+        parentPhone: formData.parentPhone,
         course: formData.course,
         religion: formData.religion,
         sex: formData.sex,
         aadhaarNumber: formData.aadhaarNumber.replace(/\D/g, ''),
-        centerName: formData.centerName || 'NIICT Janghai',
+        centerName: FIXED_CENTER_NAME,
         dateOfBirth: formData.dateOfBirth,
         dateOfAdmission: formData.dateOfAdmission,
         address: formData.permanentAddress,
@@ -674,14 +681,24 @@ function Admission() {
                       <User size={16} />
                       Religion
                     </label>
-                    <input
-                      type="text"
-                      id="religion"
-                      name="religion"
-                      value={formData.religion}
-                      onChange={handleChange}
-                      placeholder="e.g., Hindu, Muslim, etc."
-                    />
+                    <div className="select-wrapper">
+                      <select
+                        id="religion"
+                        name="religion"
+                        value={formData.religion}
+                        onChange={handleChange}
+                      >
+                        <option value="">Select Religion</option>
+                        {RELIGION_OPTIONS.map((rel) => (
+                          <option key={rel} value={rel}>{rel}</option>
+                        ))}
+                      </select>
+                      <div className="select-arrow">
+                        <svg width="12" height="8" viewBox="0 0 12 8" fill="none">
+                          <path d="M1 1L6 6L11 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </div>
+                    </div>
                   </div>
 
                   <div className="form-group">
@@ -714,15 +731,25 @@ function Admission() {
                     <GraduationCap size={16} />
                     Educational Qualification *
                   </label>
-                  <input
-                    type="text"
-                    id="educationalQualification"
-                    name="educationalQualification"
-                    value={formData.educationalQualification}
-                    onChange={handleChange}
-                    className={errors.educationalQualification ? 'error' : ''}
-                    placeholder="e.g., 12th Pass, B.Tech, etc."
-                  />
+                  <div className="select-wrapper">
+                    <select
+                      id="educationalQualification"
+                      name="educationalQualification"
+                      value={formData.educationalQualification}
+                      onChange={handleChange}
+                      className={errors.educationalQualification ? 'error' : ''}
+                    >
+                      <option value="">Select Qualification</option>
+                      {QUALIFICATION_OPTIONS.map((qual) => (
+                        <option key={qual} value={qual}>{qual}</option>
+                      ))}
+                    </select>
+                    <div className="select-arrow">
+                      <svg width="12" height="8" viewBox="0 0 12 8" fill="none">
+                        <path d="M1 1L6 6L11 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </div>
+                  </div>
                   <AnimatePresence>
                     {errors.educationalQualification && (
                       <motion.span
@@ -746,33 +773,50 @@ function Admission() {
                   Contact Information
                 </h3>
 
-                <div className="form-group">
-                  <label htmlFor="contactNo">
-                    <Phone size={16} />
-                    Contact Number *
-                  </label>
-                  <input
-                    type="tel"
-                    id="contactNo"
-                    name="contactNo"
-                    value={formData.contactNo}
-                    onChange={handleChange}
-                    className={errors.contactNo ? 'error' : ''}
-                    placeholder="Enter your phone number"
-                  />
-                  <AnimatePresence>
-                    {errors.contactNo && (
-                      <motion.span
-                        className="error-message"
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                      >
-                        <AlertCircle size={14} />
-                        {errors.contactNo}
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label htmlFor="contactNo">
+                      <Phone size={16} />
+                      Student Mobile Number *
+                    </label>
+                    <input
+                      type="tel"
+                      id="contactNo"
+                      name="contactNo"
+                      value={formData.contactNo}
+                      onChange={handleChange}
+                      className={errors.contactNo ? 'error' : ''}
+                      placeholder="Student 10-digit mobile"
+                    />
+                    <AnimatePresence>
+                      {errors.contactNo && (
+                        <motion.span
+                          className="error-message"
+                          initial={{ opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -10 }}
+                        >
+                          <AlertCircle size={14} />
+                          {errors.contactNo}
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="parentPhone">
+                      <Phone size={16} />
+                      Parent Mobile Number
+                    </label>
+                    <input
+                      type="tel"
+                      id="parentPhone"
+                      name="parentPhone"
+                      value={formData.parentPhone}
+                      onChange={handleChange}
+                      placeholder="Parent 10-digit mobile"
+                    />
+                  </div>
                 </div>
 
                 <div className="form-row">
@@ -821,9 +865,9 @@ function Admission() {
                       type="text"
                       id="centerName"
                       name="centerName"
-                      value={formData.centerName}
-                      onChange={handleChange}
-                      placeholder="NIICT Janghai"
+                      value={FIXED_CENTER_NAME}
+                      disabled
+                      className="disabled"
                     />
                   </div>
                 </div>

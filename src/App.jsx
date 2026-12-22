@@ -50,8 +50,13 @@ function AppContent() {
   const location = useLocation();
   
   // Check if current route is a dashboard route
-  const isDashboardRoute = location.pathname.startsWith('/admin/') || 
+  const isDashboardRoute = location.pathname.startsWith('/admin/') ||
                            location.pathname.startsWith('/franchise-dashboard');
+  // Login pages open standalone — no site header/navbar/footer chrome
+  const isLoginRoute = ['/exam', '/admin-login', '/franchise-login'].some(
+    (p) => location.pathname === p || location.pathname.startsWith(`${p}/`)
+  );
+  const hideSiteChrome = isDashboardRoute || isLoginRoute;
   const isAdminRoute = location.pathname.startsWith('/admin/') && !location.pathname.startsWith('/admin/print');
 
   useEffect(() => {
@@ -106,11 +111,11 @@ function AppContent() {
 
   return (
     <div className="app">
-      {!isDashboardRoute && <TopBar />}
-      {!isDashboardRoute && <Navbar />}
+      {!hideSiteChrome && <TopBar />}
+      {!hideSiteChrome && <Navbar />}
       {isAdminRoute ? <AdminShell>{routesBlock}</AdminShell> : routesBlock}
       <ScrollToTop />
-      {!isDashboardRoute && <Footer />}
+      {!hideSiteChrome && <Footer />}
     </div>
   );
 }

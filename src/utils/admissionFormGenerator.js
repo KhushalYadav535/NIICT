@@ -79,9 +79,10 @@ export const normalizeAdmissionRecord = (rec = {}) => {
     sex: rec.sex || '',
     education: rec.education || rec.educationalQualification || '',
     phone: (rec.phone || rec.contactNo || '').replace(/\D/g, '').slice(-10),
+    parentPhone: (rec.parentPhone || '').replace(/\D/g, '').slice(-10),
     aadhaarNumber: (rec.aadhaarNumber || '').replace(/\D/g, '').slice(0, 12),
     photo: rec.image || rec.photo || '',
-    centerName: rec.centerName || 'NIICT Janghai',
+    centerName: rec.centerName || 'NIICT Computer Institute Janghai',
     admissionFee: rec.admissionFeeAmount ?? rec.admissionFeeTotal ?? rec.admissionFee?.total ?? rec.admissionFee ?? '',
     admissionMonth: derivedMonth
   };
@@ -460,10 +461,17 @@ export const generateAdmissionFormHtml = (record = {}, options = {}) => {
             ${renderBoxes(data.education, 6)}
           </div>
           <div class="inline-pair">
-            <span class="lbl-auto">Cont. No.</span>
+            <span class="lbl-auto">Student No.</span>
             ${renderBoxes(data.phone, 10)}
           </div>
         </div>
+
+        ${data.parentPhone ? `
+        <div class="field-row">
+          <span class="lbl">Parent Cont. No.</span>
+          ${renderBoxes(data.parentPhone, 10)}
+        </div>
+        ` : ''}
 
         <!-- Aadhaar No. -->
         <div class="field-row">

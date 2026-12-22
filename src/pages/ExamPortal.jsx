@@ -319,65 +319,153 @@ const ExamPortal = () => {
   // STAGE 1: STUDENT EXAM LOGIN (COMPACT SINGLE-VIEWPORT CARD)
   // ===================================================================
   if (stage === 'login') {
+    const fieldSx = {
+      animation: 'fadeInUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both',
+      '& .MuiInputBase-input': {
+        color: '#F8FAFC',
+        fontSize: '1.02rem',
+        fontWeight: 500,
+        letterSpacing: '0.01em',
+        paddingTop: '14px',
+        paddingBottom: '14px',
+        '&::placeholder': { color: 'rgba(148, 163, 184, 0.9)', opacity: 1, fontWeight: 400 }
+      },
+      '& .MuiInput-underline:before': { borderBottomColor: 'rgba(255, 255, 255, 0.22)', borderBottomWidth: '1px' },
+      '& .MuiInput-underline:hover:not(.Mui-disabled):before': { borderBottomColor: 'rgba(255, 255, 255, 0.5)' },
+      '& .MuiInput-underline:after': { borderBottomColor: '#F59E0B', borderBottomWidth: '2px' }
+    };
+
     return (
       <Box
         sx={{
-          minHeight: 'calc(100vh - 115px)',
-          background: 'linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 55%, #ECFDF5 100%)',
-          py: 2.5,
-          px: 2,
+          minHeight: '100vh',
+          position: 'relative',
+          overflow: 'hidden',
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center'
+          justifyContent: 'center',
+          px: 2,
+          py: 6,
+          background:
+            'radial-gradient(1000px 620px at 12% -10%, rgba(37, 99, 235, 0.32), transparent 60%), radial-gradient(820px 540px at 92% 112%, rgba(245, 158, 11, 0.20), transparent 55%), linear-gradient(160deg, #030816 0%, #07122E 55%, #030816 100%)'
         }}
       >
+        <Box
+          aria-hidden="true"
+          sx={{
+            position: 'absolute',
+            inset: 0,
+            backgroundImage:
+              'linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)',
+            backgroundSize: '52px 52px',
+            maskImage: 'radial-gradient(ellipse 70% 60% at 50% 45%, black 30%, transparent 75%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 70% 60% at 50% 45%, black 30%, transparent 75%)',
+            pointerEvents: 'none'
+          }}
+        />
+        <Box aria-hidden="true" sx={{ position: 'absolute', width: 440, height: 440, borderRadius: '50%', bgcolor: '#2563EB', opacity: 0.32, filter: 'blur(130px)', top: -160, left: -120, pointerEvents: 'none' }} />
+        <Box aria-hidden="true" sx={{ position: 'absolute', width: 360, height: 360, borderRadius: '50%', bgcolor: '#F59E0B', opacity: 0.2, filter: 'blur(120px)', bottom: -140, right: -90, pointerEvents: 'none' }} />
+        <Box aria-hidden="true" sx={{ position: 'absolute', width: 760, height: 760, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.07)', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', pointerEvents: 'none' }} />
+        <Box aria-hidden="true" sx={{ position: 'absolute', width: 540, height: 540, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.05)', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', pointerEvents: 'none' }} />
+
         <Paper
           elevation={0}
           sx={{
-            maxWidth: 400,
+            position: 'relative',
+            zIndex: 1,
+            maxWidth: 440,
             width: '100%',
-            borderRadius: '20px',
+            borderRadius: '32px',
             overflow: 'hidden',
-            border: '1px solid #CBD5E1',
-            boxShadow: '0 20px 45px -15px rgba(15, 23, 42, 0.16)',
-            backgroundColor: '#FFFFFF'
+            border: '1px solid rgba(255, 255, 255, 0.14)',
+            background: 'linear-gradient(165deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.035) 100%)',
+            backdropFilter: 'blur(22px) saturate(150%)',
+            WebkitBackdropFilter: 'blur(22px) saturate(150%)',
+            boxShadow: '0 40px 90px -20px rgba(0, 0, 0, 0.65)',
+            animation: 'fadeInUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) both'
           }}
         >
-          <Box
-            sx={{
-              background: 'linear-gradient(135deg, #0F2B6B 0%, #1E3A8A 65%, #1D4ED8 100%)',
-              color: '#FFFFFF',
-              px: 2.5,
-              py: 2.2,
-              textAlign: 'center'
-            }}
-          >
-            <Box
-              component="img"
-              src={niictLogo}
-              alt="NIICT Logo"
+          <Box sx={{ textAlign: 'center', pt: 5, px: 3, animation: 'fadeInUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both' }}>
+            <Box sx={{ position: 'relative', width: 124, height: 124, mx: 'auto' }}>
+              <Box
+                aria-hidden="true"
+                sx={{
+                  position: 'absolute',
+                  inset: -26,
+                  borderRadius: '50%',
+                  background: 'radial-gradient(circle, rgba(245,158,11,0.30) 0%, rgba(37,99,235,0.14) 45%, transparent 70%)',
+                  filter: 'blur(12px)'
+                }}
+              />
+              <Box
+                component="img"
+                src={niictLogo}
+                alt="NIICT"
+                sx={{
+                  position: 'relative',
+                  width: 124,
+                  height: 124,
+                  borderRadius: '30px',
+                  objectFit: 'cover',
+                  display: 'block',
+                  border: '1px solid rgba(255,255,255,0.28)',
+                  boxShadow: '0 28px 55px -14px rgba(0,0,0,0.6), 0 0 0 7px rgba(255,255,255,0.04)'
+                }}
+              />
+            </Box>
+            <Typography
               sx={{
-                width: 48,
-                height: 48,
-                borderRadius: '12px',
-                objectFit: 'cover',
+                mt: 2.8,
+                ml: '0.38em',
+                fontSize: '0.78rem',
+                fontWeight: 600,
+                letterSpacing: '0.38em',
+                textTransform: 'uppercase',
+                color: 'rgba(226, 232, 240, 0.85)'
+              }}
+            >
+              Exam Login
+            </Typography>
+            <Box
+              aria-hidden="true"
+              sx={{
+                width: 56,
+                height: 3,
+                borderRadius: '999px',
                 mx: 'auto',
-                mb: 0.9,
-                border: '2px solid rgba(255,255,255,0.65)',
-                boxShadow: '0 6px 14px rgba(0,0,0,0.2)'
+                mt: 2.4,
+                background: 'linear-gradient(90deg, transparent, #F59E0B, #2563EB, transparent)'
               }}
             />
-            <Typography variant="h6" fontWeight={800} sx={{ letterSpacing: '-0.01em', lineHeight: 1.2 }}>
-              Exam Sign In
-            </Typography>
-            <Typography variant="caption" sx={{ color: '#DBEAFE', display: 'block', mt: 0.25, fontWeight: 600 }}>
-              NIICT Computer Institute Janghai
-            </Typography>
           </Box>
 
-          <Box component="form" onSubmit={handleLogin} sx={{ p: 2.6, display: 'flex', flexDirection: 'column', gap: 1.75 }}>
+          <Box
+            component="form"
+            onSubmit={handleLogin}
+            sx={{
+              px: { xs: 3.2, sm: 4.5 },
+              pb: 4.5,
+              pt: 3,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 3.2
+            }}
+          >
             {authError && (
-              <Alert severity="error" sx={{ borderRadius: '10px', py: 0.3, fontSize: '0.8rem', fontWeight: 600 }}>
+              <Alert
+                severity="error"
+                sx={{
+                  borderRadius: '14px',
+                  py: 0.4,
+                  px: 1.5,
+                  fontSize: '0.82rem',
+                  fontWeight: 600,
+                  backgroundColor: 'rgba(220, 38, 38, 0.16)',
+                  color: '#FECACA',
+                  border: '1px solid rgba(248, 113, 113, 0.35)',
+                  '& .MuiAlert-icon': { color: '#FCA5A5' }
+                }}
+              >
                 {authError}
               </Alert>
             )}
@@ -385,51 +473,58 @@ const ExamPortal = () => {
             <TextField
               fullWidth
               required
-              size="small"
-              label="Email ID or Registration Number *"
-              placeholder="Enter Email ID or Registration No"
+              autoFocus
+              variant="standard"
+              placeholder="Registration Number"
               value={loginId}
               onChange={(e) => setLoginId(e.target.value)}
               autoComplete="username"
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <PersonOutlineIcon sx={{ fontSize: 19, color: '#64748B' }} />
-                  </InputAdornment>
-                )
+              slotProps={{
+                htmlInput: { 'aria-label': 'Registration Number' },
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <PersonOutlineIcon sx={{ fontSize: 20, color: '#94A3B8' }} />
+                    </InputAdornment>
+                  )
+                }
               }}
+              sx={{ ...fieldSx, animationDelay: '0.22s' }}
             />
 
             <TextField
               fullWidth
               required
-              size="small"
+              variant="standard"
               type={showPassword ? 'text' : 'password'}
-              label="Password *"
-              placeholder="Enter your password"
+              placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <LockOutlinedIcon sx={{ fontSize: 19, color: '#64748B' }} />
-                  </InputAdornment>
-                ),
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      size="small"
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      edge="end"
-                      sx={{ color: '#64748B' }}
-                    >
-                      {showPassword ? <VisibilityOffIcon fontSize="small" /> : <VisibilityIcon fontSize="small" />}
-                    </IconButton>
-                  </InputAdornment>
-                )
+              slotProps={{
+                htmlInput: { 'aria-label': 'Password' },
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <LockOutlinedIcon sx={{ fontSize: 20, color: '#94A3B8' }} />
+                    </InputAdornment>
+                  ),
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        size="small"
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        edge="end"
+                        sx={{ color: '#94A3B8', '&:hover': { color: '#FFFFFF', backgroundColor: 'rgba(255,255,255,0.08)' } }}
+                      >
+                        {showPassword ? <VisibilityOffIcon fontSize="small" /> : <VisibilityIcon fontSize="small" />}
+                      </IconButton>
+                    </InputAdornment>
+                  )
+                }
               }}
+              sx={{ ...fieldSx, animationDelay: '0.34s' }}
             />
 
             <Button
@@ -438,14 +533,40 @@ const ExamPortal = () => {
               disabled={authLoading}
               startIcon={authLoading ? <CircularProgress size={17} color="inherit" /> : <LoginIcon />}
               sx={{
-                mt: 0.4,
-                py: 1.15,
-                borderRadius: '11px',
+                mt: 0.6,
+                py: 1.55,
+                borderRadius: '999px',
+                overflow: 'hidden',
+                position: 'relative',
                 fontWeight: 800,
-                textTransform: 'none',
-                fontSize: '0.95rem',
-                background: 'linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%)',
-                boxShadow: '0 6px 18px rgba(37, 99, 235, 0.28)'
+                letterSpacing: '0.14em',
+                textTransform: 'uppercase',
+                fontSize: '0.88rem',
+                color: '#0F172A',
+                background: 'linear-gradient(135deg, #FBBF24 0%, #F59E0B 55%, #F97316 100%)',
+                boxShadow: '0 14px 34px -8px rgba(245, 158, 11, 0.55)',
+                animation: 'fadeInUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.46s both',
+                transition: 'transform 0.25s ease, box-shadow 0.25s ease',
+                '&:hover': {
+                  background: 'linear-gradient(135deg, #FBBF24 0%, #F59E0B 55%, #F97316 100%)',
+                  transform: 'translateY(-2px)',
+                  boxShadow: '0 20px 42px -8px rgba(245, 158, 11, 0.65)'
+                },
+                '&:active': { transform: 'translateY(0)' },
+                '&.Mui-disabled': { background: 'rgba(245, 158, 11, 0.45)', color: 'rgba(15, 23, 42, 0.55)' },
+                '&::after': {
+                  content: '""',
+                  position: 'absolute',
+                  top: 0,
+                  left: '-80%',
+                  width: '50%',
+                  height: '100%',
+                  background: 'linear-gradient(105deg, transparent, rgba(255,255,255,0.45), transparent)',
+                  transform: 'skewX(-20deg)',
+                  transition: 'left 0.6s ease',
+                  pointerEvents: 'none'
+                },
+                '&:hover::after': { left: '130%' }
               }}
             >
               {authLoading ? 'Signing in...' : 'Sign In'}
@@ -463,7 +584,7 @@ const ExamPortal = () => {
     return (
       <Box
         sx={{
-          minHeight: 'calc(100vh - 140px)',
+          minHeight: '100vh',
           background: 'linear-gradient(135deg, #ECFDF5 0%, #F8FAFC 60%, #EFF6FF 100%)',
           py: { xs: 4, md: 7 },
           px: 2,
@@ -594,7 +715,7 @@ const ExamPortal = () => {
     return (
       <Box
         sx={{
-          minHeight: 'calc(100vh - 115px)',
+          minHeight: '100vh',
           backgroundColor: '#F1F5F9',
           py: { xs: 2, md: 3 },
           px: 2

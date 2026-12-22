@@ -40,6 +40,13 @@ import niictLogo from '../../assets/logo.jpg';
 import { feeApi } from '../../utils/feeApi';
 import { formatINR } from '../../utils/feeReceiptGenerator';
 import { openAdmissionFormPrintWindow } from '../../utils/admissionFormGenerator';
+import {
+  FIXED_CENTER_NAME,
+  RELIGION_OPTIONS,
+  QUALIFICATION_OPTIONS,
+  BATCH_TIMING_OPTIONS,
+  buildDropdownOptions
+} from '../../utils/admissionOptions';
 
 const govtFieldSx = [
   adminTheme.inputSx,
@@ -129,9 +136,10 @@ const buildDefaultNewStudent = (defaultPlan, admDateIso, rollVal = '') => ({
   sex: 'Male',
   education: '',
   phone: '',
+  parentPhone: '',
   aadhaarNumber: '',
-  centerName: 'NIICT Janghai',
-  batchTiming: 'Morning (09:00 AM)',
+  centerName: FIXED_CENTER_NAME,
+  batchTiming: '09:00 AM - 10:00 AM',
   session: '2026-2027',
   photo: '',
   monthlyFeeAmount: defaultPlan?.monthlyFee || 500
@@ -940,13 +948,23 @@ const NewInvoiceModal = ({
                           sx={govtFieldSx}
                         />
                       </Box>
-                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 6' } }}>
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 3' } }}>
                         <TextField
                           fullWidth
                           size="small"
-                          label="Contact / Mobile Number *"
+                          label="Student Mobile No *"
                           value={newStudent.phone}
-                          onChange={(e) => setNewStudent((p) => ({ ...p, phone: e.target.value }))}
+                          onChange={(e) => setNewStudent((p) => ({ ...p, phone: e.target.value.replace(/\D/g, '').slice(0, 12) }))}
+                          sx={govtFieldSx}
+                        />
+                      </Box>
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 3' } }}>
+                        <TextField
+                          fullWidth
+                          size="small"
+                          label="Parent Mobile No"
+                          value={newStudent.parentPhone}
+                          onChange={(e) => setNewStudent((p) => ({ ...p, parentPhone: e.target.value.replace(/\D/g, '').slice(0, 12) }))}
                           sx={govtFieldSx}
                         />
                       </Box>
@@ -1015,15 +1033,19 @@ const NewInvoiceModal = ({
                         </FormControl>
                       </Box>
                       <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 3' } }}>
-                        <TextField
-                          fullWidth
-                          size="small"
-                          label="Religion"
-                          value={newStudent.religion}
-                          onChange={(e) => setNewStudent((p) => ({ ...p, religion: e.target.value }))}
-                          placeholder="Hindu / Muslim..."
-                          sx={govtFieldSx}
-                        />
+                        <FormControl fullWidth size="small" sx={govtFieldSx}>
+                          <InputLabel>Religion</InputLabel>
+                          <Select
+                            value={newStudent.religion}
+                            label="Religion"
+                            onChange={(e) => setNewStudent((p) => ({ ...p, religion: e.target.value }))}
+                          >
+                            <MenuItem value=""><em>Select Religion</em></MenuItem>
+                            {buildDropdownOptions(RELIGION_OPTIONS, newStudent.religion).map((r) => (
+                              <MenuItem key={r} value={r}>{r}</MenuItem>
+                            ))}
+                          </Select>
+                        </FormControl>
                       </Box>
                       <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 3' } }}>
                         <FormControl fullWidth size="small" sx={govtFieldSx}>
@@ -1041,15 +1063,19 @@ const NewInvoiceModal = ({
                       </Box>
 
                       <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 4' } }}>
-                        <TextField
-                          fullWidth
-                          size="small"
-                          label="Educational Qualification"
-                          value={newStudent.education}
-                          onChange={(e) => setNewStudent((p) => ({ ...p, education: e.target.value }))}
-                          placeholder="e.g. 12th, BA, B.Sc"
-                          sx={govtFieldSx}
-                        />
+                        <FormControl fullWidth size="small" sx={govtFieldSx}>
+                          <InputLabel>Educational Qualification</InputLabel>
+                          <Select
+                            value={newStudent.education}
+                            label="Educational Qualification"
+                            onChange={(e) => setNewStudent((p) => ({ ...p, education: e.target.value }))}
+                          >
+                            <MenuItem value=""><em>Select Qualification</em></MenuItem>
+                            {buildDropdownOptions(QUALIFICATION_OPTIONS, newStudent.education).map((q) => (
+                              <MenuItem key={q} value={q}>{q}</MenuItem>
+                            ))}
+                          </Select>
+                        </FormControl>
                       </Box>
                       <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 4' } }}>
                         <TextField
@@ -1066,22 +1092,27 @@ const NewInvoiceModal = ({
                         <TextField
                           fullWidth
                           size="small"
-                          label="Study Center Name"
-                          value={newStudent.centerName}
-                          onChange={(e) => setNewStudent((p) => ({ ...p, centerName: e.target.value }))}
+                          label="Study Center Name (Fixed)"
+                          value={FIXED_CENTER_NAME}
+                          disabled
+                          InputProps={{ readOnly: true }}
                           sx={govtFieldSx}
                         />
                       </Box>
 
                       <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 6' } }}>
-                        <TextField
-                          fullWidth
-                          size="small"
-                          label="Batch / Timing"
-                          value={newStudent.batchTiming}
-                          onChange={(e) => setNewStudent((p) => ({ ...p, batchTiming: e.target.value }))}
-                          sx={govtFieldSx}
-                        />
+                        <FormControl fullWidth size="small" sx={govtFieldSx}>
+                          <InputLabel>Batch / Timing</InputLabel>
+                          <Select
+                            value={newStudent.batchTiming}
+                            label="Batch / Timing"
+                            onChange={(e) => setNewStudent((p) => ({ ...p, batchTiming: e.target.value }))}
+                          >
+                            {buildDropdownOptions(BATCH_TIMING_OPTIONS, newStudent.batchTiming).map((b) => (
+                              <MenuItem key={b} value={b}>{b}</MenuItem>
+                            ))}
+                          </Select>
+                        </FormControl>
                       </Box>
                       <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 6' } }}>
                         <TextField
