@@ -46,6 +46,7 @@ const Navbar = () => {
       ]
     },
     { label: 'Results', path: '/results' },
+    { label: 'Exam', path: '/exam', badge: 'LIVE' },
   ];
 
   const isActive = (path) => location.pathname === path;

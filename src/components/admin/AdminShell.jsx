@@ -75,6 +75,7 @@ const SIDEBAR_GROUPS = [
   {
     title: 'ACADEMICS',
     items: [
+      { label: 'Online Exam Panel', path: '/admin/exams', matchPath: '/admin/exams', icon: <QuizIcon sx={{ fontSize: 18 }} /> },
       { label: 'Courses', path: '/admin/courses', matchPath: '/admin/courses', icon: <SchoolIcon sx={{ fontSize: 18 }} /> },
       { label: 'Course Fee Plans', path: '/admin/fees?view=courses', matchFeeView: 'courses', icon: <PaymentsIcon sx={{ fontSize: 18 }} /> },
       { label: 'Fee Reports', path: '/admin/fees?view=reports', matchFeeView: 'reports', icon: <AssessmentIcon sx={{ fontSize: 18 }} /> },

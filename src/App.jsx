@@ -32,7 +32,9 @@ import FlashcardManagement from './components/admin/FlashcardManagement';
 import PaperManagement from './components/admin/PaperManagement';
 import InterviewManagement from './components/admin/InterviewManagement';
 import FranchiseManagement from './components/admin/FranchiseManagement';
+import ExamManagement from './components/admin/ExamManagement';
 import TestManagement from './components/admin/TestManagement';
+import ExamPortal from './pages/ExamPortal';
 import ScheduleManagement from './components/admin/ScheduleManagement';
 import DoubtManagement from './components/admin/DoubtManagement';
 import FeeManagement from './components/admin/FeeManagement';
@@ -70,6 +72,7 @@ function AppContent() {
       <Route path="/admission" element={<Admission />} />
       <Route path="/competition" element={<CompetitionForm />} />
       <Route path="/results" element={<Results />} />
+      <Route path="/exam" element={<ExamPortal />} />
       <Route path="/admit-card" element={<AdmitCardLookup />} />
       <Route path="/testimonial" element={<Testimonial />} />
       <Route path="/student-portal" element={<StudentPortal />} />
@@ -92,6 +95,7 @@ function AppContent() {
       <Route path="/admin/papers" element={<ProtectedRoute><PaperManagement /></ProtectedRoute>} />
       <Route path="/admin/interview" element={<ProtectedRoute><InterviewManagement /></ProtectedRoute>} />
       <Route path="/admin/franchise" element={<ProtectedRoute><FranchiseManagement /></ProtectedRoute>} />
+      <Route path="/admin/exams" element={<ProtectedRoute><ExamManagement /></ProtectedRoute>} />
       <Route path="/admin/tests" element={<ProtectedRoute><TestManagement /></ProtectedRoute>} />
       <Route path="/admin/schedules" element={<ProtectedRoute><ScheduleManagement /></ProtectedRoute>} />
       <Route path="/admin/doubts" element={<ProtectedRoute><DoubtManagement /></ProtectedRoute>} />

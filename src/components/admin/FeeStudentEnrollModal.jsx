@@ -51,6 +51,11 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const YEARS = [2025, 2026, 2027, 2028];
 const ONLINE_CHANNELS = ['Online', 'UPI', 'Bank Transfer', 'Card', 'Cheque'];
 
+const formatDobPassword = (dobVal) => {
+  const m = String(dobVal || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}${m[2]}${m[1]}` : '';
+};
+
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
   (import.meta.env.MODE === 'production'
@@ -664,7 +669,13 @@ const FeeStudentEnrollModal = ({
         };
 
         const res = await feeApi.createStudent(payload);
-        onSuccess && onSuccess({ studentFee: res.studentFee, receipt: res.receipt, mode: 'create' });
+        onSuccess &&
+          onSuccess({
+            studentFee: res.studentFee,
+            receipt: res.receipt,
+            examCandidate: res.examCandidate,
+            mode: 'create'
+          });
       }
       stopWebcam();
       onClose();
@@ -801,7 +812,7 @@ const FeeStudentEnrollModal = ({
               />
               <Chip
                 size="small"
-                label={form.rollNumber ? `Roll: ${form.rollNumber}` : 'Roll No: Auto Generated'}
+                label={form.rollNumber ? `Reg No: ${form.rollNumber}` : 'Reg No: Auto 8-Digit'}
                 sx={{ fontWeight: 800, bgcolor: '#EFF6FF', color: '#1D4ED8', border: '1px solid #93C5FD' }}
               />
               <Chip
@@ -898,11 +909,11 @@ const FeeStudentEnrollModal = ({
                   sx={adminTheme.inputSx}
                   fullWidth
                   size="small"
-                  label="Roll Number (Auto if blank)"
+                  label="Reg / Roll No (Auto 8-Digit)"
                   value={form.rollNumber}
                   onChange={(e) => setForm({ ...form, rollNumber: e.target.value.toUpperCase() })}
                   disabled={isEdit}
-                  placeholder="e.g. 101 or Auto"
+                  placeholder="Auto 8-Digit (e.g. 20260001)"
                   InputProps={{
                     startAdornment: (
                       <InputAdornment position="start">
@@ -986,6 +997,11 @@ const FeeStudentEnrollModal = ({
                   InputLabelProps={{ shrink: true }}
                   value={form.dateOfBirth}
                   onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
+                  helperText={
+                    form.dateOfBirth
+                      ? `Exam Password: ${formatDobPassword(form.dateOfBirth)}`
+                      : 'Also used as Exam Password (DDMMYYYY)'
+                  }
                 />
                 <FormControl fullWidth size="small" sx={adminTheme.inputSx}>
                   <InputLabel>Sex</InputLabel>

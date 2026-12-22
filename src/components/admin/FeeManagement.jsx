@@ -117,6 +117,7 @@ const FeeManagement = () => {
   const [activeSection, setActiveSection] = useState('invoices');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [enrollSuccessMsg, setEnrollSuccessMsg] = useState('');
 
   // Data
   const [invoicesData, setInvoicesData] = useState({ invoices: [], kpis: null, distinctCourses: [], distinctMonths: [] });
@@ -794,6 +795,16 @@ const FeeManagement = () => {
   return (
     <Box sx={{ minHeight: '100vh', backgroundColor: '#F8FAFC', pb: 8 }}>
       <Container maxWidth="xl" sx={{ pt: 1.5 }}>
+        {enrollSuccessMsg && (
+          <Alert
+            severity="success"
+            onClose={() => setEnrollSuccessMsg('')}
+            sx={{ mb: 2, borderRadius: '12px', fontWeight: 600 }}
+          >
+            {enrollSuccessMsg}
+          </Alert>
+        )}
+
         {error && (
           <Alert
             severity="error"
@@ -2262,8 +2273,14 @@ const FeeManagement = () => {
         prefillAdmission={prefillAdmission}
         prefillEnquiry={prefillEnquiry}
         pendingEnquiries={pendingEnquiries}
-        onSuccess={async ({ studentFee, receipt }) => {
+        onSuccess={async ({ studentFee, receipt, examCandidate, mode }) => {
           await loadAllData();
+          if (mode === 'create' && studentFee) {
+            const examPass = examCandidate?.password || studentFee.rollNumber;
+            setEnrollSuccessMsg(
+              `Student Added! 8-Digit Reg/Roll No: ${studentFee.rollNumber} • Exam ID: ${examCandidate?.loginId || studentFee.rollNumber} • DOB Password: ${examPass} (Allow permission in Online Exam Panel before exam)`
+            );
+          }
           if (receipt) {
             setActiveReceipt(receipt);
             setActiveReceiptStudent(studentFee);
@@ -2278,8 +2295,14 @@ const FeeManagement = () => {
         studentFee={collectLegacyStudent}
         allStudents={students}
         preselectMonthIndex={collectLegacyMonthIdx}
-        onSuccess={async ({ studentFee, receipt }) => {
+        onSuccess={async ({ studentFee, receipt, examCandidate, mode }) => {
           await loadAllData();
+          if (mode === 'create' && studentFee) {
+            const examPass = examCandidate?.password || studentFee.rollNumber;
+            setEnrollSuccessMsg(
+              `Student Added! 8-Digit Reg/Roll No: ${studentFee.rollNumber} • Exam ID: ${examCandidate?.loginId || studentFee.rollNumber} • DOB Password: ${examPass} (Allow permission in Online Exam Panel before exam)`
+            );
+          }
           if (receipt) {
             setActiveReceipt(receipt);
             setActiveReceiptStudent(studentFee);
