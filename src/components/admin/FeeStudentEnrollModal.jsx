@@ -83,6 +83,7 @@ const FeeStudentEnrollModal = ({
   open,
   onClose,
   coursePlans = [],
+  catalogCourses = [],
   editStudent = null,
   prefillAdmission = null,
   prefillEnquiry = null,
@@ -479,16 +480,35 @@ const FeeStudentEnrollModal = ({
   const handleCourseSelect = (planId) => {
     const plan = coursePlans.find((p) => p._id === planId);
     if (!plan) return;
-    const admAmt = plan.admissionFee || 0;
-    const bkAmt = plan.bookFee || 0;
-    const monAmt = plan.monthlyFee || 0;
+    let admAmt = plan.admissionFee || 0;
+    let bkAmt = plan.bookFee || 0;
+    let monAmt = plan.monthlyFee || 0;
+    const dur = Math.max(1, Number(plan.durationMonths) || 3);
+
+    const matchedCourse =
+      catalogCourses.find((c) => plan.courseId && String(c._id) === String(plan.courseId)) ||
+      catalogCourses.find((c) => (c.title || '').trim().toLowerCase() === (plan.courseName || '').trim().toLowerCase());
+    const catalogPrice = matchedCourse
+      ? Number(String(matchedCourse.price || '').replace(/[^0-9.]/g, '')) || 0
+      : 0;
+
+    if (catalogPrice > 0 && admAmt + bkAmt + monAmt * dur !== catalogPrice) {
+      let rem = catalogPrice - admAmt - bkAmt;
+      if (rem < 0) {
+        admAmt = Math.round(catalogPrice * 0.2);
+        bkAmt = Math.round(catalogPrice * 0.15);
+        rem = Math.max(0, catalogPrice - admAmt - bkAmt);
+      }
+      monAmt = Math.floor(rem / dur);
+      admAmt += Math.max(0, rem - monAmt * dur);
+    }
 
     setForm((prev) => ({
       ...prev,
       coursePlanId: plan._id,
       courseName: plan.courseName,
       shortCode: plan.shortCode || '',
-      durationMonths: plan.durationMonths || 3,
+      durationMonths: dur,
       admissionFeeTotal: admAmt,
       bookFeeTotal: bkAmt,
       monthlyFeeAmount: monAmt

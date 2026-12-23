@@ -64,14 +64,13 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import CakeIcon from '@mui/icons-material/Cake';
 
 import adminTheme from './adminTheme';
-import { feeApi } from '../../utils/feeApi';
+import { API_BASE_URL, feeApi } from '../../utils/feeApi';
 import {
   formatINR,
   openMultiFeeReceiptsPrintWindow,
   downloadMultiFeeReceiptsPdf,
   buildWhatsAppSummaryText
 } from '../../utils/feeReceiptGenerator';
-import { openAdmissionFormPrintWindow } from '../../utils/admissionFormGenerator';
 import { isBirthdayToday, buildBirthdayWhatsAppUrl, normalizeBirthdayRecord } from '../../utils/studentBirthdayUtils';
 import StudentBirthdayBanner from './StudentBirthdayBanner';
 import NewInvoiceModal from './NewInvoiceModal';
@@ -93,6 +92,74 @@ const formatDueShort = (dtVal) => {
   const dd = String(d.getDate()).padStart(2, '0');
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   return `${dd}/${mm}`;
+};
+
+const parseCoursePrice = (course) => {
+  if (!course) return 0;
+  const explicitTotal =
+    (Number(course.admissionFee) || 0) +
+    (Number(course.bookFee) || 0) +
+    (Number(course.monthlyFee) || 0) * Math.max(1, Number(course.durationMonths) || 1);
+  const priceNum = Number(String(course.price || '').replace(/[^0-9.]/g, '')) || 0;
+  return priceNum > 0 ? priceNum : explicitTotal;
+};
+
+const extractCourseShort = (title = '') => {
+  const raw = String(title || '').trim();
+  if (!raw) return '';
+  const paren = raw.match(/\(([^)]+)\)/);
+  if (paren && paren[1].length <= 12) return paren[1].trim().toUpperCase();
+  const parenIdx = raw.indexOf('(');
+  if (parenIdx > 0) return raw.slice(0, parenIdx).trim().toUpperCase();
+  const dashIdx = raw.indexOf(' - ');
+  if (dashIdx > 0) return raw.slice(0, dashIdx).trim().toUpperCase();
+  return raw.toUpperCase();
+};
+
+const resolveCourseTotalFee = (student, catalogCourses = [], coursePlans = []) => {
+  const sShort = getShortCourseName(student).toUpperCase();
+  const sName = String(student?.courseName || '').trim().toLowerCase();
+
+  const linkedPlan =
+    coursePlans.find((p) => student?.coursePlanId && String(p._id) === String(student.coursePlanId)) ||
+    coursePlans.find((p) => (p.courseName || '').trim().toLowerCase() === sName) ||
+    coursePlans.find((p) => (p.shortCode || '').trim().toUpperCase() === sShort);
+
+  const matchedCourse =
+    catalogCourses.find((c) => linkedPlan?.courseId && String(c._id) === String(linkedPlan.courseId)) ||
+    catalogCourses.find((c) => (c.title || '').trim().toLowerCase() === sName) ||
+    catalogCourses.find((c) => {
+      const title = String(c.title || '').trim();
+      if (!title) return false;
+      const firstToken = title.split(/[\s(-]/)[0].trim().toUpperCase();
+      return firstToken === sShort || extractCourseShort(title) === sShort;
+    });
+
+  const catalogPrice = parseCoursePrice(matchedCourse);
+  if (catalogPrice > 0) return catalogPrice;
+
+  if (linkedPlan) {
+    const planTotal =
+      (Number(linkedPlan.admissionFee) || 0) +
+      (Number(linkedPlan.bookFee) || 0) +
+      (Number(linkedPlan.monthlyFee) || 0) * Math.max(1, Number(linkedPlan.durationMonths) || 1);
+    if (planTotal > 0) return planTotal;
+  }
+
+  return Number(student?.totalCourseFee) || 0;
+};
+
+const getShortCourseName = (student) => {
+  if (student?.shortCode && String(student.shortCode).trim()) {
+    return String(student.shortCode).trim();
+  }
+  const raw = String(student?.courseName || '').trim();
+  if (!raw) return '—';
+  const parenIdx = raw.indexOf('(');
+  if (parenIdx > 0) return raw.slice(0, parenIdx).trim();
+  const dashIdx = raw.indexOf(' - ');
+  if (dashIdx > 0) return raw.slice(0, dashIdx).trim();
+  return raw;
 };
 
 const getStatusPillStyle = (effectiveStatus) => {
@@ -123,6 +190,7 @@ const FeeManagement = () => {
   const [invoicesData, setInvoicesData] = useState({ invoices: [], kpis: null, distinctCourses: [], distinctMonths: [] });
   const [summary, setSummary] = useState(null);
   const [coursePlans, setCoursePlans] = useState([]);
+  const [catalogCourses, setCatalogCourses] = useState([]);
   const [students, setStudents] = useState([]);
   const [receipts, setReceipts] = useState([]);
   const [unlinkedAdmissions, setUnlinkedAdmissions] = useState([]);
@@ -214,10 +282,11 @@ const FeeManagement = () => {
         feeApi.getStudents(),
         feeApi.getReceipts(),
         feeApi.getUnlinkedAdmissions(),
-        feeApi.getEnquiries({ status: 'pending' })
+        feeApi.getEnquiries({ status: 'pending' }),
+        fetch(`${API_BASE_URL}/api/courses`).then((r) => (r.ok ? r.json() : []))
       ]);
 
-      const [invRes, sumRes, plansRes, stuRes, rcpRes, unlinkedRes, enqRes] = results;
+      const [invRes, sumRes, plansRes, stuRes, rcpRes, unlinkedRes, enqRes, catalogRes] = results;
 
       if (invRes.status === 'fulfilled') {
         const invResp = invRes.value;
@@ -232,6 +301,7 @@ const FeeManagement = () => {
       }
       if (sumRes.status === 'fulfilled') setSummary(sumRes.value);
       if (plansRes.status === 'fulfilled') setCoursePlans(Array.isArray(plansRes.value) ? plansRes.value : []);
+      if (catalogRes.status === 'fulfilled') setCatalogCourses(Array.isArray(catalogRes.value) ? catalogRes.value : []);
       if (stuRes.status === 'fulfilled') setStudents(Array.isArray(stuRes.value) ? stuRes.value : []);
       if (rcpRes.status === 'fulfilled') {
         const rList = Array.isArray(rcpRes.value) ? rcpRes.value : [];
@@ -1575,13 +1645,19 @@ const FeeManagement = () => {
                       <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Roll No</TableCell>
                       <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Student &amp; Father</TableCell>
                       <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Course &amp; Batch</TableCell>
-                      <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Total Paid</TableCell>
-                      <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Pending Due</TableCell>
+                      <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Total Fees</TableCell>
+                      <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Received Fees</TableCell>
+                      <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Pending Fees</TableCell>
                       <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Actions</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {paginatedStudents.map((s) => (
+                    {paginatedStudents.map((s) => {
+                      const resolvedTotalFees = resolveCourseTotalFee(s, catalogCourses, coursePlans);
+                      const netTotalFees = Math.max(0, resolvedTotalFees - (Number(s.totalDiscount) || 0));
+                      const receivedFees = Number(s.totalPaid) || 0;
+                      const pendingFees = Math.max(0, netTotalFees - receivedFees);
+                      return (
                       <TableRow key={s._id} hover>
                         <TableCell>
                           <Chip size="small" label={s.rollNumber} sx={{ fontWeight: 800, backgroundColor: '#EFF6FF', color: '#1D4ED8' }} />
@@ -1656,12 +1732,17 @@ const FeeManagement = () => {
                           </Box>
                         </TableCell>
                         <TableCell>
-                          <Typography variant="body2" fontWeight={600}>{s.courseName}</Typography>
+                          <Typography variant="body2" fontWeight={700} color="#0F172A">{getShortCourseName(s)}</Typography>
                           <Typography variant="caption" color="#64748B">{s.batchTiming || 'Regular'}</Typography>
                         </TableCell>
-                        <TableCell align="right" sx={{ fontWeight: 800, color: '#059669' }}>{formatINR(s.totalPaid || 0)}</TableCell>
-                        <TableCell align="right" sx={{ fontWeight: 800, color: (s.liveInvoiceDue || 0) > 0 ? '#DC2626' : '#64748B' }}>
-                          {formatINR(s.liveInvoiceDue || 0)}
+                        <TableCell align="right" sx={{ fontWeight: 800, color: '#0F172A', whiteSpace: 'nowrap' }}>
+                          {formatINR(netTotalFees)}
+                        </TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 800, color: '#059669', whiteSpace: 'nowrap' }}>
+                          {formatINR(receivedFees)}
+                        </TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 800, color: pendingFees > 0 ? '#DC2626' : '#64748B', whiteSpace: 'nowrap' }}>
+                          {formatINR(pendingFees)}
                         </TableCell>
                         <TableCell align="right">
                           <Box display="flex" gap={1} justifyContent="flex-end">
@@ -1676,14 +1757,6 @@ const FeeManagement = () => {
                                 Collect Due
                               </Button>
                             )}
-                            <Button size="small" variant="contained" startIcon={<AddIcon />} onClick={() => openNewInvoiceModal(s, '')} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px', backgroundColor: '#2563EB' }}>
-                              + Invoice
-                            </Button>
-                            <Tooltip title="Print Official NIICT Admission Form (A4)">
-                              <Button size="small" variant="outlined" startIcon={<PrintIcon />} onClick={() => openAdmissionFormPrintWindow(s)} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px' }}>
-                                Form
-                              </Button>
-                            </Tooltip>
                             <Button size="small" variant="outlined" onClick={() => { setLedgerStudentId(s._id); setLedgerModalOpen(true); }} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px' }}>
                               Ledger
                             </Button>
@@ -1696,7 +1769,8 @@ const FeeManagement = () => {
                           </Box>
                         </TableCell>
                       </TableRow>
-                    ))}
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </TableContainer>
@@ -2269,6 +2343,7 @@ const FeeManagement = () => {
           setPrefillEnquiry(null);
         }}
         coursePlans={coursePlans}
+        catalogCourses={catalogCourses}
         editStudent={editStudent}
         prefillAdmission={prefillAdmission}
         prefillEnquiry={prefillEnquiry}
