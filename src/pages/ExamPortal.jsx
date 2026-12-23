@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import {
   Box,
   Paper,
@@ -20,10 +19,10 @@ import {
   IconButton,
   InputAdornment
 } from '@mui/material';
-import LoginRoundedIcon from '@mui/icons-material/LoginRounded';
-import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
-import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
+import LoginIcon from '@mui/icons-material/Login';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import ScheduleRoundedIcon from '@mui/icons-material/ScheduleRounded';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
@@ -40,10 +39,8 @@ import TranslateRoundedIcon from '@mui/icons-material/TranslateRounded';
 import DoneAllRoundedIcon from '@mui/icons-material/DoneAllRounded';
 import BackspaceOutlinedIcon from '@mui/icons-material/BackspaceOutlined';
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
-import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import KeyboardOutlinedIcon from '@mui/icons-material/KeyboardOutlined';
-import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import TaskAltRoundedIcon from '@mui/icons-material/TaskAltRounded';
 import niictLogo from '../assets/logo.jpg';
 import { examApi } from '../utils/examApi';
@@ -590,504 +587,264 @@ const ExamPortal = () => {
 
   const isManagerReady = Boolean(paper && candidate?.permissionGranted && paperMeta?.isManagerApproved !== false);
 
-  // Shared airy light-theme input styling
-  const lightInputSx = {
-    '& .MuiOutlinedInput-root': {
-      borderRadius: '14px',
-      backgroundColor: '#F8FAFD',
-      fontFamily: FONT_SANS,
-      fontSize: '0.96rem',
-      fontWeight: 500,
-      color: INK,
-      boxShadow: 'none',
-      transition: 'all 0.2s cubic-bezier(0.22, 1, 0.36, 1)',
-      '& fieldset': {
-        borderColor: '#DDE4F0',
-        borderWidth: '1.25px'
-      },
-      '&:hover:not(.Mui-focused)': {
-        backgroundColor: '#FFFFFF',
-        '& fieldset': { borderColor: '#B8C4D9' }
-      },
-      '&.Mui-focused': {
-        backgroundColor: '#FFFFFF',
-        boxShadow: '0 0 0 4px rgba(29, 78, 216, 0.10), 0 4px 12px -4px rgba(29, 78, 216, 0.14)',
-        '& fieldset': { borderColor: COBALT, borderWidth: '1.75px' }
-      }
-    },
-    '& .MuiOutlinedInput-input': {
-      py: 1.65,
-      color: INK,
-      '&::placeholder': { color: '#94A3B8', opacity: 1, fontWeight: 400 }
-    }
-  };
-
   // ===================================================================
-  // STAGE 1: ARCHITECTURAL LIGHT-THEME EXAM SIGN IN
+  // STAGE 1: STUDENT EXAM LOGIN (COMPACT SINGLE-VIEWPORT CARD)
   // ===================================================================
   if (stage === 'login') {
+    const fieldSx = {
+      animation: 'fadeInUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both',
+      '& .MuiInputBase-input': {
+        color: '#F8FAFC',
+        fontSize: '1.02rem',
+        fontWeight: 500,
+        letterSpacing: '0.01em',
+        paddingTop: '14px',
+        paddingBottom: '14px',
+        '&::placeholder': { color: 'rgba(148, 163, 184, 0.9)', opacity: 1, fontWeight: 400 }
+      },
+      '& .MuiInput-underline:before': { borderBottomColor: 'rgba(255, 255, 255, 0.22)', borderBottomWidth: '1px' },
+      '& .MuiInput-underline:hover:not(.Mui-disabled):before': { borderBottomColor: 'rgba(255, 255, 255, 0.5)' },
+      '& .MuiInput-underline:after': { borderBottomColor: '#F59E0B', borderBottomWidth: '2px' }
+    };
+
     return (
       <Box
-        className="ep-root ep-architect-bg"
         sx={{
-          minHeight: '100dvh',
+          minHeight: '100vh',
           position: 'relative',
-          overflowX: 'hidden',
-          overflowY: 'auto',
+          overflow: 'hidden',
           display: 'flex',
-          flexDirection: 'column',
-          px: { xs: 2, sm: 3, md: 4 },
-          py: { xs: 2.5, sm: 3.5 }
+          alignItems: 'center',
+          justifyContent: 'center',
+          px: 2,
+          py: 6,
+          background:
+            'radial-gradient(1000px 620px at 12% -10%, rgba(37, 99, 235, 0.32), transparent 60%), radial-gradient(820px 540px at 92% 112%, rgba(245, 158, 11, 0.20), transparent 55%), linear-gradient(160deg, #030816 0%, #07122E 55%, #030816 100%)'
         }}
       >
-        <ExamStyles />
-        <Box aria-hidden="true" className="ep-grid-layer" sx={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0 }} />
-
-        {/* Subtle geometric compass rings */}
         <Box
           aria-hidden="true"
           sx={{
-            position: 'fixed',
-            width: { xs: 420, md: 760 },
-            height: { xs: 420, md: 760 },
-            borderRadius: '50%',
-            border: '1px solid rgba(15, 23, 42, 0.055)',
-            left: '50%',
-            top: '50%',
-            transform: 'translate(-50%, -50%)',
-            pointerEvents: 'none',
-            zIndex: 0
+            position: 'absolute',
+            inset: 0,
+            backgroundImage:
+              'linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)',
+            backgroundSize: '52px 52px',
+            maskImage: 'radial-gradient(ellipse 70% 60% at 50% 45%, black 30%, transparent 75%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 70% 60% at 50% 45%, black 30%, transparent 75%)',
+            pointerEvents: 'none'
           }}
         />
-        <Box
-          aria-hidden="true"
-          sx={{
-            position: 'fixed',
-            width: { xs: 280, md: 520 },
-            height: { xs: 280, md: 520 },
-            borderRadius: '50%',
-            border: '1px dashed rgba(29, 78, 216, 0.11)',
-            left: '50%',
-            top: '50%',
-            transform: 'translate(-50%, -50%)',
-            pointerEvents: 'none',
-            zIndex: 0
-          }}
-        />
+        <Box aria-hidden="true" sx={{ position: 'absolute', width: 440, height: 440, borderRadius: '50%', bgcolor: '#2563EB', opacity: 0.32, filter: 'blur(130px)', top: -160, left: -120, pointerEvents: 'none' }} />
+        <Box aria-hidden="true" sx={{ position: 'absolute', width: 360, height: 360, borderRadius: '50%', bgcolor: '#F59E0B', opacity: 0.2, filter: 'blur(120px)', bottom: -140, right: -90, pointerEvents: 'none' }} />
+        <Box aria-hidden="true" sx={{ position: 'absolute', width: 760, height: 760, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.07)', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', pointerEvents: 'none' }} />
+        <Box aria-hidden="true" sx={{ position: 'absolute', width: 540, height: 540, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.05)', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', pointerEvents: 'none' }} />
 
-        {/* Minimal top bar */}
-        <Box
-          sx={{
-            position: 'relative',
-            zIndex: 2,
-            maxWidth: 1120,
-            width: '100%',
-            mx: 'auto',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            mb: { xs: 2, md: 0 }
-          }}
-        >
-          <Box
-            component={Link}
-            to="/"
-            sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 0.7,
-              px: 1.5,
-              py: 0.75,
-              borderRadius: '999px',
-              bgcolor: 'rgba(255,255,255,0.8)',
-              border: `1px solid ${HAIRLINE}`,
-              backdropFilter: 'blur(12px)',
-              color: INK_SECONDARY,
-              textDecoration: 'none',
-              fontSize: '0.8rem',
-              fontWeight: 600,
-              transition: 'all 0.2s ease',
-              '&:hover': {
-                color: INK,
-                bgcolor: '#FFFFFF',
-                borderColor: '#CBD5E1',
-                transform: 'translateX(-2px)'
-              }
-            }}
-          >
-            <ArrowBackRoundedIcon sx={{ fontSize: 16 }} />
-            Back to Institute
-          </Box>
-
-          <Box
-            sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 0.85,
-              px: 1.5,
-              py: 0.7,
-              borderRadius: '999px',
-              bgcolor: 'rgba(255,255,255,0.8)',
-              border: `1px solid ${HAIRLINE}`,
-              backdropFilter: 'blur(12px)'
-            }}
-          >
-            <Box
-              sx={{
-                width: 7,
-                height: 7,
-                borderRadius: '50%',
-                bgcolor: EMERALD,
-                animation: 'epLiveDot 2.2s ease-in-out infinite'
-              }}
-            />
-            <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.68rem', fontWeight: 600, letterSpacing: '0.08em', color: '#065F46', textTransform: 'uppercase' }}>
-              Proctored Session
-            </Typography>
-          </Box>
-        </Box>
-
-        {/* Main centered split gallery composition */}
-        <Box
+        <Paper
+          elevation={0}
           sx={{
             position: 'relative',
             zIndex: 1,
-            maxWidth: 1080,
+            maxWidth: 440,
             width: '100%',
-            mx: 'auto',
-            my: 'auto',
-            py: { xs: 1, md: 3 },
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', lg: '1.12fr 0.88fr' },
-            gap: { xs: 3, lg: 6 },
-            alignItems: 'center'
+            borderRadius: '32px',
+            overflow: 'hidden',
+            border: '1px solid rgba(255, 255, 255, 0.14)',
+            background: 'linear-gradient(165deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.035) 100%)',
+            backdropFilter: 'blur(22px) saturate(150%)',
+            WebkitBackdropFilter: 'blur(22px) saturate(150%)',
+            boxShadow: '0 40px 90px -20px rgba(0, 0, 0, 0.65)',
+            animation: 'fadeInUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) both'
           }}
         >
-          {/* Left Editorial Showcase (desktop) */}
-          <Box sx={{ display: { xs: 'none', lg: 'block' }, animation: 'epRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both' }}>
-            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
+          <Box sx={{ textAlign: 'center', pt: 5, px: 3, animation: 'fadeInUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both' }}>
+            <Box sx={{ position: 'relative', width: 124, height: 124, mx: 'auto' }}>
+              <Box
+                aria-hidden="true"
+                sx={{
+                  position: 'absolute',
+                  inset: -26,
+                  borderRadius: '50%',
+                  background: 'radial-gradient(circle, rgba(245,158,11,0.30) 0%, rgba(37,99,235,0.14) 45%, transparent 70%)',
+                  filter: 'blur(12px)'
+                }}
+              />
               <Box
                 component="img"
                 src={niictLogo}
                 alt="NIICT"
                 sx={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: '13px',
+                  position: 'relative',
+                  width: 124,
+                  height: 124,
+                  borderRadius: '30px',
                   objectFit: 'cover',
-                  border: `1px solid ${HAIRLINE}`,
-                  boxShadow: '0 6px 18px -6px rgba(11,18,32,0.18)'
+                  display: 'block',
+                  border: '1px solid rgba(255,255,255,0.28)',
+                  boxShadow: '0 28px 55px -14px rgba(0,0,0,0.6), 0 0 0 7px rgba(255,255,255,0.04)'
                 }}
               />
-              <Box>
-                <Typography sx={{ fontFamily: FONT_SANS, fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: COBALT }}>
-                  NIICT Computer Institute
-                </Typography>
-                <Typography sx={{ fontSize: '0.78rem', fontWeight: 500, color: INK_MUTED }}>
-                  Janghai &bull; Official Examination Hall
-                </Typography>
-              </Box>
             </Box>
-
-            <Typography
-              component="h1"
-              sx={{
-                fontFamily: FONT_SERIF,
-                fontSize: 'clamp(3.3rem, 5vw, 4.65rem)',
-                fontWeight: 400,
-                lineHeight: 0.98,
-                letterSpacing: '-0.025em',
-                color: INK,
-                mb: 2.2
-              }}
-            >
-              Calm focus,
-              <Box component="span" sx={{ display: 'block', fontStyle: 'italic', color: COBALT }}>
-                precision testing.
-              </Box>
-            </Typography>
-
             <Typography
               sx={{
-                fontFamily: FONT_HI,
-                fontSize: '1rem',
-                lineHeight: 1.7,
-                color: INK_SECONDARY,
-                maxWidth: 460,
-                mb: 4
+                mt: 2.8,
+                ml: '0.38em',
+                fontSize: '0.78rem',
+                fontWeight: 600,
+                letterSpacing: '0.38em',
+                textTransform: 'uppercase',
+                color: 'rgba(226, 232, 240, 0.85)'
               }}
             >
-              Sign in with your allotted Registration Number and Password to verify your admit card and begin your bilingual examination.
-              <Box component="span" sx={{ display: 'block', mt: 0.6, fontSize: '0.92rem', color: INK_MUTED }}>
-                अपना पंजीकरण नंबर और पासवर्ड दर्ज कर परीक्षा कक्ष में प्रवेश करें।
-              </Box>
+              Exam Login
             </Typography>
-
-            {/* Minimal 3-step horizontal hairline flow */}
-            <Box
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                borderTop: `1px solid ${HAIRLINE}`,
-                borderBottom: `1px solid ${HAIRLINE}`,
-                py: 2.4,
-                gap: 2.5,
-                maxWidth: 500
-              }}
-            >
-              {[
-                { num: '01', title: 'Verify Identity', sub: 'Photo & details' },
-                { num: '02', title: 'Center Unlock', sub: 'Manager approval' },
-                { num: '03', title: 'Begin Paper', sub: 'Bilingual timer' }
-              ].map((step) => (
-                <Box key={step.num}>
-                  <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.7rem', fontWeight: 700, color: COBALT, mb: 0.5 }}>
-                    {step.num}
-                  </Typography>
-                  <Typography sx={{ fontSize: '0.86rem', fontWeight: 700, color: INK, lineHeight: 1.3 }}>
-                    {step.title}
-                  </Typography>
-                  <Typography sx={{ fontSize: '0.74rem', color: INK_MUTED, mt: 0.25 }}>
-                    {step.sub}
-                  </Typography>
-                </Box>
-              ))}
-            </Box>
-          </Box>
-
-          {/* Right Cotton-White Sign In Card */}
-          <Paper
-            elevation={0}
-            sx={{
-              width: '100%',
-              maxWidth: 450,
-              mx: 'auto',
-              borderRadius: '28px',
-              bgcolor: '#FFFFFF',
-              border: `1px solid ${HAIRLINE}`,
-              boxShadow: PAPER_SHADOW,
-              overflow: 'hidden',
-              position: 'relative',
-              animation: 'epRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both'
-            }}
-          >
-            {/* Refined gold-cobalt top rule */}
             <Box
               aria-hidden="true"
               sx={{
+                width: 56,
                 height: 3,
-                background: 'linear-gradient(90deg, #1D4ED8 0%, #3B82F6 55%, #F59E0B 100%)'
+                borderRadius: '999px',
+                mx: 'auto',
+                mt: 2.4,
+                background: 'linear-gradient(90deg, transparent, #F59E0B, #2563EB, transparent)'
               }}
             />
+          </Box>
 
-            <Box sx={{ p: { xs: 3.2, sm: 4.4 } }}>
-              {/* Mobile crest */}
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.6, mb: 3 }}>
-                <Box sx={{ position: 'relative', width: 52, height: 52, flexShrink: 0 }}>
-                  <Box
-                    component="img"
-                    src={niictLogo}
-                    alt="NIICT"
-                    sx={{
-                      width: 52,
-                      height: 52,
-                      borderRadius: '15px',
-                      objectFit: 'cover',
-                      border: `1px solid ${HAIRLINE}`,
-                      boxShadow: '0 8px 20px -8px rgba(11,18,32,0.2)'
-                    }}
-                  />
-                </Box>
-                <Box>
-                  <Typography
-                    sx={{
-                      fontFamily: FONT_MONO,
-                      fontSize: '0.67rem',
-                      fontWeight: 700,
-                      letterSpacing: '0.16em',
-                      textTransform: 'uppercase',
-                      color: COBALT
-                    }}
-                  >
-                    Candidate Access
-                  </Typography>
-                  <Typography
-                    sx={{
-                      fontFamily: FONT_SERIF,
-                      fontSize: '2rem',
-                      lineHeight: 1.05,
-                      color: INK,
-                      mt: 0.2
-                    }}
-                  >
-                    Exam Sign In
-                  </Typography>
-                </Box>
-              </Box>
+          <Box
+            component="form"
+            onSubmit={handleLogin}
+            sx={{
+              px: { xs: 3.2, sm: 4.5 },
+              pb: 4.5,
+              pt: 3,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 3.2
+            }}
+          >
+            {authError && (
+              <Alert
+                severity="error"
+                sx={{
+                  borderRadius: '14px',
+                  py: 0.4,
+                  px: 1.5,
+                  fontSize: '0.82rem',
+                  fontWeight: 600,
+                  backgroundColor: 'rgba(220, 38, 38, 0.16)',
+                  color: '#FECACA',
+                  border: '1px solid rgba(248, 113, 113, 0.35)',
+                  '& .MuiAlert-icon': { color: '#FCA5A5' }
+                }}
+              >
+                {authError}
+              </Alert>
+            )}
 
-              <Box component="form" onSubmit={handleLogin} sx={{ display: 'flex', flexDirection: 'column', gap: 2.3 }}>
-                {authError && (
-                  <Alert
-                    severity="error"
-                    sx={{
-                      borderRadius: '14px',
-                      py: 0.5,
-                      fontSize: '0.82rem',
-                      fontWeight: 600,
-                      bgcolor: ROSE_SOFT,
-                      color: '#9F1239',
-                      border: '1px solid #FECDD3',
-                      '& .MuiAlert-icon': { color: ROSE }
-                    }}
-                  >
-                    {authError}
-                  </Alert>
-                )}
+            <TextField
+              fullWidth
+              required
+              autoFocus
+              variant="standard"
+              placeholder="Registration Number"
+              value={loginId}
+              onChange={(e) => setLoginId(e.target.value)}
+              autoComplete="username"
+              slotProps={{
+                htmlInput: { 'aria-label': 'Registration Number' },
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <PersonOutlineIcon sx={{ fontSize: 20, color: '#94A3B8' }} />
+                    </InputAdornment>
+                  )
+                }
+              }}
+              sx={{ ...fieldSx, animationDelay: '0.22s' }}
+            />
 
-                <Box>
-                  <Typography
-                    component="label"
-                    htmlFor="exam-login-id"
-                    sx={{
-                      display: 'block',
-                      fontSize: '0.76rem',
-                      fontWeight: 700,
-                      color: '#334155',
-                      letterSpacing: '0.02em',
-                      mb: 0.85
-                    }}
-                  >
-                    Registration Number / पंजीकरण संख्या
-                  </Typography>
-                  <TextField
-                    id="exam-login-id"
-                    fullWidth
-                    required
-                    autoFocus
-                    placeholder="e.g. NIICT2026001"
-                    value={loginId}
-                    onChange={(e) => setLoginId(e.target.value)}
-                    autoComplete="username"
-                    slotProps={{
-                      input: {
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <BadgeOutlinedIcon sx={{ fontSize: 19, color: '#8592A6' }} />
-                          </InputAdornment>
-                        )
-                      }
-                    }}
-                    sx={lightInputSx}
-                  />
-                </Box>
+            <TextField
+              fullWidth
+              required
+              variant="standard"
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              slotProps={{
+                htmlInput: { 'aria-label': 'Password' },
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <LockOutlinedIcon sx={{ fontSize: 20, color: '#94A3B8' }} />
+                    </InputAdornment>
+                  ),
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        size="small"
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        edge="end"
+                        sx={{ color: '#94A3B8', '&:hover': { color: '#FFFFFF', backgroundColor: 'rgba(255,255,255,0.08)' } }}
+                      >
+                        {showPassword ? <VisibilityOffIcon fontSize="small" /> : <VisibilityIcon fontSize="small" />}
+                      </IconButton>
+                    </InputAdornment>
+                  )
+                }
+              }}
+              sx={{ ...fieldSx, animationDelay: '0.34s' }}
+            />
 
-                <Box>
-                  <Typography
-                    component="label"
-                    htmlFor="exam-password"
-                    sx={{
-                      display: 'block',
-                      fontSize: '0.76rem',
-                      fontWeight: 700,
-                      color: '#334155',
-                      letterSpacing: '0.02em',
-                      mb: 0.85
-                    }}
-                  >
-                    Password / पासवर्ड
-                  </Typography>
-                  <TextField
-                    id="exam-password"
-                    fullWidth
-                    required
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    autoComplete="current-password"
-                    slotProps={{
-                      input: {
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <LockOutlinedIcon sx={{ fontSize: 19, color: '#8592A6' }} />
-                          </InputAdornment>
-                        ),
-                        endAdornment: (
-                          <InputAdornment position="end">
-                            <IconButton
-                              size="small"
-                              aria-label={showPassword ? 'Hide password' : 'Show password'}
-                              onClick={() => setShowPassword((prev) => !prev)}
-                              edge="end"
-                              sx={{ color: '#8592A6', '&:hover': { color: INK, bgcolor: '#F1F5F9' } }}
-                            >
-                              {showPassword ? <VisibilityOffOutlinedIcon fontSize="small" /> : <VisibilityOutlinedIcon fontSize="small" />}
-                            </IconButton>
-                          </InputAdornment>
-                        )
-                      }
-                    }}
-                    sx={lightInputSx}
-                  />
-                </Box>
-
-                <Button
-                  type="submit"
-                  variant="contained"
-                  disabled={authLoading}
-                  endIcon={authLoading ? <CircularProgress size={16} color="inherit" /> : <LoginRoundedIcon sx={{ fontSize: 19 }} />}
-                  sx={{
-                    mt: 0.8,
-                    py: 1.55,
-                    borderRadius: '14px',
-                    position: 'relative',
-                    overflow: 'hidden',
-                    fontFamily: FONT_SANS,
-                    fontWeight: 700,
-                    fontSize: '0.94rem',
-                    letterSpacing: '0.01em',
-                    textTransform: 'none',
-                    color: '#FFFFFF',
-                    background: 'linear-gradient(135deg, #0F2B6B 0%, #1D4ED8 100%)',
-                    boxShadow: '0 14px 28px -10px rgba(29, 78, 216, 0.50), inset 0 1px 0 rgba(255,255,255,0.2)',
-                    transition: 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease',
-                    '&:hover': {
-                      background: 'linear-gradient(135deg, #0B2154 0%, #1E40AF 100%)',
-                      transform: 'translateY(-1.5px)',
-                      boxShadow: '0 18px 34px -10px rgba(29, 78, 216, 0.58), inset 0 1px 0 rgba(255,255,255,0.22)'
-                    },
-                    '&:active': { transform: 'translateY(0)' },
-                    '&.Mui-disabled': {
-                      background: '#CBD5E1',
-                      color: '#64748B',
-                      boxShadow: 'none'
-                    }
-                  }}
-                >
-                  {authLoading ? 'Verifying Credentials...' : 'Enter Examination Hall'}
-                </Button>
-
-                <Box
-                  sx={{
-                    pt: 2,
-                    mt: 0.4,
-                    borderTop: `1px solid ${HAIRLINE}`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 0.8,
-                    color: INK_MUTED
-                  }}
-                >
-                  <ShieldOutlinedIcon sx={{ fontSize: 15, color: '#64748B' }} />
-                  <Typography sx={{ fontSize: '0.73rem', fontWeight: 500, color: INK_MUTED }}>
-                    Secured &amp; Auto-Saved &bull; NIICT Janghai
-                  </Typography>
-                </Box>
-              </Box>
-            </Box>
-          </Paper>
-        </Box>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={authLoading}
+              startIcon={authLoading ? <CircularProgress size={17} color="inherit" /> : <LoginIcon />}
+              sx={{
+                mt: 0.6,
+                py: 1.55,
+                borderRadius: '999px',
+                overflow: 'hidden',
+                position: 'relative',
+                fontWeight: 800,
+                letterSpacing: '0.14em',
+                textTransform: 'uppercase',
+                fontSize: '0.88rem',
+                color: '#0F172A',
+                background: 'linear-gradient(135deg, #FBBF24 0%, #F59E0B 55%, #F97316 100%)',
+                boxShadow: '0 14px 34px -8px rgba(245, 158, 11, 0.55)',
+                animation: 'fadeInUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.46s both',
+                transition: 'transform 0.25s ease, box-shadow 0.25s ease',
+                '&:hover': {
+                  background: 'linear-gradient(135deg, #FBBF24 0%, #F59E0B 55%, #F97316 100%)',
+                  transform: 'translateY(-2px)',
+                  boxShadow: '0 20px 42px -8px rgba(245, 158, 11, 0.65)'
+                },
+                '&:active': { transform: 'translateY(0)' },
+                '&.Mui-disabled': { background: 'rgba(245, 158, 11, 0.45)', color: 'rgba(15, 23, 42, 0.55)' },
+                '&::after': {
+                  content: '""',
+                  position: 'absolute',
+                  top: 0,
+                  left: '-80%',
+                  width: '50%',
+                  height: '100%',
+                  background: 'linear-gradient(105deg, transparent, rgba(255,255,255,0.45), transparent)',
+                  transform: 'skewX(-20deg)',
+                  transition: 'left 0.6s ease',
+                  pointerEvents: 'none'
+                },
+                '&:hover::after': { left: '130%' }
+              }}
+            >
+              {authLoading ? 'Signing in...' : 'Sign In'}
+            </Button>
+          </Box>
+        </Paper>
       </Box>
     );
   }
