@@ -75,6 +75,8 @@ const FeeLedgerQuickView = ({
   const [category, setCategory] = useState('monthly');
   const [selectedMonth, setSelectedMonth] = useState(MONTHS[now.getMonth()]);
   const [selectedYear, setSelectedYear] = useState(now.getFullYear());
+  const [multiMonthMode, setMultiMonthMode] = useState(false);
+  const [selectedMonths, setSelectedMonths] = useState([`${MONTHS[now.getMonth()]} ${now.getFullYear()}`]);
   const [customLabel, setCustomLabel] = useState('');
   const [amount, setAmount] = useState('');
   const [treatAsFull, setTreatAsFull] = useState(false);
@@ -131,6 +133,7 @@ const FeeLedgerQuickView = ({
     setError('');
     setSuccessMsg('');
     setTreatAsFull(false);
+    setMultiMonthMode(false);
     if (selectedStudent) {
       const fresh = students.find((s) => String(s._id) === String(selectedStudent._id)) || selectedStudent;
       fetchDetail(fresh);
@@ -156,12 +159,53 @@ const FeeLedgerQuickView = ({
     return recentReceipts.slice(0, 8);
   }, [studentDetail, recentReceipts]);
 
+  const getMonthFeeAmount = useCallback((mLabel) => {
+    const matchedInv = openInvoices.find(
+      (inv) => (inv.billingMonth || '').toLowerCase() === mLabel.toLowerCase()
+    );
+    if (matchedInv) return Number(matchedInv.balanceAmount) || 0;
+    return Number(selectedStudent?.monthlyFeeAmount) || 500;
+  }, [openInvoices, selectedStudent]);
+
+  const paidMonthLabels = useMemo(() => {
+    const set = new Set();
+    (studentDetail?.studentFee?.monthlyInstallments || []).forEach((inst) => {
+      if (inst.status === 'paid' && inst.monthLabel) {
+        set.add(inst.monthLabel.toLowerCase());
+      }
+    });
+    return set;
+  }, [studentDetail]);
+
+  const handleToggleMultiMonth = (mLabel) => {
+    setSelectedMonths((prev) => {
+      const exists = prev.includes(mLabel);
+      const next = exists ? prev.filter((x) => x !== mLabel) : [...prev, mLabel];
+      const total = next.reduce((sum, lbl) => sum + getMonthFeeAmount(lbl), 0);
+      setAmount(next.length > 0 ? String(total) : '');
+      return next;
+    });
+  };
+
+  const handleSwitchMonthMode = (isMulti) => {
+    setMultiMonthMode(isMulti);
+    if (isMulti) {
+      const initialList = selectedMonths.length > 0 ? selectedMonths : [billingMonthLabel];
+      setSelectedMonths(initialList);
+      const total = initialList.reduce((sum, lbl) => sum + getMonthFeeAmount(lbl), 0);
+      setAmount(String(total));
+    } else {
+      setAmount(String(getMonthFeeAmount(billingMonthLabel)));
+    }
+  };
+
   const handlePickPendingChip = (inv) => {
     const parts = (inv.billingMonth || '').split(' ');
     if (parts.length === 2 && MONTHS.includes(parts[0])) {
       setSelectedMonth(parts[0]);
       setSelectedYear(Number(parts[1]) || new Date().getFullYear());
     }
+    setMultiMonthMode(false);
     setCategory(inv.items?.[0]?.category || 'monthly');
     setAmount(String(inv.balanceAmount || 0));
     setTreatAsFull(false);
@@ -169,6 +213,17 @@ const FeeLedgerQuickView = ({
 
   const handlePickAllPending = () => {
     if (openInvoices.length === 0) return;
+    const allLabels = openInvoices
+      .map((i) => i.billingMonth)
+      .filter(Boolean);
+    if (allLabels.length > 1) {
+      setCategory('monthly');
+      setMultiMonthMode(true);
+      setSelectedMonths(allLabels);
+      setAmount(String(totalPendingDue));
+      setTreatAsFull(false);
+      return;
+    }
     const latest = openInvoices[openInvoices.length - 1];
     const parts = (latest.billingMonth || '').split(' ');
     if (parts.length === 2 && MONTHS.includes(parts[0])) {
@@ -209,6 +264,15 @@ const FeeLedgerQuickView = ({
       return;
     }
 
+    const isMultiMonthly = category === 'monthly' && multiMonthMode;
+    if (isMultiMonthly && selectedMonths.length === 0) {
+      setError('Please select at least 1 month for fee collection.');
+      return;
+    }
+
+    const effectiveMonthLabels = isMultiMonthly ? selectedMonths : [billingMonthLabel];
+    const displayPeriod = effectiveMonthLabels.join(', ');
+
     const collectorName = collectedBy.trim();
     localStorage.setItem('niict_fee_collector_name', collectorName);
     const effectiveMode = paymentType === 'Cash' ? 'Cash' : onlineChannel;
@@ -217,7 +281,8 @@ const FeeLedgerQuickView = ({
     try {
       const res = await feeApi.quickCollectLedger({
         studentFeeId: selectedStudent._id,
-        monthLabel: billingMonthLabel,
+        monthLabel: effectiveMonthLabels[0],
+        monthLabels: effectiveMonthLabels,
         category,
         customLabel: customLabel.trim(),
         amount: payAmt,
@@ -230,7 +295,7 @@ const FeeLedgerQuickView = ({
       });
 
       setSuccessMsg(
-        `Collected ${formatINR(payAmt)} for ${selectedStudent.studentName} (${billingMonthLabel}) — Receipt ${res?.receipt?.receiptNumber || ''} generated!`
+        `Collected ${formatINR(payAmt)} for ${selectedStudent.studentName} (${displayPeriod}) — Receipt ${res?.receipt?.receiptNumber || ''} generated!`
       );
       setRemarks('');
       setTransactionRef('');
@@ -513,15 +578,51 @@ const FeeLedgerQuickView = ({
                 gap: 1.6
               }}
             >
-              <Typography variant="caption" fontWeight={800} color="#1E3A8A" sx={{ letterSpacing: '0.05em' }}>
-                2. FEE MONTH, AMOUNT &amp; COLLECTOR
-              </Typography>
+              <Box display="flex" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={1}>
+                <Typography variant="caption" fontWeight={800} color="#1E3A8A" sx={{ letterSpacing: '0.05em' }}>
+                  2. FEE MONTH, AMOUNT &amp; COLLECTOR
+                </Typography>
+                {category === 'monthly' && (
+                  <Box display="flex" gap={0.6}>
+                    <Chip
+                      size="small"
+                      label="Single Month"
+                      onClick={() => handleSwitchMonthMode(false)}
+                      sx={{
+                        height: 24,
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        bgcolor: !multiMonthMode ? '#1D4ED8' : '#F1F5F9',
+                        color: !multiMonthMode ? '#FFFFFF' : '#475569'
+                      }}
+                    />
+                    <Chip
+                      size="small"
+                      label="Multiple Months (2+)"
+                      onClick={() => handleSwitchMonthMode(true)}
+                      sx={{
+                        height: 24,
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        bgcolor: multiMonthMode ? '#059669' : '#ECFDF5',
+                        color: multiMonthMode ? '#FFFFFF' : '#047857',
+                        border: '1px solid #A7F3D0'
+                      }}
+                    />
+                  </Box>
+                )}
+              </Box>
 
               {/* Row A: Fee Type + Month + Year */}
               <Box
                 sx={{
                   display: 'grid',
-                  gridTemplateColumns: { xs: '1fr', sm: '5fr 3.5fr 3.5fr' },
+                  gridTemplateColumns: {
+                    xs: '1fr',
+                    sm: category === 'monthly' && multiMonthMode ? '7fr 5fr' : '5fr 3.5fr 3.5fr'
+                  },
                   gap: 1.4
                 }}
               >
@@ -535,7 +636,11 @@ const FeeLedgerQuickView = ({
                         <CategoryIcon sx={{ fontSize: 17, color: '#64748B' }} />
                       </InputAdornment>
                     }
-                    onChange={(e) => setCategory(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setCategory(val);
+                      if (val !== 'monthly') setMultiMonthMode(false);
+                    }}
                   >
                     {FEE_CATEGORIES.map((c) => (
                       <MenuItem key={c.value} value={c.value}>{c.label}</MenuItem>
@@ -543,18 +648,20 @@ const FeeLedgerQuickView = ({
                   </Select>
                 </FormControl>
 
-                <FormControl fullWidth size="small" sx={adminTheme.inputSx}>
-                  <InputLabel>Month</InputLabel>
-                  <Select
-                    value={selectedMonth}
-                    label="Month"
-                    onChange={(e) => setSelectedMonth(e.target.value)}
-                  >
-                    {MONTHS.map((m) => (
-                      <MenuItem key={m} value={m}>{m}</MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
+                {!(category === 'monthly' && multiMonthMode) && (
+                  <FormControl fullWidth size="small" sx={adminTheme.inputSx}>
+                    <InputLabel>Month</InputLabel>
+                    <Select
+                      value={selectedMonth}
+                      label="Month"
+                      onChange={(e) => setSelectedMonth(e.target.value)}
+                    >
+                      {MONTHS.map((m) => (
+                        <MenuItem key={m} value={m}>{m}</MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                )}
 
                 <FormControl fullWidth size="small" sx={adminTheme.inputSx}>
                   <InputLabel>Year</InputLabel>
@@ -569,6 +676,80 @@ const FeeLedgerQuickView = ({
                   </Select>
                 </FormControl>
               </Box>
+
+              {category === 'monthly' && multiMonthMode && (
+                <Box
+                  sx={{
+                    p: 1.4,
+                    borderRadius: '12px',
+                    bgcolor: '#F8FAFC',
+                    border: '1px solid #CBD5E1'
+                  }}
+                >
+                  <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} mb={1}>
+                    <Typography variant="caption" fontWeight={800} color="#0F172A">
+                      Select Months ({selectedYear}) — fees auto-added:
+                    </Typography>
+                    {selectedMonths.length > 0 && (
+                      <Typography variant="caption" fontWeight={800} color="#059669">
+                        {selectedMonths.length} month{selectedMonths.length > 1 ? 's' : ''} = {formatINR(Number(amount) || 0)}
+                      </Typography>
+                    )}
+                  </Box>
+                  <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(3, 1fr)', sm: 'repeat(6, 1fr)' }, gap: 0.8 }}>
+                    {MONTHS.map((m) => {
+                      const mLabel = `${m} ${selectedYear}`;
+                      const isSel = selectedMonths.includes(mLabel);
+                      const isPaid = paidMonthLabels.has(mLabel.toLowerCase());
+                      const mAmt = getMonthFeeAmount(mLabel);
+                      return (
+                        <Button
+                          key={mLabel}
+                          type="button"
+                          size="small"
+                          onClick={() => handleToggleMultiMonth(mLabel)}
+                          sx={{
+                            py: 0.65,
+                            px: 0.8,
+                            borderRadius: '9px',
+                            textTransform: 'none',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            lineHeight: 1.15,
+                            bgcolor: isSel ? '#059669' : isPaid ? '#F1F5F9' : '#FFFFFF',
+                            color: isSel ? '#FFFFFF' : isPaid ? '#64748B' : '#0F172A',
+                            border: isSel ? '1.5px solid #047857' : '1px solid #CBD5E1',
+                            '&:hover': {
+                              bgcolor: isSel ? '#047857' : '#ECFDF5',
+                              borderColor: '#059669'
+                            }
+                          }}
+                        >
+                          <Typography variant="caption" fontWeight={800} sx={{ color: 'inherit' }}>
+                            {m}
+                          </Typography>
+                          <Typography variant="caption" sx={{ fontSize: '0.64rem', opacity: isSel ? 0.95 : 0.75, color: 'inherit' }}>
+                            {isPaid && !isSel ? 'Paid ✓' : `₹${mAmt}`}
+                          </Typography>
+                        </Button>
+                      );
+                    })}
+                  </Box>
+                  {selectedMonths.length > 0 && (
+                    <Box display="flex" gap={0.6} flexWrap="wrap" mt={1}>
+                      {selectedMonths.map((lbl) => (
+                        <Chip
+                          key={lbl}
+                          size="small"
+                          label={`${lbl} (${formatINR(getMonthFeeAmount(lbl))})`}
+                          onDelete={() => handleToggleMultiMonth(lbl)}
+                          sx={{ height: 22, fontSize: '0.7rem', fontWeight: 700, bgcolor: '#DCFCE7', color: '#065F46' }}
+                        />
+                      ))}
+                    </Box>
+                  )}
+                </Box>
+              )}
 
               {category === 'other' && (
                 <TextField

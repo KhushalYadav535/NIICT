@@ -818,11 +818,11 @@ const FeeStudentEnrollModal = ({
                     sx={adminTheme.inputSx}
                     fullWidth
                     size="small"
-                    label="Reg / Roll No (Auto 8-Digit)"
+                    label="Reg / Roll No (Auto NIICT1301+)"
                     value={form.rollNumber}
                     onChange={(e) => setForm({ ...form, rollNumber: e.target.value.toUpperCase() })}
                     disabled={isEdit}
-                    placeholder="Auto 8-Digit (e.g. 20260001)"
+                    placeholder="Auto (e.g. NIICT1301)"
                     InputProps={{
                       startAdornment: (
                         <InputAdornment position="start">

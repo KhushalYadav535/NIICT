@@ -2353,7 +2353,7 @@ const FeeManagement = () => {
           if (mode === 'create' && studentFee) {
             const examPass = examCandidate?.password || studentFee.rollNumber;
             setEnrollSuccessMsg(
-              `Student Added! 8-Digit Reg/Roll No: ${studentFee.rollNumber} • Exam ID: ${examCandidate?.loginId || studentFee.rollNumber} • DOB Password: ${examPass} (Allow permission in Online Exam Panel before exam)`
+              `Student Added! Reg/Roll No: ${studentFee.rollNumber} • Exam ID: ${examCandidate?.loginId || studentFee.rollNumber} • DOB Password: ${examPass} (Allow permission in Online Exam Panel before exam)`
             );
           }
           if (receipt) {
@@ -2375,7 +2375,7 @@ const FeeManagement = () => {
           if (mode === 'create' && studentFee) {
             const examPass = examCandidate?.password || studentFee.rollNumber;
             setEnrollSuccessMsg(
-              `Student Added! 8-Digit Reg/Roll No: ${studentFee.rollNumber} • Exam ID: ${examCandidate?.loginId || studentFee.rollNumber} • DOB Password: ${examPass} (Allow permission in Online Exam Panel before exam)`
+              `Student Added! Reg/Roll No: ${studentFee.rollNumber} • Exam ID: ${examCandidate?.loginId || studentFee.rollNumber} • DOB Password: ${examPass} (Allow permission in Online Exam Panel before exam)`
             );
           }
           if (receipt) {
