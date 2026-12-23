@@ -30,6 +30,7 @@ import {
 import SearchIcon from '@mui/icons-material/Search';
 import AutoAwesomeMotionIcon from '@mui/icons-material/AutoAwesomeMotion';
 import PrintIcon from '@mui/icons-material/Print';
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
@@ -42,7 +43,8 @@ import { feeApi } from '../../utils/feeApi';
 import {
   formatINR,
   buildMonthlyDueWhatsAppText,
-  openMonthlyDueRegisterPrintWindow
+  openMonthlyDueRegisterPrintWindow,
+  downloadMonthlyDueRegisterPdf
 } from '../../utils/feeReceiptGenerator';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -629,6 +631,23 @@ const MonthlyDueList = ({
             {summary.pendingBillingCount > 0
               ? `Generate Bills (${summary.pendingBillingCount})`
               : 'Sync Month Bills'}
+          </Button>
+
+          <Button
+            size="small"
+            variant="contained"
+            startIcon={<PictureAsPdfIcon />}
+            onClick={() => downloadMonthlyDueRegisterPdf(report, report?.students || filteredStudents, billingMonthLabel)}
+            disabled={!report?.students?.some((r) => (Number(r.totalDue) || 0) > 0)}
+            sx={{
+              textTransform: 'none',
+              fontWeight: 700,
+              borderRadius: '8px',
+              backgroundColor: '#DC2626',
+              '&:hover': { backgroundColor: '#B91C1C' }
+            }}
+          >
+            Pending PDF (All)
           </Button>
 
           <Tooltip title="Print A4 Due Register">

@@ -1339,3 +1339,150 @@ export const openMonthlyDueRegisterPrintWindow = (report = {}, filteredRows = nu
   win.document.write(html);
   win.document.close();
 };
+
+/**
+ * 1-Click Coaching-Wide Pending Fee Register PDF (A4 Landscape with Tick Box column for manual offline tracking)
+ */
+export const downloadMonthlyDueRegisterPdf = (report = {}, rowsOverride = null, fallbackMonth = '') => {
+  const allRows = Array.isArray(rowsOverride) ? rowsOverride : (report.students || []);
+  const pendingRows = allRows.filter((r) => (Number(r.totalDue) || 0) > 0);
+  const targetMonth = report.targetMonth || fallbackMonth || 'Current Month';
+
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const pageW = doc.internal.pageSize.getWidth();
+
+  // Header
+  doc.setDrawColor(15, 43, 107);
+  doc.setLineWidth(0.7);
+  doc.line(10, 21, pageW - 10, 21);
+
+  try {
+    doc.addImage(NIICT_LOGO_DATA_URI, 'JPEG', 10, 5.5, 13, 13);
+  } catch {
+    // ignore logo load error
+  }
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13.5);
+  doc.setTextColor(15, 43, 107);
+  doc.text('NIICT COMPUTER INSTITUTE JANGHAI', 26, 11);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.2);
+  doc.setTextColor(71, 85, 105);
+  doc.text('Janghai, Prayagraj (U.P.) - 212401  |  Coaching-Wide Pending Fee Checklist Register', 26, 16);
+
+  // Right badge
+  doc.setFillColor(15, 43, 107);
+  doc.roundedRect(pageW - 72, 6, 62, 7.5, 1.5, 1.5, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.setTextColor(255, 255, 255);
+  doc.text(`PENDING LIST: ${targetMonth.toUpperCase()}`, pageW - 41, 10.9, { align: 'center' });
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(71, 85, 105);
+  doc.text(`Printed: ${new Date().toLocaleDateString('en-IN')} | Pending Students: ${pendingRows.length}`, pageW - 10, 17.5, { align: 'right' });
+
+  const totPending = pendingRows.reduce((s, r) => s + (Number(r.totalDue) || 0), 0);
+
+  const tableBody = pendingRows.map((r, idx) => {
+    const monthsList = [];
+    (r.previousMonthsSummary || []).forEach((m) => {
+      monthsList.push(`${m.monthLabel} (Rs.${(Number(m.amount) || 0).toLocaleString('en-IN')})`);
+    });
+    if ((Number(r.currentMonthDue) || 0) > 0) {
+      monthsList.push(`${targetMonth} (Rs.${(Number(r.currentMonthDue) || 0).toLocaleString('en-IN')})`);
+    }
+    const monthsText = monthsList.length > 0 ? monthsList.join(', ') : (r.totalDue > 0 ? `${targetMonth} (Rs.${(Number(r.totalDue) || 0).toLocaleString('en-IN')})` : '—');
+    const totalTxt = `Rs.${(Number(r.totalDue) || 0).toLocaleString('en-IN')}`;
+
+    return [
+      '[   ]',
+      String(idx + 1),
+      r.rollNumber || '-',
+      r.studentName || '-',
+      r.fatherName || '-',
+      r.phone || '-',
+      r.shortCode || r.courseName || '-',
+      monthsText,
+      totalTxt
+    ];
+  });
+
+  if (tableBody.length === 0) {
+    tableBody.push(['—', '—', '—', 'All Students Clear! No Pending Fees Found.', '—', '—', '—', '—', 'Rs.0']);
+  } else {
+    tableBody.push([
+      '',
+      '',
+      '',
+      `TOTAL (${pendingRows.length} Pending Students)`,
+      '',
+      '',
+      '',
+      '',
+      `Rs.${totPending.toLocaleString('en-IN')}`
+    ]);
+  }
+
+  autoTable(doc, {
+    startY: 24,
+    margin: { left: 10, right: 10, bottom: 12 },
+    theme: 'grid',
+    headStyles: {
+      fillColor: [15, 43, 107],
+      textColor: [255, 255, 255],
+      fontSize: 7.8,
+      fontStyle: 'bold',
+      halign: 'left',
+      cellPadding: 2.2
+    },
+    styles: {
+      fontSize: 7.6,
+      cellPadding: 2,
+      textColor: [15, 23, 42],
+      lineColor: [203, 213, 225],
+      lineWidth: 0.25,
+      valign: 'middle'
+    },
+    alternateRowStyles: {
+      fillColor: [248, 250, 252]
+    },
+    columnStyles: {
+      0: { cellWidth: 11, halign: 'center', fontStyle: 'bold' },
+      1: { cellWidth: 9, halign: 'center' },
+      2: { cellWidth: 22, fontStyle: 'bold' },
+      3: { cellWidth: 36, fontStyle: 'bold' },
+      4: { cellWidth: 34 },
+      5: { cellWidth: 24 },
+      6: { cellWidth: 24 },
+      7: { cellWidth: 'auto', textColor: [153, 27, 27] },
+      8: { cellWidth: 26, halign: 'right', fontStyle: 'bold' }
+    },
+    head: [[
+      'Tick',
+      '#',
+      'Roll No',
+      'Student Name',
+      "Father's Name",
+      'Mobile',
+      'Course',
+      'Pending Months & Breakup',
+      'Total Pending'
+    ]],
+    body: tableBody,
+    didParseCell: (data) => {
+      if (pendingRows.length > 0 && data.row.index === tableBody.length - 1) {
+        data.cell.styles.fillColor = [239, 246, 255];
+        data.cell.styles.fontStyle = 'bold';
+        data.cell.styles.textColor = [15, 43, 107];
+        data.cell.styles.fontSize = 8.4;
+      }
+    }
+  });
+
+  const safeMonth = targetMonth.replace(/[^a-zA-Z0-9_-]/g, '_');
+  doc.save(`NIICT_All_Pending_Fees_${safeMonth}.pdf`);
+};

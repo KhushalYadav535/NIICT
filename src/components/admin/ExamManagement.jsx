@@ -28,7 +28,8 @@ import {
   CircularProgress,
   Tooltip,
   Avatar,
-  InputAdornment
+  InputAdornment,
+  Autocomplete
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
@@ -79,6 +80,8 @@ const DEFAULT_PAPER = {
 };
 
 const DEFAULT_CANDIDATE = {
+  candidateType: 'niict',
+  instituteName: 'NIICT Computer Institute Janghai',
   registrationNumber: '',
   loginId: '',
   password: '',
@@ -149,6 +152,7 @@ const ExamManagement = () => {
   // Candidates & Permissions State
   const [candSearch, setCandSearch] = useState('');
   const [candStatusFilter, setCandStatusFilter] = useState('All');
+  const [candTypeFilter, setCandTypeFilter] = useState('All');
   const [selectedCandIds, setSelectedCandIds] = useState([]);
   const [candModalOpen, setCandModalOpen] = useState(false);
   const [editCandId, setEditCandId] = useState(null);
@@ -222,16 +226,19 @@ const ExamManagement = () => {
     const q = candSearch.trim().toLowerCase();
     return candidates.filter((c) => {
       const matchSt = candStatusFilter === 'All' || c.examStatus === candStatusFilter;
+      const cType = c.candidateType === 'external' ? 'external' : 'niict';
+      const matchType = candTypeFilter === 'All' || cType === candTypeFilter;
       const matchQ =
         !q ||
         (c.registrationNumber || '').toLowerCase().includes(q) ||
         (c.loginId || '').toLowerCase().includes(q) ||
         (c.studentName || '').toLowerCase().includes(q) ||
         (c.fatherName || '').toLowerCase().includes(q) ||
-        (c.course || '').toLowerCase().includes(q);
-      return matchSt && matchQ;
+        (c.course || '').toLowerCase().includes(q) ||
+        (c.instituteName || '').toLowerCase().includes(q);
+      return matchSt && matchType && matchQ;
     });
-  }, [candidates, candSearch, candStatusFilter]);
+  }, [candidates, candSearch, candStatusFilter, candTypeFilter]);
 
   const submittedCandidates = useMemo(
     () => candidates.filter((c) => c.examStatus === 'submitted'),
@@ -455,6 +462,8 @@ const ExamManagement = () => {
       setAutoSyncLoginId(false);
       setAutoSyncPassword(false);
       setCandForm({
+        candidateType: cand.candidateType === 'external' ? 'external' : 'niict',
+        instituteName: cand.instituteName || (cand.candidateType === 'external' ? 'Other Institute' : 'NIICT Computer Institute Janghai'),
         registrationNumber: cand.registrationNumber || '',
         loginId: cand.loginId || cand.registrationNumber || '',
         password: cand.password || formatDobPassword(cand.dob) || cand.registrationNumber || '',
@@ -475,6 +484,9 @@ const ExamManagement = () => {
         ...DEFAULT_CANDIDATE,
         examPaperId: selectedPaperId || papers[0]?._id || ''
       });
+      if (importSources.length === 0) {
+        examApi.getImportSources().then((list) => setImportSources(Array.isArray(list) ? list : [])).catch(() => {});
+      }
     }
     setCandModalOpen(true);
   };
@@ -1514,6 +1526,13 @@ const ExamManagement = () => {
                           <MenuItem value="submitted">Submitted</MenuItem>
                         </Select>
                       </FormControl>
+                      <FormControl size="small" sx={{ minWidth: 165, ...adminTheme.inputSx }}>
+                        <Select value={candTypeFilter} onChange={(e) => setCandTypeFilter(e.target.value)}>
+                          <MenuItem value="All">All Institutes</MenuItem>
+                          <MenuItem value="niict">NIICT Students</MenuItem>
+                          <MenuItem value="external">Other Institute</MenuItem>
+                        </Select>
+                      </FormControl>
                     </Box>
 
                     <Box display="flex" gap={1} flexWrap="wrap">
@@ -1630,7 +1649,21 @@ const ExamManagement = () => {
                                     {(c.studentName || 'S').charAt(0).toUpperCase()}
                                   </Avatar>
                                   <Box>
-                                    <Typography variant="body2" fontWeight={700}>{c.studentName}</Typography>
+                                    <Box display="flex" alignItems="center" gap={0.7} flexWrap="wrap">
+                                      <Typography variant="body2" fontWeight={700}>{c.studentName}</Typography>
+                                      <Chip
+                                        size="small"
+                                        label={c.candidateType === 'external' ? (c.instituteName || 'Other Institute') : 'NIICT'}
+                                        sx={{
+                                          height: 18,
+                                          fontSize: '0.64rem',
+                                          fontWeight: 700,
+                                          bgcolor: c.candidateType === 'external' ? '#FFFBEB' : '#EFF6FF',
+                                          color: c.candidateType === 'external' ? '#B45309' : '#1D4ED8',
+                                          border: `1px solid ${c.candidateType === 'external' ? '#FDE68A' : '#BFDBFE'}`
+                                        }}
+                                      />
+                                    </Box>
                                     <Typography variant="caption" color="#64748B">S/O {c.fatherName || '—'}</Typography>
                                   </Box>
                                 </Box>
@@ -1917,6 +1950,105 @@ const ExamManagement = () => {
         </DialogTitle>
         <form onSubmit={handleSaveCandidate}>
           <DialogContent sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 1.5, bgcolor: '#F8FAFC' }}>
+            {/* Classification: NIICT vs Other Institute */}
+            <Box sx={{ p: 1.4, borderRadius: '12px', bgcolor: '#FFFFFF', border: '1px solid #CBD5E1' }}>
+              <Typography variant="caption" fontWeight={800} color="#475569" display="block" mb={0.9}>
+                STUDENT INSTITUTE CLASSIFICATION (संस्थान चुनें)
+              </Typography>
+              <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
+                <Button
+                  type="button"
+                  onClick={() =>
+                    setCandForm((p) => ({
+                      ...p,
+                      candidateType: 'niict',
+                      instituteName: 'NIICT Computer Institute Janghai'
+                    }))
+                  }
+                  sx={{
+                    py: 1,
+                    borderRadius: '10px',
+                    textTransform: 'none',
+                    fontWeight: 800,
+                    fontSize: '0.82rem',
+                    bgcolor: candForm.candidateType !== 'external' ? '#EFF6FF' : '#F8FAFC',
+                    color: candForm.candidateType !== 'external' ? '#1D4ED8' : '#475569',
+                    border: candForm.candidateType !== 'external' ? '1.5px solid #2563EB' : '1px solid #E2E8F0'
+                  }}
+                >
+                  NIICT Student (Our Institute)
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() =>
+                    setCandForm((p) => ({
+                      ...p,
+                      candidateType: 'external',
+                      instituteName: p.instituteName === 'NIICT Computer Institute Janghai' ? '' : p.instituteName
+                    }))
+                  }
+                  sx={{
+                    py: 1,
+                    borderRadius: '10px',
+                    textTransform: 'none',
+                    fontWeight: 800,
+                    fontSize: '0.82rem',
+                    bgcolor: candForm.candidateType === 'external' ? '#FFFBEB' : '#F8FAFC',
+                    color: candForm.candidateType === 'external' ? '#B45309' : '#475569',
+                    border: candForm.candidateType === 'external' ? '1.5px solid #F59E0B' : '1px solid #E2E8F0'
+                  }}
+                >
+                  Other Institute (External)
+                </Button>
+              </Box>
+
+              {candForm.candidateType !== 'external' && !editCandId && importSources.length > 0 && (
+                <Box mt={1.3}>
+                  <Autocomplete
+                    size="small"
+                    options={importSources}
+                    getOptionLabel={(opt) => `${opt.registrationNumber} — ${opt.studentName} (${opt.course || 'Course'})`}
+                    onChange={(_e, picked) => {
+                      if (!picked) return;
+                      const dobPass = formatDobPassword(picked.dob);
+                      setCandForm((p) => ({
+                        ...p,
+                        registrationNumber: picked.registrationNumber || '',
+                        loginId: picked.registrationNumber || '',
+                        password: dobPass || picked.registrationNumber || '',
+                        studentName: picked.studentName || '',
+                        fatherName: picked.fatherName || '',
+                        dob: picked.dob || '',
+                        course: picked.course || '',
+                        phone: picked.phone || '',
+                        photo: picked.photo || ''
+                      }));
+                    }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="Quick Fill by NIICT Roll No / Name (Optional)"
+                        placeholder="Type NIICT1301 or student name to auto-fill..."
+                        sx={adminTheme.inputSx}
+                      />
+                    )}
+                  />
+                </Box>
+              )}
+
+              {candForm.candidateType === 'external' && (
+                <TextField
+                  size="small"
+                  fullWidth
+                  label="Other Institute Name (अन्य संस्थान का नाम)"
+                  placeholder="e.g. ABC Computer Center"
+                  value={candForm.instituteName}
+                  onChange={(e) => setCandForm((p) => ({ ...p, instituteName: e.target.value }))}
+                  sx={{ mt: 1.3, ...adminTheme.inputSx }}
+                />
+              )}
+            </Box>
+
             <Box display="flex" alignItems="center" gap={2} p={1.5} borderRadius="12px" bgcolor="#fff" border="1px solid #CBD5E1">
               <Avatar src={candForm.photo || undefined} sx={{ width: 64, height: 74, borderRadius: '10px', bgcolor: '#EFF6FF', color: '#1D4ED8', fontWeight: 800 }}>
                 {(candForm.studentName || 'S').charAt(0).toUpperCase()}
@@ -1937,7 +2069,8 @@ const ExamManagement = () => {
               <TextField
                 size="small"
                 required
-                label="Registration / Roll Number *"
+                label={candForm.candidateType === 'external' ? 'Separate Exam ID / Roll No *' : 'NIICT Roll Number *'}
+                placeholder={candForm.candidateType === 'external' ? 'e.g. EXT101' : 'e.g. NIICT1301'}
                 value={candForm.registrationNumber}
                 onChange={(e) => {
                   const val = e.target.value;

@@ -1142,7 +1142,9 @@ const ExamPortal = () => {
                   Candidate Verification Pass
                 </Typography>
                 <Typography sx={{ fontSize: '0.96rem', fontWeight: 800, color: INK, lineHeight: 1.2 }}>
-                  NIICT Computer Institute Janghai
+                  {candidate?.candidateType === 'external' && candidate?.instituteName
+                    ? candidate.instituteName
+                    : 'NIICT Computer Institute Janghai'}
                 </Typography>
               </Box>
             </Box>
