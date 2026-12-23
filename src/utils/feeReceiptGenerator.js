@@ -267,6 +267,17 @@ const buildReceiptCardHtml = (receipt = {}, studentFee = null) => {
           </div>
         </div>
 
+        <!-- Official Terms & Instructions filling space above signatures -->
+        <div class="terms-box">
+          <div class="terms-head">Important Instructions &amp; Terms (महत्वपूर्ण निर्देश एवं शर्तें)</div>
+          <ul class="terms-list">
+            <li>Please preserve this official fee receipt safely for fee verification, ID card &amp; examination admit card.</li>
+            <li>Monthly tuition fee should be deposited on or before the <strong>10th</strong> of every month.</li>
+            <li>Fees once deposited are strictly <strong>non-refundable</strong> and non-transferable under any circumstances.</li>
+            <li>Verify this receipt anytime by scanning the QR code above or visiting <strong>www.niict.in</strong>.</li>
+          </ul>
+        </div>
+
         <!-- Signatures & Footer pushed to bottom of Half-A4 slot -->
         <div class="bottom-block">
           <table class="sign-table">
@@ -700,6 +711,50 @@ export const generateMultiFeeReceiptsHtml = (entries = [], options = {}) => {
       font-weight: 700;
     }
 
+    .terms-box {
+      flex: 1;
+      min-height: 0;
+      border: 1px solid #9ca3af;
+      border-radius: 3px;
+      background: #ffffff;
+      padding: 4px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .terms-head {
+      font-size: 7.8px;
+      font-weight: 800;
+      color: #111827;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border-bottom: 1px dashed #cbd5e1;
+      padding-bottom: 2px;
+      margin-bottom: 3px;
+    }
+    .terms-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .terms-list li {
+      font-size: 7.6px;
+      color: #374151;
+      line-height: 1.3;
+      padding-left: 10px;
+      position: relative;
+    }
+    .terms-list li::before {
+      content: '•';
+      position: absolute;
+      left: 1px;
+      top: 0;
+      color: #111827;
+      font-weight: 800;
+    }
+
     .bottom-block {
       margin-top: auto;
       display: flex;
@@ -977,8 +1032,39 @@ const renderPdfReceiptSlot = (doc, receipt = {}, studentFee = null, topY = 6) =>
     }
   }
 
-  // Signature block pinned neatly inside bottom of Half-A4 slot
+  // Official Terms & Instructions box in space above signature block
+  const afterInfoY = receipt.remarks ? Math.min(doc.lastAutoTable.finalY + 5, topY + 114) : doc.lastAutoTable.finalY + 3;
   const sigLineY = topY + 127.5;
+  const termsTop = afterInfoY;
+  const termsBottom = sigLineY - 13;
+  if (termsBottom - termsTop >= 14) {
+    const termsH = termsBottom - termsTop;
+    doc.setDrawColor(156, 163, 175);
+    doc.setLineWidth(0.25);
+    doc.roundedRect(9, termsTop, pageW - 18, termsH, 1, 1, 'S');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    doc.setTextColor(17, 24, 39);
+    doc.text('IMPORTANT INSTRUCTIONS & TERMS', 12, termsTop + 4);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.6);
+    doc.setTextColor(55, 65, 81);
+    const termsLines = [
+      '• Preserve this official fee receipt safely for verification, ID card & exam admit card.',
+      '• Monthly tuition fee should be deposited on or before the 10th of every month.',
+      '• Fees once deposited are non-refundable and non-transferable under any circumstances.',
+      '• Scan the QR code above or visit www.niict.in for receipt verification.'
+    ];
+    let ly = termsTop + 7.8;
+    for (const line of termsLines) {
+      if (ly <= termsBottom - 1.5) {
+        doc.text(line, 12, ly);
+        ly += 3.3;
+      }
+    }
+  }
+
+  // Signature block pinned neatly inside bottom of Half-A4 slot
   try {
     doc.addImage(NIICT_SEAL_DATA_URI, 'PNG', pageW / 2 - 8, sigLineY - 11.5, 16, 10.5);
     doc.addImage(NIICT_AUTH_SIGNATURE_DATA_URI, 'PNG', pageW - 49, sigLineY - 10.5, 26, 9.5);
