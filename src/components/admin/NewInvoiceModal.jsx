@@ -931,7 +931,7 @@ const NewInvoiceModal = ({
                           size="small"
                           label="Candidate Full Name *"
                           value={newStudent.studentName}
-                          onChange={(e) => setNewStudent((p) => ({ ...p, studentName: e.target.value }))}
+                          onChange={(e) => setNewStudent((p) => ({ ...p, studentName: e.target.value.toUpperCase() }))}
                           sx={govtFieldSx}
                         />
                       </Box>
@@ -941,7 +941,7 @@ const NewInvoiceModal = ({
                           size="small"
                           label="Father's Name"
                           value={newStudent.fatherName}
-                          onChange={(e) => setNewStudent((p) => ({ ...p, fatherName: e.target.value }))}
+                          onChange={(e) => setNewStudent((p) => ({ ...p, fatherName: e.target.value.toUpperCase() }))}
                           sx={govtFieldSx}
                         />
                       </Box>
@@ -951,7 +951,7 @@ const NewInvoiceModal = ({
                           size="small"
                           label="Mother's Name"
                           value={newStudent.motherName}
-                          onChange={(e) => setNewStudent((p) => ({ ...p, motherName: e.target.value }))}
+                          onChange={(e) => setNewStudent((p) => ({ ...p, motherName: e.target.value.toUpperCase() }))}
                           sx={govtFieldSx}
                         />
                       </Box>
@@ -982,7 +982,7 @@ const NewInvoiceModal = ({
                           size="small"
                           label="Permanent Residential Address"
                           value={newStudent.address}
-                          onChange={(e) => setNewStudent((p) => ({ ...p, address: e.target.value }))}
+                          onChange={(e) => setNewStudent((p) => ({ ...p, address: e.target.value.toUpperCase() }))}
                           sx={govtFieldSx}
                         />
                       </Box>
@@ -1017,8 +1017,8 @@ const NewInvoiceModal = ({
                           size="small"
                           label="Roll No (Auto if blank)"
                           value={newStudent.rollNumber}
-                          onChange={(e) => setNewStudent((p) => ({ ...p, rollNumber: e.target.value }))}
-                          placeholder="e.g. NIICT-101"
+                          onChange={(e) => setNewStudent((p) => ({ ...p, rollNumber: e.target.value.toUpperCase() }))}
+                          placeholder="e.g. NIICT1301"
                           sx={govtFieldSx}
                         />
                       </Box>
@@ -1127,7 +1127,7 @@ const NewInvoiceModal = ({
                           size="small"
                           label="Academic Session"
                           value={newStudent.session}
-                          onChange={(e) => setNewStudent((p) => ({ ...p, session: e.target.value }))}
+                          onChange={(e) => setNewStudent((p) => ({ ...p, session: e.target.value.toUpperCase() }))}
                           sx={govtFieldSx}
                         />
                       </Box>

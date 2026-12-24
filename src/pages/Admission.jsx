@@ -110,9 +110,11 @@ function Admission() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    const upperFields = ['name', 'fathersName', 'mothersName', 'address'];
+    const nextValue = upperFields.includes(name) ? value.toUpperCase() : value;
     setFormData(prev => ({
       ...prev,
-      [name]: value
+      [name]: nextValue
     }));
     // Clear error when user starts typing
     if (errors[name]) {

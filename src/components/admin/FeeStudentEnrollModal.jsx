@@ -855,7 +855,7 @@ const FeeStudentEnrollModal = ({
                     size="small"
                     label="Session"
                     value={form.session}
-                    onChange={(e) => setForm({ ...form, session: e.target.value })}
+                    onChange={(e) => setForm({ ...form, session: e.target.value.toUpperCase() })}
                   />
 
                   <TextField
@@ -865,7 +865,7 @@ const FeeStudentEnrollModal = ({
                     label="Student Full Name"
                     placeholder="Enter candidate full name"
                     value={form.studentName}
-                    onChange={(e) => setForm({ ...form, studentName: e.target.value })}
+                    onChange={(e) => setForm({ ...form, studentName: e.target.value.toUpperCase() })}
                     required
                   />
                   <TextField
@@ -875,7 +875,7 @@ const FeeStudentEnrollModal = ({
                     label="Father's Name"
                     placeholder="Enter father's name"
                     value={form.fatherName}
-                    onChange={(e) => setForm({ ...form, fatherName: e.target.value })}
+                    onChange={(e) => setForm({ ...form, fatherName: e.target.value.toUpperCase() })}
                   />
                   <TextField
                     sx={adminTheme.inputSx}
@@ -884,7 +884,7 @@ const FeeStudentEnrollModal = ({
                     label="Mother's Name"
                     placeholder="Enter mother's name"
                     value={form.motherName}
-                    onChange={(e) => setForm({ ...form, motherName: e.target.value })}
+                    onChange={(e) => setForm({ ...form, motherName: e.target.value.toUpperCase() })}
                   />
 
                   <TextField
@@ -1018,7 +1018,7 @@ const FeeStudentEnrollModal = ({
                       label="Permanent Address"
                       placeholder="Village / Post / Town / District"
                       value={form.address}
-                      onChange={(e) => setForm({ ...form, address: e.target.value })}
+                      onChange={(e) => setForm({ ...form, address: e.target.value.toUpperCase() })}
                       InputProps={{
                         startAdornment: (
                           <InputAdornment position="start">
@@ -1321,7 +1321,7 @@ const FeeStudentEnrollModal = ({
                     size="small"
                     label="Course Title"
                     value={form.courseName}
-                    onChange={(e) => setForm({ ...form, courseName: e.target.value })}
+                    onChange={(e) => setForm({ ...form, courseName: e.target.value.toUpperCase() })}
                     disabled={isEdit}
                     required
                   />
