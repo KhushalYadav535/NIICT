@@ -142,6 +142,7 @@ const resolveCourseTotalFee = (student, catalogCourses = [], coursePlans = []) =
     const planTotal =
       (Number(linkedPlan.admissionFee) || 0) +
       (Number(linkedPlan.bookFee) || 0) +
+      (Number(linkedPlan.certificateFee) || 0) +
       (Number(linkedPlan.monthlyFee) || 0) * Math.max(1, Number(linkedPlan.durationMonths) || 1);
     if (planTotal > 0) return planTotal;
   }
@@ -265,6 +266,7 @@ const FeeManagement = () => {
     durationMonths: 6,
     admissionFee: 500,
     bookFee: 500,
+    certificateFee: 0,
     monthlyFee: 500,
     description: '',
     isActive: true
@@ -776,6 +778,7 @@ const FeeManagement = () => {
         durationMonths: plan.durationMonths || 3,
         admissionFee: plan.admissionFee || 0,
         bookFee: plan.bookFee || 0,
+        certificateFee: plan.certificateFee || 0,
         monthlyFee: plan.monthlyFee || 0,
         description: plan.description || '',
         isActive: plan.isActive !== false
@@ -788,6 +791,7 @@ const FeeManagement = () => {
         durationMonths: 6,
         admissionFee: 500,
         bookFee: 500,
+        certificateFee: 0,
         monthlyFee: 600,
         description: '',
         isActive: true
@@ -2072,13 +2076,21 @@ const FeeManagement = () => {
                     <TableCell sx={{ color: '#fff', fontWeight: 700 }}>Course Name</TableCell>
                     <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Duration</TableCell>
                     <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Admission Fee</TableCell>
-                    <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Book Fee</TableCell>
+                    <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Exam Fee</TableCell>
+                    <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Certificate</TableCell>
                     <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Monthly Fee</TableCell>
+                    <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Total Fees</TableCell>
                     <TableCell align="right" sx={{ color: '#fff', fontWeight: 700 }}>Actions</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {coursePlans.map((p) => (
+                  {coursePlans.map((p) => {
+                    const totalFee =
+                      (Number(p.admissionFee) || 0) +
+                      (Number(p.bookFee) || 0) +
+                      (Number(p.certificateFee) || 0) +
+                      (Number(p.monthlyFee) || 0) * Math.max(1, Number(p.durationMonths) || 1);
+                    return (
                     <TableRow key={p._id} hover>
                       <TableCell>
                         <Typography variant="body2" fontWeight={700}>{p.courseName}</Typography>
@@ -2087,13 +2099,16 @@ const FeeManagement = () => {
                       <TableCell align="right">{p.durationMonths} Mo</TableCell>
                       <TableCell align="right" sx={{ fontWeight: 700 }}>{formatINR(p.admissionFee)}</TableCell>
                       <TableCell align="right" sx={{ fontWeight: 700 }}>{formatINR(p.bookFee)}</TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 700 }}>{formatINR(p.certificateFee || 0)}</TableCell>
                       <TableCell align="right" sx={{ fontWeight: 700, color: '#1D4ED8' }}>{formatINR(p.monthlyFee)}</TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 800, color: '#059669' }}>{formatINR(totalFee)}</TableCell>
                       <TableCell align="right">
                         <IconButton size="small" onClick={() => handleOpenCoursePlanModal(p)}><EditIcon fontSize="small" /></IconButton>
                         <IconButton size="small" color="error" onClick={() => handleDeleteCoursePlan(p)}><DeleteOutlineIcon fontSize="small" /></IconButton>
                       </TableCell>
                     </TableRow>
-                  ))}
+                    );
+                  })}
                 </TableBody>
               </Table>
             </TableContainer>
@@ -2484,17 +2499,54 @@ const FeeManagement = () => {
             <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 4' } }}>
               <TextField fullWidth size="small" label="Short Code" value={planForm.shortCode} onChange={(e) => setPlanForm({ ...planForm, shortCode: e.target.value })} sx={adminTheme.inputSx} />
             </Box>
-            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 3' } }}>
+            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 4' } }}>
               <TextField fullWidth size="small" type="number" label="Duration (Mo)" required inputProps={{ min: 1 }} value={planForm.durationMonths} onChange={(e) => setPlanForm({ ...planForm, durationMonths: e.target.value })} sx={adminTheme.inputSx} />
             </Box>
-            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 3' } }}>
+            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 4' } }}>
               <TextField fullWidth size="small" type="number" label="Admission (₹)" required inputProps={{ min: 0 }} value={planForm.admissionFee} onChange={(e) => setPlanForm({ ...planForm, admissionFee: e.target.value })} sx={adminTheme.inputSx} />
             </Box>
-            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 3' } }}>
-              <TextField fullWidth size="small" type="number" label="Book Fee (₹)" required inputProps={{ min: 0 }} value={planForm.bookFee} onChange={(e) => setPlanForm({ ...planForm, bookFee: e.target.value })} sx={adminTheme.inputSx} />
+            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 4' } }}>
+              <TextField fullWidth size="small" type="number" label="Exam Fee (₹)" required inputProps={{ min: 0 }} value={planForm.bookFee} onChange={(e) => setPlanForm({ ...planForm, bookFee: e.target.value })} sx={adminTheme.inputSx} />
             </Box>
-            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 3' } }}>
-              <TextField fullWidth size="small" type="number" label="Monthly (₹)" required inputProps={{ min: 0 }} value={planForm.monthlyFee} onChange={(e) => setPlanForm({ ...planForm, monthlyFee: e.target.value })} sx={adminTheme.inputSx} />
+            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 6' } }}>
+              <TextField fullWidth size="small" type="number" label="Certificate Charge (₹)" inputProps={{ min: 0 }} value={planForm.certificateFee} onChange={(e) => setPlanForm({ ...planForm, certificateFee: e.target.value })} sx={adminTheme.inputSx} />
+            </Box>
+            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 6' } }}>
+              <TextField fullWidth size="small" type="number" label="Monthly Tuition (₹)" required inputProps={{ min: 0 }} value={planForm.monthlyFee} onChange={(e) => setPlanForm({ ...planForm, monthlyFee: e.target.value })} sx={adminTheme.inputSx} />
+            </Box>
+            <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 12' } }}>
+              {(() => {
+                const dur = Math.max(1, Number(planForm.durationMonths) || 1);
+                const adm = Math.max(0, Number(planForm.admissionFee) || 0);
+                const exam = Math.max(0, Number(planForm.bookFee) || 0);
+                const cert = Math.max(0, Number(planForm.certificateFee) || 0);
+                const mon = Math.max(0, Number(planForm.monthlyFee) || 0);
+                const grandTotal = adm + exam + cert + mon * dur;
+                return (
+                  <Box
+                    sx={{
+                      p: 1.4,
+                      borderRadius: '12px',
+                      bgcolor: '#EFF6FF',
+                      border: '1px solid #BFDBFE',
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: 1
+                    }}
+                  >
+                    <Typography variant="caption" fontWeight={700} color="#1E3A8A">
+                      Adm {formatINR(adm)} + Exam {formatINR(exam)} + Cert {formatINR(cert)} + Monthly ({formatINR(mon)} &times; {dur} Mo)
+                    </Typography>
+                    <Chip
+                      size="small"
+                      label={`Total Course Fees: ${formatINR(grandTotal)}`}
+                      sx={{ fontWeight: 800, bgcolor: '#059669', color: '#FFFFFF' }}
+                    />
+                  </Box>
+                );
+              })()}
             </Box>
             <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 12' } }}>
               <FormControlLabel
