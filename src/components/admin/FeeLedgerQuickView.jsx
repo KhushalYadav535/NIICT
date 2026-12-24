@@ -56,8 +56,36 @@ const FEE_CATEGORIES = [
 ];
 const QUICK_AMOUNTS = [500, 1000, 1500, 2000];
 
+const resolveStudentMonthlyRate = (stu, coursePlans = [], catalogCourses = []) => {
+  if (!stu) return 0;
+  const stuMonthly = Number(stu.monthlyFeeAmount) || 0;
+  if (stuMonthly > 0) return stuMonthly;
+
+  const sShort = String(stu.shortCode || '').trim().toUpperCase();
+  const sName = String(stu.courseName || '').trim().toLowerCase();
+
+  const plan =
+    coursePlans.find((p) => stu.coursePlanId && String(p._id) === String(stu.coursePlanId)) ||
+    coursePlans.find((p) => (p.courseName || '').trim().toLowerCase() === sName) ||
+    coursePlans.find((p) => sShort && (p.shortCode || '').trim().toUpperCase() === sShort);
+  if (plan && (Number(plan.monthlyFee) || 0) > 0) return Number(plan.monthlyFee);
+
+  const course =
+    catalogCourses.find((c) => plan?.courseId && String(c._id) === String(plan.courseId)) ||
+    catalogCourses.find((c) => (c.title || '').trim().toLowerCase() === sName);
+  if (course) {
+    if ((Number(course.monthlyFee) || 0) > 0) return Number(course.monthlyFee);
+    const totalPrice = Number(String(course.price || '').replace(/[^0-9.]/g, '')) || 0;
+    const dur = Math.max(1, Number(stu.durationMonths) || Number(course.durationMonths) || Number(plan?.durationMonths) || 3);
+    if (totalPrice > 0) return Math.round(totalPrice / dur);
+  }
+  return 0;
+};
+
 const FeeLedgerQuickView = ({
   students = [],
+  coursePlans = [],
+  catalogCourses = [],
   recentReceipts = [],
   onPaymentSuccess,
   onViewReceipt,
@@ -77,8 +105,10 @@ const FeeLedgerQuickView = ({
   const [selectedYear, setSelectedYear] = useState(now.getFullYear());
   const [multiMonthMode, setMultiMonthMode] = useState(false);
   const [selectedMonths, setSelectedMonths] = useState([`${MONTHS[now.getMonth()]} ${now.getFullYear()}`]);
+  const [multiMonthEntries, setMultiMonthEntries] = useState({});
   const [customLabel, setCustomLabel] = useState('');
   const [amount, setAmount] = useState('');
+  const [discount, setDiscount] = useState('0');
   const [treatAsFull, setTreatAsFull] = useState(false);
   const [paymentType, setPaymentType] = useState('Cash');
   const [onlineChannel, setOnlineChannel] = useState('Online');
@@ -105,6 +135,9 @@ const FeeLedgerQuickView = ({
       const detail = await feeApi.getStudentDetail(stu._id);
       setStudentDetail(detail);
 
+      const freshStu = detail?.studentFee || stu;
+      const resolvedRate = resolveStudentMonthlyRate(freshStu, coursePlans, catalogCourses);
+
       const openInvs = (detail?.invoices || []).filter(
         (i) => i.status !== 'cancelled' && (Number(i.balanceAmount) || 0) > 0
       );
@@ -116,24 +149,27 @@ const FeeLedgerQuickView = ({
           setSelectedMonth(parts[0]);
           setSelectedYear(Number(parts[1]) || new Date().getFullYear());
         }
-        setAmount(String(oldest.balanceAmount || stu.monthlyFeeAmount || ''));
+        setAmount(String(oldest.balanceAmount || resolvedRate || ''));
         setCategory(oldest.items?.[0]?.category || 'monthly');
       } else {
-        setAmount(String(stu.monthlyFeeAmount || 500));
+        setAmount(resolvedRate > 0 ? String(resolvedRate) : '');
         setCategory('monthly');
       }
+      setDiscount('0');
     } catch (err) {
       console.error('Failed to fetch student detail:', err);
     } finally {
       setLoadingDetail(false);
     }
-  }, []);
+  }, [coursePlans, catalogCourses]);
 
   useEffect(() => {
     setError('');
     setSuccessMsg('');
     setTreatAsFull(false);
     setMultiMonthMode(false);
+    setMultiMonthEntries({});
+    setDiscount('0');
     if (selectedStudent) {
       const fresh = students.find((s) => String(s._id) === String(selectedStudent._id)) || selectedStudent;
       fetchDetail(fresh);
@@ -159,13 +195,19 @@ const FeeLedgerQuickView = ({
     return recentReceipts.slice(0, 8);
   }, [studentDetail, recentReceipts]);
 
+  const activeStu = studentDetail?.studentFee || selectedStudent;
+  const monthlyRate = useMemo(
+    () => resolveStudentMonthlyRate(activeStu, coursePlans, catalogCourses),
+    [activeStu, coursePlans, catalogCourses]
+  );
+
   const getMonthFeeAmount = useCallback((mLabel) => {
     const matchedInv = openInvoices.find(
       (inv) => (inv.billingMonth || '').toLowerCase() === mLabel.toLowerCase()
     );
     if (matchedInv) return Number(matchedInv.balanceAmount) || 0;
-    return Number(selectedStudent?.monthlyFeeAmount) || 500;
-  }, [openInvoices, selectedStudent]);
+    return monthlyRate;
+  }, [openInvoices, monthlyRate]);
 
   const paidMonthLabels = useMemo(() => {
     const set = new Set();
@@ -177,13 +219,44 @@ const FeeLedgerQuickView = ({
     return set;
   }, [studentDetail]);
 
+  const syncMultiTotalFromEntries = (monthsList, entriesMap) => {
+    const totalPay = monthsList.reduce((sum, lbl) => {
+      const e = entriesMap[lbl];
+      return sum + Math.max(0, Number(e?.amount ?? getMonthFeeAmount(lbl)) || 0);
+    }, 0);
+    const totalDisc = monthsList.reduce((sum, lbl) => {
+      const e = entriesMap[lbl];
+      return sum + Math.max(0, Number(e?.discount ?? 0) || 0);
+    }, 0);
+    setAmount(monthsList.length > 0 ? String(totalPay) : '');
+    setDiscount(String(totalDisc));
+  };
+
   const handleToggleMultiMonth = (mLabel) => {
     setSelectedMonths((prev) => {
       const exists = prev.includes(mLabel);
       const next = exists ? prev.filter((x) => x !== mLabel) : [...prev, mLabel];
-      const total = next.reduce((sum, lbl) => sum + getMonthFeeAmount(lbl), 0);
-      setAmount(next.length > 0 ? String(total) : '');
+      setMultiMonthEntries((prevEntries) => {
+        const nextEntries = { ...prevEntries };
+        if (!exists && !nextEntries[mLabel]) {
+          nextEntries[mLabel] = { amount: String(getMonthFeeAmount(mLabel)), discount: '0' };
+        }
+        syncMultiTotalFromEntries(next, nextEntries);
+        return nextEntries;
+      });
       return next;
+    });
+  };
+
+  const handleUpdateMonthEntryField = (mLabel, field, value) => {
+    setMultiMonthEntries((prevEntries) => {
+      const current = prevEntries[mLabel] || { amount: String(getMonthFeeAmount(mLabel)), discount: '0' };
+      const nextEntries = {
+        ...prevEntries,
+        [mLabel]: { ...current, [field]: value }
+      };
+      syncMultiTotalFromEntries(selectedMonths, nextEntries);
+      return nextEntries;
     });
   };
 
@@ -192,10 +265,15 @@ const FeeLedgerQuickView = ({
     if (isMulti) {
       const initialList = selectedMonths.length > 0 ? selectedMonths : [billingMonthLabel];
       setSelectedMonths(initialList);
-      const total = initialList.reduce((sum, lbl) => sum + getMonthFeeAmount(lbl), 0);
-      setAmount(String(total));
+      const nextEntries = {};
+      initialList.forEach((lbl) => {
+        nextEntries[lbl] = { amount: String(getMonthFeeAmount(lbl)), discount: '0' };
+      });
+      setMultiMonthEntries(nextEntries);
+      syncMultiTotalFromEntries(initialList, nextEntries);
     } else {
       setAmount(String(getMonthFeeAmount(billingMonthLabel)));
+      setDiscount('0');
     }
   };
 
@@ -208,6 +286,7 @@ const FeeLedgerQuickView = ({
     setMultiMonthMode(false);
     setCategory(inv.items?.[0]?.category || 'monthly');
     setAmount(String(inv.balanceAmount || 0));
+    setDiscount('0');
     setTreatAsFull(false);
   };
 
@@ -220,7 +299,13 @@ const FeeLedgerQuickView = ({
       setCategory('monthly');
       setMultiMonthMode(true);
       setSelectedMonths(allLabels);
+      const nextEntries = {};
+      allLabels.forEach((lbl) => {
+        nextEntries[lbl] = { amount: String(getMonthFeeAmount(lbl)), discount: '0' };
+      });
+      setMultiMonthEntries(nextEntries);
       setAmount(String(totalPendingDue));
+      setDiscount('0');
       setTreatAsFull(false);
       return;
     }
@@ -232,6 +317,7 @@ const FeeLedgerQuickView = ({
     }
     setCategory('monthly');
     setAmount(String(totalPendingDue));
+    setDiscount('0');
     setTreatAsFull(false);
   };
 
@@ -271,6 +357,16 @@ const FeeLedgerQuickView = ({
     }
 
     const effectiveMonthLabels = isMultiMonthly ? selectedMonths : [billingMonthLabel];
+    const monthBreakup = isMultiMonthly
+      ? selectedMonths.map((lbl) => {
+          const entry = multiMonthEntries[lbl];
+          return {
+            monthLabel: lbl,
+            amount: Math.max(0, Number(entry?.amount ?? getMonthFeeAmount(lbl)) || 0),
+            discount: Math.max(0, Number(entry?.discount ?? 0) || 0)
+          };
+        })
+      : [];
     const displayPeriod = effectiveMonthLabels.join(', ');
 
     const collectorName = collectedBy.trim();
@@ -283,9 +379,11 @@ const FeeLedgerQuickView = ({
         studentFeeId: selectedStudent._id,
         monthLabel: effectiveMonthLabels[0],
         monthLabels: effectiveMonthLabels,
+        monthBreakup,
         category,
         customLabel: customLabel.trim(),
         amount: payAmt,
+        discount: Math.max(0, Number(discount) || 0),
         treatAsFullPayment: treatAsFull,
         paymentMode: effectiveMode,
         transactionRef: paymentType === 'Cash' ? '' : transactionRef.trim(),
@@ -300,6 +398,7 @@ const FeeLedgerQuickView = ({
       setRemarks('');
       setTransactionRef('');
       setCustomLabel('');
+      setDiscount('0');
       setTreatAsFull(false);
 
       await fetchDetail(selectedStudent);
@@ -312,7 +411,6 @@ const FeeLedgerQuickView = ({
   };
 
   const numAmount = Math.max(0, Number(amount) || 0);
-  const monthlyRate = Number(selectedStudent?.monthlyFeeAmount) || 0;
   const hasExistingMonthInvoice = openInvoices.some(
     (inv) => (inv.billingMonth || '').toLowerCase() === billingMonthLabel.toLowerCase()
   );
@@ -323,8 +421,6 @@ const FeeLedgerQuickView = ({
     monthlyRate > 0 &&
     numAmount > 0 &&
     numAmount < monthlyRate;
-
-  const activeStu = studentDetail?.studentFee || selectedStudent;
 
   return (
     <Box display="flex" flexDirection="column" gap={2.4}>
@@ -736,16 +832,59 @@ const FeeLedgerQuickView = ({
                     })}
                   </Box>
                   {selectedMonths.length > 0 && (
-                    <Box display="flex" gap={0.6} flexWrap="wrap" mt={1}>
-                      {selectedMonths.map((lbl) => (
-                        <Chip
-                          key={lbl}
-                          size="small"
-                          label={`${lbl} (${formatINR(getMonthFeeAmount(lbl))})`}
-                          onDelete={() => handleToggleMultiMonth(lbl)}
-                          sx={{ height: 22, fontSize: '0.7rem', fontWeight: 700, bgcolor: '#DCFCE7', color: '#065F46' }}
-                        />
-                      ))}
+                    <Box display="flex" flexDirection="column" gap={0.8} mt={1.2}>
+                      <Typography variant="caption" fontWeight={700} color="#475569">
+                        Per-Month Paid Amount &amp; Discount (जिस माह में जितनी फीस दी हो, यहाँ एडिट करें):
+                      </Typography>
+                      {selectedMonths.map((lbl) => {
+                        const entry = multiMonthEntries[lbl] || { amount: String(getMonthFeeAmount(lbl)), discount: '0' };
+                        return (
+                          <Box
+                            key={lbl}
+                            sx={{
+                              display: 'grid',
+                              gridTemplateColumns: { xs: '1fr 1fr', sm: '1.4fr 1fr 1fr auto' },
+                              gap: 1,
+                              alignItems: 'center',
+                              p: 0.9,
+                              borderRadius: '10px',
+                              bgcolor: '#FFFFFF',
+                              border: '1px solid #E2E8F0'
+                            }}
+                          >
+                            <Box>
+                              <Typography variant="body2" fontWeight={800} color="#065F46">{lbl}</Typography>
+                              <Typography variant="caption" color="#64748B">Course Rate: {formatINR(getMonthFeeAmount(lbl))}</Typography>
+                            </Box>
+                            <TextField
+                              size="small"
+                              type="number"
+                              label="Paid (₹)"
+                              inputProps={{ min: 0 }}
+                              value={entry.amount}
+                              onChange={(e) => handleUpdateMonthEntryField(lbl, 'amount', e.target.value)}
+                              sx={adminTheme.inputSx}
+                            />
+                            <TextField
+                              size="small"
+                              type="number"
+                              label="Discount (₹)"
+                              inputProps={{ min: 0 }}
+                              value={entry.discount}
+                              onChange={(e) => handleUpdateMonthEntryField(lbl, 'discount', e.target.value)}
+                              sx={adminTheme.inputSx}
+                            />
+                            <Button
+                              size="small"
+                              color="error"
+                              onClick={() => handleToggleMultiMonth(lbl)}
+                              sx={{ minWidth: 32, fontWeight: 800, textTransform: 'none' }}
+                            >
+                              ✕
+                            </Button>
+                          </Box>
+                        );
+                      })}
                     </Box>
                   )}
                 </Box>
@@ -763,11 +902,11 @@ const FeeLedgerQuickView = ({
                 />
               )}
 
-              {/* Row B: Amount Paid + Collected By (Generous 50/50 split) */}
+              {/* Row B: Amount Paid + Discount + Collected By */}
               <Box
                 sx={{
                   display: 'grid',
-                  gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+                  gridTemplateColumns: { xs: '1fr', sm: '1.2fr 0.8fr 1fr' },
                   gap: 1.4,
                   alignItems: 'start'
                 }}
@@ -832,6 +971,26 @@ const FeeLedgerQuickView = ({
                     ))}
                   </Box>
                 </Box>
+
+                <TextField
+                  fullWidth
+                  size="small"
+                  type="number"
+                  label="Discount (₹)"
+                  placeholder="0"
+                  inputProps={{ min: 0 }}
+                  value={discount}
+                  onChange={(e) => setDiscount(e.target.value)}
+                  disabled={category === 'monthly' && multiMonthMode}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <Typography fontWeight={800} color="#D97706" sx={{ fontSize: '0.95rem' }}>₹</Typography>
+                      </InputAdornment>
+                    )
+                  }}
+                  sx={adminTheme.inputSx}
+                />
 
                 <TextField
                   fullWidth

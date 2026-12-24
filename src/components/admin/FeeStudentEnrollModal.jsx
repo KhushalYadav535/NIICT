@@ -124,6 +124,7 @@ const FeeStudentEnrollModal = ({
     admissionFeeDiscount: 0,
     bookFeeTotal: 0,
     bookFeeDiscount: 0,
+    totalDiscount: 0,
     monthlyFeeAmount: 0,
     billingStatus: 'active',
     remarks: ''
@@ -209,6 +210,7 @@ const FeeStudentEnrollModal = ({
         admissionFeeDiscount: editStudent.admissionFee?.discount ?? 0,
         bookFeeTotal: editStudent.bookFee?.total ?? 0,
         bookFeeDiscount: editStudent.bookFee?.discount ?? 0,
+        totalDiscount: editStudent.totalDiscount ?? 0,
         monthlyFeeAmount: editStudent.monthlyFeeAmount ?? 0,
         billingStatus: editStudent.billingStatus || 'active',
         remarks: editStudent.remarks || ''
@@ -488,6 +490,9 @@ const FeeStudentEnrollModal = ({
     const matchedCourse =
       catalogCourses.find((c) => plan.courseId && String(c._id) === String(plan.courseId)) ||
       catalogCourses.find((c) => (c.title || '').trim().toLowerCase() === (plan.courseName || '').trim().toLowerCase());
+    if (matchedCourse && (Number(matchedCourse.monthlyFee) || 0) > 0) {
+      monAmt = Number(matchedCourse.monthlyFee);
+    }
     const catalogPrice = matchedCourse
       ? Number(String(matchedCourse.price || '').replace(/[^0-9.]/g, '')) || 0
       : 0;
@@ -558,6 +563,7 @@ const FeeStudentEnrollModal = ({
           admissionFeeDiscount: Number(form.admissionFeeDiscount),
           bookFeeTotal: Number(form.bookFeeTotal),
           bookFeeDiscount: Number(form.bookFeeDiscount),
+          totalDiscountAmount: Math.max(0, Number(form.totalDiscount) || 0),
           monthlyFeeAmount: Number(form.monthlyFeeAmount),
           billingStatus: form.billingStatus
         });
@@ -573,6 +579,7 @@ const FeeStudentEnrollModal = ({
           admissionFeeDiscount: Number(form.admissionFeeDiscount) || 0,
           bookFeeTotal: Number(form.bookFeeTotal) || 0,
           bookFeeDiscount: Number(form.bookFeeDiscount) || 0,
+          totalDiscountAmount: Math.max(0, Number(form.totalDiscount) || 0),
           monthlyFeeAmount: Number(form.monthlyFeeAmount) || 0,
           initialPayment: null
         };
@@ -1267,11 +1274,20 @@ const FeeStudentEnrollModal = ({
                   <SchoolIcon sx={{ fontSize: 19, color: '#0284C7' }} />
                   2. Computer Course &amp; Fee Rates (कोर्स एवं फीस दर)
                 </Typography>
-                <Chip
-                  size="small"
-                  label={`Full Course Total: ${formatINR(totalCoursePackage)}`}
-                  sx={{ fontWeight: 800, bgcolor: '#E0F2FE', color: '#0369A1', border: '1px solid #7DD3FC' }}
-                />
+                <Box display="flex" gap={1} flexWrap="wrap">
+                  <Chip
+                    size="small"
+                    label={`Full Course Total: ${formatINR(totalCoursePackage)}`}
+                    sx={{ fontWeight: 800, bgcolor: '#E0F2FE', color: '#0369A1', border: '1px solid #7DD3FC' }}
+                  />
+                  {(Number(form.totalDiscount) || 0) > 0 && (
+                    <Chip
+                      size="small"
+                      label={`Net Payable: ${formatINR(Math.max(0, totalCoursePackage - (Number(form.totalDiscount) || 0)))}`}
+                      sx={{ fontWeight: 800, bgcolor: '#DCFCE7', color: '#065F46', border: '1px solid #A7F3D0' }}
+                    />
+                  )}
+                </Box>
               </Box>
 
               <Box display="flex" flexDirection="column" gap={1.8}>
@@ -1314,7 +1330,7 @@ const FeeStudentEnrollModal = ({
                 <Box
                   sx={{
                     display: 'grid',
-                    gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: isEdit ? 'repeat(5, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))' },
+                    gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: isEdit ? 'repeat(6, minmax(0, 1fr))' : 'repeat(5, minmax(0, 1fr))' },
                     gap: 1.8
                   }}
                 >
@@ -1361,6 +1377,17 @@ const FeeStudentEnrollModal = ({
                     inputProps={{ min: 0 }}
                     value={form.monthlyFeeAmount}
                     onChange={(e) => setForm({ ...form, monthlyFeeAmount: e.target.value })}
+                  />
+
+                  <TextField
+                    sx={adminTheme.inputSx}
+                    fullWidth
+                    size="small"
+                    type="number"
+                    label="Discount (₹)"
+                    inputProps={{ min: 0 }}
+                    value={form.totalDiscount}
+                    onChange={(e) => setForm({ ...form, totalDiscount: e.target.value })}
                   />
 
                   {isEdit && (

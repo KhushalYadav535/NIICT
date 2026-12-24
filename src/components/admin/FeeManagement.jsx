@@ -1125,6 +1125,8 @@ const FeeManagement = () => {
         {activeSection === 'ledger' && (
           <FeeLedgerQuickView
             students={students}
+            coursePlans={coursePlans}
+            catalogCourses={catalogCourses}
             recentReceipts={receipts}
             onPaymentSuccess={async ({ studentFee, receipt }) => {
               await loadAllData();

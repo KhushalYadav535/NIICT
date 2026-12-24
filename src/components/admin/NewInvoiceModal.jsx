@@ -142,7 +142,11 @@ const buildDefaultNewStudent = (defaultPlan, admDateIso, rollVal = '') => ({
   batchTiming: '09:00 AM - 10:00 AM',
   session: '2026-2027',
   photo: '',
-  monthlyFeeAmount: defaultPlan?.monthlyFee || 500
+  durationMonths: defaultPlan?.durationMonths || 3,
+  admissionFeeTotal: defaultPlan?.admissionFee ?? 0,
+  bookFeeTotal: defaultPlan?.bookFee ?? 0,
+  monthlyFeeAmount: defaultPlan?.monthlyFee || 0,
+  totalDiscountAmount: 0
 });
 
 const NewInvoiceModal = ({
@@ -337,7 +341,10 @@ const NewInvoiceModal = ({
       coursePlanId: plan._id,
       courseName: plan.courseName,
       shortCode: plan.shortCode || '',
-      monthlyFeeAmount: plan.monthlyFee || 500
+      durationMonths: plan.durationMonths || 3,
+      admissionFeeTotal: plan.admissionFee ?? 0,
+      bookFeeTotal: plan.bookFee ?? 0,
+      monthlyFeeAmount: plan.monthlyFee || 0
     }));
   };
 
@@ -1123,6 +1130,93 @@ const NewInvoiceModal = ({
                           onChange={(e) => setNewStudent((p) => ({ ...p, session: e.target.value }))}
                           sx={govtFieldSx}
                         />
+                      </Box>
+
+                      {/* Course Fees & Discount Row */}
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 3' } }}>
+                        <TextField
+                          fullWidth
+                          size="small"
+                          type="number"
+                          label="Admission Fee (₹)"
+                          inputProps={{ min: 0 }}
+                          value={newStudent.admissionFeeTotal ?? 0}
+                          onChange={(e) => setNewStudent((p) => ({ ...p, admissionFeeTotal: e.target.value }))}
+                          sx={govtFieldSx}
+                        />
+                      </Box>
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 3' } }}>
+                        <TextField
+                          fullWidth
+                          size="small"
+                          type="number"
+                          label="Book / Kit Fee (₹)"
+                          inputProps={{ min: 0 }}
+                          value={newStudent.bookFeeTotal ?? 0}
+                          onChange={(e) => setNewStudent((p) => ({ ...p, bookFeeTotal: e.target.value }))}
+                          sx={govtFieldSx}
+                        />
+                      </Box>
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 3' } }}>
+                        <TextField
+                          fullWidth
+                          size="small"
+                          type="number"
+                          label="Monthly Fee (₹)"
+                          inputProps={{ min: 0 }}
+                          value={newStudent.monthlyFeeAmount ?? 0}
+                          onChange={(e) => setNewStudent((p) => ({ ...p, monthlyFeeAmount: e.target.value }))}
+                          sx={govtFieldSx}
+                        />
+                      </Box>
+                      <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 3' } }}>
+                        <TextField
+                          fullWidth
+                          size="small"
+                          type="number"
+                          label="Discount (₹)"
+                          placeholder="0"
+                          inputProps={{ min: 0 }}
+                          value={newStudent.totalDiscountAmount ?? 0}
+                          onChange={(e) => setNewStudent((p) => ({ ...p, totalDiscountAmount: e.target.value }))}
+                          sx={govtFieldSx}
+                        />
+                      </Box>
+                      <Box
+                        sx={{
+                          gridColumn: { xs: 'span 1', sm: 'span 12' },
+                          p: 1,
+                          borderRadius: '6px',
+                          bgcolor: '#F8FAFC',
+                          border: '1px solid #CBD5E1',
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          gap: 1
+                        }}
+                      >
+                        {(() => {
+                          const totalPkg =
+                            Math.max(0, Number(newStudent.admissionFeeTotal) || 0) +
+                            Math.max(0, Number(newStudent.bookFeeTotal) || 0) +
+                            Math.max(0, Number(newStudent.monthlyFeeAmount) || 0) * Math.max(1, Number(newStudent.durationMonths) || 1);
+                          const disc = Math.max(0, Number(newStudent.totalDiscountAmount) || 0);
+                          const netPkg = Math.max(0, totalPkg - disc);
+                          return (
+                            <>
+                              <Typography variant="caption" fontWeight={700} color="#475569">
+                                Course Total ({newStudent.durationMonths || 3} Months): <strong>{formatINR(totalPkg)}</strong>
+                                {disc > 0 ? <> &bull; Discount: <strong style={{ color: '#D97706' }}>-{formatINR(disc)}</strong></> : null}
+                              </Typography>
+                              <Chip
+                                size="small"
+                                label={`Net Fees: ${formatINR(netPkg)}`}
+                                sx={{ fontWeight: 800, bgcolor: '#DCFCE7', color: '#065F46', border: '1px solid #A7F3D0' }}
+                              />
+                            </>
+                          );
+                        })()}
                       </Box>
                     </Box>
 
