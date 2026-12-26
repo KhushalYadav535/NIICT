@@ -46,6 +46,7 @@ import niictLogo from '../assets/logo.jpg';
 import { examApi } from '../utils/examApi';
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+const LOGIN_WAIT_SECONDS = 10 * 60; // 10 minutes wait timer after login
 
 // Scoped typography & light-theme atelier design tokens
 const FONT_SANS = '"Plus Jakarta Sans", "Noto Sans Devanagari", "Poppins", system-ui, sans-serif';
@@ -255,8 +256,10 @@ const renderProgressRing = (value = 0, size = 46, stroke = 4) => {
 };
 
 const ExamPortal = () => {
-  // Stage: 'login' | 'waiting' | 'exam' | 'submitted'
+  // Stage: 'login' | 'login_wait' | 'waiting' | 'exam' | 'submitted'
   const [stage, setStage] = useState('login');
+  const [loginWaitSeconds, setLoginWaitSeconds] = useState(LOGIN_WAIT_SECONDS);
+  const [loginWaitEndAt, setLoginWaitEndAt] = useState(null);
 
   // Login Form
   const [loginId, setLoginId] = useState('');
@@ -306,7 +309,9 @@ const ExamPortal = () => {
       if (res.status === 'waiting_permission') {
         setPaperMeta(res.paperMeta || null);
         setPaper(null);
-        setStage('waiting');
+        setLoginWaitEndAt(Date.now() + LOGIN_WAIT_SECONDS * 1000);
+        setLoginWaitSeconds(LOGIN_WAIT_SECONDS);
+        setStage('login_wait');
         return;
       }
 
@@ -322,7 +327,9 @@ const ExamPortal = () => {
         if (res.candidate?.examStatus === 'in_progress') {
           setStage('exam');
         } else {
-          setStage('waiting');
+          setLoginWaitEndAt(Date.now() + LOGIN_WAIT_SECONDS * 1000);
+          setLoginWaitSeconds(LOGIN_WAIT_SECONDS);
+          setStage('login_wait');
         }
       }
     } catch (err) {
@@ -360,14 +367,30 @@ const ExamPortal = () => {
     }
   }, [candidate?._id]);
 
-  // Poll every 4 seconds while waiting for Center Manager permission
+  // Poll every 4 seconds while in wait lobby or waiting for Center Manager permission
   useEffect(() => {
-    if (stage !== 'waiting' || !candidate?._id) return undefined;
+    if ((stage !== 'waiting' && stage !== 'login_wait') || !candidate?._id) return undefined;
     const timer = setInterval(() => {
       refreshPermissionStatus(true);
     }, 4000);
     return () => clearInterval(timer);
   }, [stage, candidate?._id, refreshPermissionStatus]);
+
+  // 10-minute post-login countdown timer -> automatically opens next screen on completion
+  useEffect(() => {
+    if (stage !== 'login_wait' || !loginWaitEndAt) return undefined;
+    const syncTimer = () => {
+      const rem = Math.max(0, Math.ceil((loginWaitEndAt - Date.now()) / 1000));
+      setLoginWaitSeconds(rem);
+      if (rem <= 0) {
+        setLoginWaitEndAt(null);
+        setStage('waiting');
+      }
+    };
+    syncTimer();
+    const tick = setInterval(syncTimer, 500);
+    return () => clearInterval(tick);
+  }, [stage, loginWaitEndAt]);
 
   const handleStartExam = async () => {
     if (!candidate?._id) return;
@@ -572,6 +595,8 @@ const ExamPortal = () => {
 
   const handleLogout = () => {
     setStage('login');
+    setLoginWaitEndAt(null);
+    setLoginWaitSeconds(LOGIN_WAIT_SECONDS);
     setCandidate(null);
     setPaper(null);
     setPaperMeta(null);
@@ -1077,6 +1102,260 @@ const ExamPortal = () => {
             >
               Finish &amp; Return to Exam Login
             </Button>
+          </Box>
+        </Paper>
+      </Box>
+    );
+  }
+
+  // ===================================================================
+  // STAGE 1B: 10-MINUTE POST-LOGIN WAIT LOBBY -> AUTO-OPENS NEXT SCREEN
+  // ===================================================================
+  if (stage === 'login_wait') {
+    const elapsedPct = ((LOGIN_WAIT_SECONDS - loginWaitSeconds) / LOGIN_WAIT_SECONDS) * 100;
+    const ringSize = 152;
+    const ringStroke = 6;
+    const ringR = (ringSize - ringStroke) / 2;
+    const ringCirc = 2 * Math.PI * ringR;
+    const ringOffset = ringCirc - (Math.max(0, Math.min(100, elapsedPct)) / 100) * ringCirc;
+
+    return (
+      <Box
+        className="ep-root ep-architect-bg"
+        sx={{
+          minHeight: '100dvh',
+          overflowX: 'hidden',
+          overflowY: 'auto',
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+          px: { xs: 2, sm: 3 },
+          py: { xs: 2.5, sm: 3.5 }
+        }}
+      >
+        <ExamStyles />
+        <Box aria-hidden="true" className="ep-dot-layer" sx={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0 }} />
+
+        <Paper
+          elevation={0}
+          sx={{
+            position: 'relative',
+            zIndex: 1,
+            maxWidth: 620,
+            width: '100%',
+            m: 'auto',
+            borderRadius: '28px',
+            bgcolor: '#FFFFFF',
+            border: `1px solid ${HAIRLINE}`,
+            boxShadow: PAPER_SHADOW,
+            overflow: 'hidden',
+            animation: 'epRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both'
+          }}
+        >
+          <Box sx={{ height: 3, background: 'linear-gradient(90deg, #1D4ED8 0%, #3B82F6 55%, #F59E0B 100%)' }} />
+
+          {/* Header Bar */}
+          <Box
+            sx={{
+              px: { xs: 2.4, sm: 3.4 },
+              py: 1.8,
+              borderBottom: `1px solid ${HAIRLINE}`,
+              bgcolor: '#FCFDFE',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 1.2
+            }}
+          >
+            <Box display="flex" alignItems="center" gap={1.3}>
+              <Box
+                component="img"
+                src={niictLogo}
+                alt="NIICT"
+                sx={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: '10px',
+                  objectFit: 'cover',
+                  border: `1px solid ${HAIRLINE}`
+                }}
+              />
+              <Box>
+                <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.64rem', fontWeight: 700, letterSpacing: '0.14em', color: COBALT, textTransform: 'uppercase' }}>
+                  Pre-Exam Wait Timer
+                </Typography>
+                <Typography sx={{ fontSize: '0.88rem', fontWeight: 800, color: INK, lineHeight: 1.2 }}>
+                  {candidate?.candidateType === 'external' && candidate?.instituteName
+                    ? candidate.instituteName
+                    : 'NIICT Computer Institute Janghai'}
+                </Typography>
+              </Box>
+            </Box>
+
+            <Button
+              size="small"
+              onClick={handleLogout}
+              startIcon={<LogoutRoundedIcon sx={{ fontSize: 15 }} />}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 700,
+                fontSize: '0.78rem',
+                color: INK_SECONDARY,
+                bgcolor: '#F8FAFD',
+                border: `1px solid ${HAIRLINE}`,
+                borderRadius: '999px',
+                px: 1.8,
+                py: 0.55,
+                '&:hover': { bgcolor: '#FFFFFF', color: INK }
+              }}
+            >
+              Sign Out
+            </Button>
+          </Box>
+
+          {/* Body */}
+          <Box sx={{ p: { xs: 2.6, sm: 4 }, textAlign: 'center' }}>
+            {/* Circular Countdown Chronometer */}
+            <Box sx={{ position: 'relative', width: ringSize, height: ringSize, mx: 'auto', mb: 2.4 }}>
+              <svg width={ringSize} height={ringSize} viewBox={`0 0 ${ringSize} ${ringSize}`} style={{ transform: 'rotate(-90deg)' }}>
+                <circle cx={ringSize / 2} cy={ringSize / 2} r={ringR} fill="none" stroke="#E9EEF6" strokeWidth={ringStroke} />
+                <circle
+                  cx={ringSize / 2}
+                  cy={ringSize / 2}
+                  r={ringR}
+                  fill="none"
+                  stroke={COBALT}
+                  strokeWidth={ringStroke}
+                  strokeLinecap="round"
+                  strokeDasharray={ringCirc}
+                  strokeDashoffset={ringOffset}
+                  style={{ transition: 'stroke-dashoffset 0.5s linear' }}
+                />
+              </svg>
+              <Box
+                sx={{
+                  position: 'absolute',
+                  inset: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.14em', color: INK_MUTED, textTransform: 'uppercase', mb: 0.3 }}>
+                  Opening In
+                </Typography>
+                <Typography
+                  sx={{
+                    fontFamily: FONT_MONO,
+                    fontSize: '2.05rem',
+                    fontWeight: 700,
+                    color: INK,
+                    lineHeight: 1,
+                    fontVariantNumeric: 'tabular-nums'
+                  }}
+                >
+                  {formatCountdown(loginWaitSeconds)}
+                </Typography>
+              </Box>
+            </Box>
+
+            <Typography sx={{ fontFamily: FONT_SERIF, fontSize: { xs: '2rem', sm: '2.4rem' }, lineHeight: 1.06, color: INK, mb: 0.8 }}>
+              Please Wait for Exam Screen
+            </Typography>
+            <Typography sx={{ fontFamily: FONT_HI, fontSize: '0.96rem', fontWeight: 700, color: COBALT, mb: 1 }}>
+              लॉगिन सफल — 10 मिनट का प्रतीक्षा समय समाप्त होते ही आगे की स्क्रीन अपने आप खुल जाएगी।
+            </Typography>
+            <Typography sx={{ fontSize: '0.84rem', color: INK_SECONDARY, lineHeight: 1.6, maxWidth: 460, mx: 'auto', mb: 2.8 }}>
+              Your login is verified. Please stay on this screen; your candidate pass &amp; examination screen will unlock automatically when the timer reaches <strong>00:00</strong>.
+            </Typography>
+
+            {/* Candidate Identity Strip */}
+            {candidate && (
+              <Box
+                sx={{
+                  p: 1.6,
+                  mb: 2,
+                  borderRadius: '16px',
+                  bgcolor: '#F8FAFD',
+                  border: `1px solid ${HAIRLINE}`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1.8,
+                  textAlign: 'left'
+                }}
+              >
+                <Avatar
+                  src={candidate.photo || undefined}
+                  alt={candidate.studentName}
+                  sx={{
+                    width: 52,
+                    height: 58,
+                    borderRadius: '12px',
+                    bgcolor: COBALT,
+                    fontWeight: 800,
+                    border: '2px solid #FFFFFF',
+                    boxShadow: '0 4px 12px -4px rgba(11,18,32,0.18)'
+                  }}
+                >
+                  {(candidate.studentName || 'S').charAt(0).toUpperCase()}
+                </Avatar>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Box display="flex" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={0.8}>
+                    <Typography sx={{ fontWeight: 800, fontSize: '0.94rem', color: INK }}>
+                      {candidate.studentName}
+                    </Typography>
+                    <Typography
+                      sx={{
+                        fontFamily: FONT_MONO,
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                        px: 1,
+                        py: 0.25,
+                        borderRadius: '6px',
+                        bgcolor: COBALT_SOFT,
+                        color: COBALT,
+                        border: '1px solid #C7DCFC'
+                      }}
+                    >
+                      {candidate.registrationNumber}
+                    </Typography>
+                  </Box>
+                  <Typography sx={{ fontSize: '0.75rem', color: INK_SECONDARY, mt: 0.25 }}>
+                    {candidate.fatherName ? `S/O ${candidate.fatherName} • ` : ''}
+                    {candidate.course || paperMeta?.course || '—'}
+                    {paperMeta?.title ? ` • ${paperMeta.title}` : ''}
+                  </Typography>
+                </Box>
+              </Box>
+            )}
+
+            <Box
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 0.85,
+                px: 1.6,
+                py: 0.7,
+                borderRadius: '999px',
+                bgcolor: isManagerReady ? EMERALD_SOFT : AMBER_SOFT,
+                border: `1px solid ${isManagerReady ? '#A7F3D0' : '#FDE68A'}`
+              }}
+            >
+              <Box
+                sx={{
+                  width: 7,
+                  height: 7,
+                  borderRadius: '50%',
+                  bgcolor: isManagerReady ? EMERALD : AMBER,
+                  animation: 'epLiveDot 2s ease-in-out infinite'
+                }}
+              />
+              <Typography sx={{ fontSize: '0.74rem', fontWeight: 700, color: isManagerReady ? '#065F46' : '#92400E' }}>
+                {isManagerReady ? 'Center Manager Approved' : 'Waiting Center Manager Approval'}
+              </Typography>
+            </Box>
           </Box>
         </Paper>
       </Box>
